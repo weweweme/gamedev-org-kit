@@ -3,6 +3,7 @@ import {
   type Org,
   type Role,
   type SchemaIssue,
+  type ValidatorLocale,
 } from "@gamedev-org-kit/schema";
 import { parse, stringify } from "yaml";
 import { checkReferences, type ReferenceIssue } from "./references";
@@ -26,11 +27,19 @@ export interface OrgCheck {
   referenceIssues: ReferenceIssue[];
 }
 
-let validator: ReturnType<typeof createSchemaValidator> | undefined;
+const validators = new Map<ValidatorLocale, ReturnType<typeof createSchemaValidator>>();
 
 /** Schema and reference checks for an org chart against the role library. */
-export function checkOrg(data: unknown, roles: readonly Role[]): OrgCheck {
-  validator ??= createSchemaValidator();
+export function checkOrg(
+  data: unknown,
+  roles: readonly Role[],
+  locale: ValidatorLocale = "en",
+): OrgCheck {
+  let validator = validators.get(locale);
+  if (!validator) {
+    validator = createSchemaValidator({ locale });
+    validators.set(locale, validator);
+  }
   const schemaIssues = validator("org", data);
   if (schemaIssues.length > 0) return { schemaIssues, referenceIssues: [] };
   const referenceIssues = checkReferences({
@@ -46,7 +55,11 @@ export type ParseResult =
   | ({ ok: false; error?: string } & OrgCheck);
 
 /** Parses YAML text into an org chart. `ok` is false when the text is not valid YAML or fails the schema. */
-export function parseOrgYaml(text: string, roles: readonly Role[]): ParseResult {
+export function parseOrgYaml(
+  text: string,
+  roles: readonly Role[],
+  locale: ValidatorLocale = "en",
+): ParseResult {
   let data: unknown;
   try {
     data = parse(text);
@@ -58,7 +71,7 @@ export function parseOrgYaml(text: string, roles: readonly Role[]): ParseResult 
       referenceIssues: [],
     };
   }
-  const check = checkOrg(data, roles);
+  const check = checkOrg(data, roles, locale);
   if (check.schemaIssues.length > 0) return { ok: false, ...check };
   return { ok: true, org: data as Org, ...check };
 }

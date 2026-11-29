@@ -1,0 +1,34 @@
+name: 버그 신고
+description: 화면이나 기능이 기대와 다르게 동작할 때
+title: "[버그] "
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: 어떤 문제인가요?
+      description: 기대한 동작과 실제 동작
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 재현 방법
+      placeholder: |
+        1. 조직도 탭에서 '이 템플릿으로 시작'
+        2. 배경팀 선택 후 '하위 추가'
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: 브라우저와 OS
+      placeholder: Chrome 140 / Windows 11
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: 스크린샷
+      description: 있으면 붙여 넣어 주세요.
