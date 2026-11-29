@@ -12,6 +12,8 @@ bestFor:
     en: Contract work with scope and requirements clear from the start
   - ko: 이미 검증된 장르의 후속작이나 이식
     en: Sequels in a proven genre, or ports
+  - ko: 대형 프로젝트 안에서 선후 관계가 많은 제작 구간 (음성·사운드 제작 일정 등)
+    en: Dependency-heavy stretches inside large projects (e.g. voice and audio production schedules)
 tradeoffs:
   - ko: 재미는 직접 해 봐야 아는데, 플레이할 수 있는 빌드가 늦게 나와 방향 수정이 어렵다
     en: Fun only shows up when you play, but a playable build arrives late, making course corrections hard
@@ -19,6 +21,17 @@ tradeoffs:
     en: Problems surface all at once in testing, often causing crunch right before launch
   - ko: 스테이지 게이트와 달리 단계마다 계속할지 멈출지 판단하는 장치가 약하다
     en: Unlike stage-gate, there is little built in for deciding at each stage whether to continue
+
+sources:
+  - title: Game Unified Process (GameDev.net)
+    url: https://archive.gamedev.net/archive/reference/articles/article1940.html
+    note: 게임 워터폴 프로세스와, 늦은 출시·많은 버그로 끝나는 포스트모템 패턴
+  - title: Practical Game Design, software development models (Packt)
+    url: https://packtpub.com/en-au/product/practical-game-design-9781787121799/chapter/introducing-the-game-production-process-1/section/software-development-models-ch01lvl1sec04
+    note: 검증되지 않은 메커니즘에 워터폴을 적용하면 재미없는 게임이 나오기 쉽다는 지적
+  - title: Waterfall Isn't Going Away (Doug Pennant)
+    url: https://dougpennant.substack.com/p/waterfall-isnt-going-away
+    note: Halo Wars 2 사운드 제작에서 선후 관계 때문에 워터폴식 관리를 쓴 사례
 
 phases:
   - id: requirements

@@ -10,8 +10,8 @@ aliases:
 discipline: design
 memberOf: design-team
 summary:
-  ko: 세계관과 캐릭터 설정을 만들고, 퀘스트·이벤트에 들어갈 대사와 이야기를 쓴다.
-  en: Builds the world and character backstories, and writes the story and dialogue for quests and events.
+  ko: 세계관과 캐릭터 설정을 만들고, 퀘스트·이벤트에 들어갈 대사와 이야기를 쓴다. 글솜씨만큼 게임 시스템 이해가 중요해, 작가가 아니라 기획자로 분류한다.
+  en: Builds the world and character backstories, and writes the story and dialogue for quests and events. Understanding game systems matters as much as writing, so the role sits in design rather than being a pure writer.
 responsibilities:
   - ko: 세계관·캐릭터 설정 문서 작성과 관리
     en: Write and maintain world and character bibles
@@ -19,6 +19,8 @@ responsibilities:
     en: Write the main story and event scenarios
   - ko: 대사 스크립트와 연출 지시 정리
     en: Prepare dialogue scripts and staging notes
+  - ko: 주니어는 디렉터·시니어가 정한 세계관 위에 콘텐츠를 얹는 일부터 맡는다
+    en: Juniors start by adding content on top of a world set by the director or seniors
 collaborates:
   - role: quest-designer
     gives:
@@ -30,3 +32,9 @@ collaborates:
       en: Character backstories and personalities
 careerPaths:
   - producer
+sources:
+  - title: 게임 시나리오 기획, 어떤 직무이고 또 어떻게 포트폴리오를 준비해야 할까요?
+    url: https://v.daum.net/v/pIl4GuiHht
+  - title: 넷마블넥서스 게임기획 현직자의 직무소개 (코멘토)
+    url: https://comento.kr/job-wiki/EA/%EA%B2%8C%EC%9E%84%EA%B8%B0%ED%9A%8D/808
+    note: 콘텐츠 기획자가 시나리오와 퀘스트 스크립트를 맡는 구분

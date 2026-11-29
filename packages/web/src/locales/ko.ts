@@ -36,6 +36,7 @@ export const ko = {
     expandAll: "모두 펼치기",
     collapseToTeams: "팀 단위로 접기",
     flows: "협업 흐름",
+    aboutChart: "이 조직도에 대해 (설명·출처)",
     flowsHint: "노드를 누르면 그 역할이 주고받는 것을 보여준다.",
     flowsNone: "보이는 노드 사이에 등록된 협업 흐름이 없다.",
     flowMore: "외 {{count}}건",

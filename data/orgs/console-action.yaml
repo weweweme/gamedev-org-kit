@@ -7,9 +7,16 @@ genre:
   ko: 콘솔 액션
   en: Console action
 description:
-  ko: 출시 전 제작 기간이 긴 패키지형 액션 게임. 전투·애니메이션·시네마틱 비중이 크고 배경 제작 인원이 많다. 출시 후 운영 조직은 작고, 마케팅과 유통은 퍼블리셔가 맡는 경우가 많다. 인원은 대략적인 예시다.
-  en: A premium action game with a long production before launch. Combat, animation, and cinematics weigh heavily and environment art needs many people. The post-launch team is small, and marketing and distribution often sit with a publisher. Headcounts are rough examples.
+  ko: 출시 전 제작 기간이 긴 패키지형 액션 게임. 전투·애니메이션·시네마틱 비중이 크고 배경 제작 인원이 많다. 출시 후 운영 조직은 작고, 마케팅과 유통은 퍼블리셔가 맡는 경우가 많다. 인원은 외주·협력사를 뺀 내부 핵심 인원의 대략적인 예시이고, 대형 AAA는 외주까지 합치면 수백~수천 명이 참여한다.
+  en: A premium action game with a long production before launch. Combat, animation, and cinematics weigh heavily and environment art needs many people. The post-launch team is small, and marketing and distribution often sit with a publisher. Headcounts are rough examples of the in-house core team without outsourcing; large AAA games involve hundreds to thousands of people once outsourcing is counted.
 scale: large
+
+sources:
+  - title: Game development team structure, average team sizes and production statistics (Kevuru Games)
+    url: https://kevurugames.com/blog/game-development-team-structure-average-team-sizes-and-production-statistics/
+    note: AAA 팀 규모 범위와 외부 팀 포함 구조
+  - title: AAA Devs Say 2000 People Working On One Game Isn't At All Unusual (GameSpot)
+    url: https://gamespot.com/articles/aaa-devs-say-2000-people-working-on-one-game-isnt-/1100-6480243/
 
 nodes:
   - id: pd

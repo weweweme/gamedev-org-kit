@@ -7,6 +7,7 @@ import { useView } from "../store";
 import { useOrgViews } from "../useOrgView";
 import { DocBar } from "./DocBar";
 import { NoticeBanner } from "./NoticeBanner";
+import { SourceList } from "./SourceList";
 
 export function OrgToolbar() {
   const { t, lang } = useT();
@@ -157,6 +158,20 @@ export function OrgToolbar() {
             </span>
           ) : null}
         </div>
+      ) : null}
+
+      {org?.description || org?.sources?.length ? (
+        <details className="group text-xs text-slate-500">
+          <summary className="cursor-pointer select-none hover:text-slate-800">
+            {t("toolbar.aboutChart")}
+          </summary>
+          <div className="mt-1 max-w-3xl space-y-2">
+            {org.description ? (
+              <p className="leading-relaxed text-slate-600">{pickText(org.description, lang)}</p>
+            ) : null}
+            {org.sources?.length ? <SourceList sources={org.sources} /> : null}
+          </div>
+        </details>
       ) : null}
 
       <div className="hidden flex-wrap gap-x-3 gap-y-1 lg:flex">

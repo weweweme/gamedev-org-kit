@@ -7,9 +7,14 @@ genre:
   ko: 인디 퍼즐
   en: Indie puzzle
 description:
-  ko: 대표가 기획을 맡고, 프로그래머와 2D 아티스트가 함께 만드는 작은 팀. 퍼즐 레벨은 기획과 프로그래머가 나눠 만들고, 사운드와 출시 마케팅은 외주나 퍼블리셔에 맡기는 경우가 많다.
-  en: A tiny team where the founder designs the game and a programmer and a 2D artist build it with them. Puzzle levels are split between design and programming, and audio and launch marketing often go to contractors or a publisher.
+  ko: 대표가 기획을 맡고, 프로그래머와 2D 아티스트가 함께 만드는 작은 팀. 퍼즐 레벨은 기획과 프로그래머가 나눠 만들고, 사운드와 출시 마케팅은 외주나 퍼블리셔에 맡기는 경우가 많다. QA 전담 없이 팀 전체가 빌드를 테스트한다.
+  en: A tiny team where the founder designs the game and a programmer and a 2D artist build it with them. Puzzle levels are split between design and programming, and audio and launch marketing often go to contractors or a publisher. There is no dedicated QA; the whole team tests builds.
 scale: indie
+
+sources:
+  - title: Game development team structure (Juego Studio)
+    url: https://www.juegostudio.com/blog/game-development-team-structure
+    note: 10명 미만 팀은 QA 전담 없이 팀 전체가 테스트하고, 한 사람이 여러 역할을 겸한다
 
 nodes:
   - id: founder

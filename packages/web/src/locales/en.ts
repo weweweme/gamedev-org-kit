@@ -38,6 +38,7 @@ export const en: Translation = {
     expandAll: "Expand all",
     collapseToTeams: "Collapse to teams",
     flows: "Collaboration flows",
+    aboutChart: "About this chart (description, sources)",
     flowsHint: "Click a node to see what its role hands over and receives.",
     flowsNone: "No collaboration flows between the visible nodes.",
     flowMore: "+{{count}} more",
