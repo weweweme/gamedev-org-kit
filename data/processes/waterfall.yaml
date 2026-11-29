@@ -1,0 +1,131 @@
+schemaVersion: 1
+id: waterfall
+name:
+  ko: 워터폴
+  en: Waterfall
+summary:
+  ko: 기획 → 설계 → 제작 → 테스트 → 출시를 차례로 한 번씩 진행하는 전통적인 방식. 앞 단계가 끝나야 다음 단계로 넘어가고, 되돌아가는 비용이 크다.
+  en: The traditional approach of design, technical design, production, testing, and release done once each, in order. Each stage finishes before the next starts, and going back is expensive.
+style: sequential
+bestFor:
+  - ko: 범위와 요구사항이 처음부터 분명한 외주·수주 개발
+    en: Contract work with scope and requirements clear from the start
+  - ko: 이미 검증된 장르의 후속작이나 이식
+    en: Sequels in a proven genre, or ports
+tradeoffs:
+  - ko: 재미는 직접 해 봐야 아는데, 플레이할 수 있는 빌드가 늦게 나와 방향 수정이 어렵다
+    en: Fun only shows up when you play, but a playable build arrives late, making course corrections hard
+  - ko: 문제가 테스트 단계에서 한꺼번에 드러나 출시 직전에 크런치가 생기기 쉽다
+    en: Problems surface all at once in testing, often causing crunch right before launch
+  - ko: 스테이지 게이트와 달리 단계마다 계속할지 멈출지 판단하는 장치가 약하다
+    en: Unlike stage-gate, there is little built in for deciding at each stage whether to continue
+
+phases:
+  - id: requirements
+    name:
+      ko: 기획
+      en: Game design
+    goal:
+      ko: 게임의 규칙·콘텐츠·범위를 문서로 확정한다
+      en: Lock the game's rules, content, and scope in documents
+    typicalDuration:
+      ko: 1~3개월
+      en: 1-3 months
+    roles:
+      - { role: producer, involvement: lead }
+      - { role: system-designer, involvement: core }
+      - { role: combat-designer, involvement: core }
+      - { role: quest-designer, involvement: core }
+      - { role: business-manager, involvement: support }
+    deliverables:
+      - ko: 게임 디자인 문서(GDD)
+        en: Game design document (GDD)
+    gate:
+      criteria:
+        - ko: 범위와 요구사항 확정
+          en: Scope and requirements signed off
+      decidedBy: [producer]
+
+  - id: technical-design
+    name:
+      ko: 설계
+      en: Technical and art design
+    goal:
+      ko: 기술 구조와 아트 스타일·리소스 목록을 정하고 제작 계획을 세운다
+      en: Decide the technical architecture, art style, and asset list, and plan production
+    typicalDuration:
+      ko: 1~2개월
+      en: 1-2 months
+    roles:
+      - { role: engine-programmer, involvement: lead }
+      - { role: art-director, involvement: lead }
+      - { role: technical-artist, involvement: core }
+      - { role: client-programmer, involvement: core }
+      - { role: project-manager, involvement: core }
+    deliverables:
+      - ko: 기술 설계서와 아트 가이드
+        en: Technical design and art guide
+      - ko: 리소스 목록과 일정표
+        en: Asset list and schedule
+
+  - id: build
+    name:
+      ko: 제작
+      en: Production
+    goal:
+      ko: 설계대로 기능과 리소스를 만든다
+      en: Build features and assets as designed
+    typicalDuration:
+      ko: 6개월~수년
+      en: 6 months to several years
+    roles:
+      - { role: project-manager, involvement: lead }
+      - { role: client-programmer, involvement: core }
+      - { role: server-programmer, involvement: core }
+      - { role: character-modeler, involvement: core }
+      - { role: prop-modeler, involvement: core }
+      - { role: animator, involvement: core }
+      - { role: level-designer, involvement: core }
+      - { role: sound-designer, involvement: support }
+    deliverables:
+      - ko: 기능과 콘텐츠가 모두 들어간 빌드
+        en: Feature- and content-complete build
+
+  - id: testing
+    name:
+      ko: 테스트
+      en: Testing
+    goal:
+      ko: 전체를 통합해 버그를 찾고 고친다
+      en: Integrate everything, then find and fix bugs
+    typicalDuration:
+      ko: 2~4개월
+      en: 2-4 months
+    roles:
+      - { role: qa-tester, involvement: lead }
+      - { role: client-programmer, involvement: core }
+      - { role: project-manager, involvement: core }
+    deliverables:
+      - ko: 출시 후보 빌드
+        en: Release candidate build
+    gate:
+      criteria:
+        - ko: 출시 기준 품질과 플랫폼 인증 통과
+          en: Meets launch quality and passes platform certification
+      decidedBy: [producer, qa-tester]
+
+  - id: launch
+    name:
+      ko: 출시와 유지보수
+      en: Launch and maintenance
+    goal:
+      ko: 게임을 출시하고, 이후 버그 수정 패치를 낸다
+      en: Launch the game, then ship bug-fix patches
+    roles:
+      - { role: producer, involvement: lead }
+      - { role: business-manager, involvement: core }
+      - { role: marketer, involvement: core }
+      - { role: live-ops-manager, involvement: support }
+    deliverables:
+      - ko: 출시 빌드와 패치
+        en: Launch build and patches

@@ -1,0 +1,90 @@
+schemaVersion: 1
+id: kanban
+name:
+  ko: 칸반
+  en: Kanban
+summary:
+  ko: 고정된 주기 없이 작업을 보드 위에서 흘려보내는 방식. 단계마다 동시에 진행하는 작업 수(WIP)를 제한해 병목을 드러내고, 끝난 것부터 바로 내보낸다.
+  en: Work flows across a board without fixed iterations. Each stage limits work in progress (WIP) to expose bottlenecks, and finished items ship as soon as they are done.
+style: flow
+bestFor:
+  - ko: 버그 수정·운영 요청처럼 작고 예측하기 어려운 일이 계속 들어오는 팀
+    en: Teams with a steady stream of small, unpredictable work such as bug fixes and live requests
+  - ko: 아트 리소스 양산처럼 같은 종류의 작업이 이어지는 파이프라인
+    en: Pipelines of similar work in sequence, such as mass art production
+tradeoffs:
+  - ko: 큰 목표나 마감이 따로 없으면 방향이 흐려지기 쉬워 마일스톤과 섞어 쓰는 경우가 많다
+    en: Without bigger goals or deadlines direction can blur, so it is often combined with milestones
+  - ko: WIP 제한을 지키지 않으면 단순한 할 일 목록이 된다
+    en: Without respecting WIP limits it becomes a plain to-do list
+
+phases:
+  - id: intake
+    name:
+      ko: 접수와 우선순위
+      en: Intake and prioritization
+    goal:
+      ko: 들어온 작업을 백로그에 모으고, 다음에 할 일을 위에서부터 정렬한다
+      en: Collect incoming work in a backlog and order what to do next from the top
+    roles:
+      - { role: project-manager, involvement: lead }
+      - { role: producer, involvement: core }
+      - { role: live-ops-manager, involvement: support }
+    deliverables:
+      - ko: 정렬된 백로그와 "준비됨" 기준
+        en: An ordered backlog and a "ready" definition
+
+  - id: in-progress
+    name:
+      ko: 진행
+      en: In progress
+    goal:
+      ko: 준비된 작업을 WIP 제한 안에서 가져와 만든다. 막힌 작업은 보드에 바로 드러낸다
+      en: Pull ready work within WIP limits and build it; blocked items show up on the board right away
+    repeats: true
+    typicalDuration:
+      ko: 작업마다 다름 (리드 타임을 잰다)
+      en: Varies per item (lead time is measured)
+    roles:
+      - { role: client-programmer, involvement: core }
+      - { role: server-programmer, involvement: core }
+      - { role: system-designer, involvement: core }
+      - { role: ui-artist, involvement: core }
+      - { role: project-manager, involvement: support }
+    deliverables:
+      - ko: 리뷰를 기다리는 작업
+        en: Work waiting for review
+
+  - id: review
+    name:
+      ko: 검토와 검증
+      en: Review and verification
+    goal:
+      ko: 코드·리소스 리뷰와 QA 확인을 거쳐 완료 기준을 충족시킨다
+      en: Pass code and asset review and QA checks to meet the definition of done
+    roles:
+      - { role: qa-tester, involvement: lead }
+      - { role: technical-artist, involvement: support }
+      - { role: client-programmer, involvement: support }
+    gate:
+      criteria:
+        - ko: 완료 기준(리뷰·테스트 통과) 충족
+          en: Meets the definition of done (review and tests pass)
+      decidedBy: [qa-tester]
+
+  - id: done
+    name:
+      ko: 배포
+      en: Ship
+    goal:
+      ko: 끝난 작업을 다음 빌드나 패치에 넣어 내보내고, 흐름 지표를 돌아본다
+      en: Put finished work into the next build or patch and review flow metrics
+    repeats: true
+    roles:
+      - { role: project-manager, involvement: lead }
+      - { role: live-ops-manager, involvement: support }
+    deliverables:
+      - ko: 패치 또는 빌드
+        en: Patch or build
+      - ko: 리드 타임·처리량 같은 흐름 지표
+        en: Flow metrics such as lead time and throughput
