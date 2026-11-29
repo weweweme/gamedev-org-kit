@@ -9,15 +9,20 @@ discipline: leadership
 memberOf: art-team
 summary:
   ko: 모든 아트 분야를 이해하고 게임의 아트 방향과 아트 조직을 총괄한다.
+  en: Understands every art discipline and leads the game's art direction and the art organization.
 responsibilities:
   - ko: 아트 스타일과 품질 기준 결정
+    en: Set the art style and quality bar
   - ko: 아트 파트 간 작업 방향 조율
+    en: Align direction across art parts
 collaborates:
   - role: producer
     gives:
       ko: 아트 방향과 아트 일정 판단
+      en: Art direction and art schedule decisions
   - role: art-pm
     receives:
       ko: 아트 작업 일정과 리소스 현황
+      en: Art schedule and resource status
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

@@ -9,16 +9,22 @@ discipline: production
 memberOf: pm-team
 summary:
   ko: 프로젝트 업무와 일정을 파악하고 조율한다. 회의, 외주 미팅, 견적 검토 등 실무도 넓게 맡는다.
+  en: Tracks and coordinates project work and schedules. Also handles a wide range of practical work such as meetings, vendor calls, and quote reviews.
 responsibilities:
   - ko: 작업별 소요 기간을 파악해 일정 계획
+    en: Plan the schedule from task estimates
   - ko: 외주 업체 소통과 견적 검토
+    en: Communicate with vendors and review quotes
   - ko: 마일스톤 일정 수립과 조정
+    en: Set and adjust milestone schedules
 collaborates:
   - role: producer
     gives:
       ko: 일정 리스크와 조정안
+      en: Schedule risks and proposed adjustments
   - role: business-manager
     receives:
       ko: 출시 목표 시점
+      en: Target launch date
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

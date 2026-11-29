@@ -8,19 +8,26 @@ aliases:
 discipline: tech-art
 summary:
   ko: 아트와 기술의 접점에서 셰이더, 파이프라인, 툴을 만들고 아트팀이 원하는 표현을 구현한다.
+  en: Works where art meets technology, building shaders, pipelines, and tools to achieve the look the art team wants.
 responsibilities:
   - ko: 셰이더와 아트 파이프라인 구축
+    en: Build shaders and the art pipeline
   - ko: 아트 툴 제작과 최적화
+    en: Build art tools and optimize
   - ko: 아트팀과 프로그래밍팀 사이 기술 조율
+    en: Coordinate technically between art and programming
 collaborates:
   - role: character-modeler
     gives:
       ko: 에셋 규격과 셰이더
+      en: Asset specs and shaders
   - role: engine-programmer
     receives:
       ko: 엔진 기능
+      en: Engine features
   - role: vfx-artist
     gives:
       ko: 이펙트 셰이더와 툴
+      en: VFX shaders and tools
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

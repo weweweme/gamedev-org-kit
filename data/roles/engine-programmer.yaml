@@ -7,9 +7,11 @@ discipline: programming
 memberOf: programming-team
 summary:
   ko: 언리얼, 유니티 같은 엔진을 프로젝트에 맞게 튜닝하고 확장한다.
+  en: Tunes and extends engines such as Unreal or Unity for the project.
 collaborates:
   - role: technical-artist
     gives:
       ko: 엔진 기능과 렌더링 확장
+      en: Engine features and rendering extensions
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

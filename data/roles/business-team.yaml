@@ -7,5 +7,6 @@ discipline: business
 isGroup: true
 summary:
   ko: 비즈니스 모델과 출시 전략을 맡는 조직. 개발에 관여하지만 보통 개발팀 소속은 아니다.
+  en: The organization responsible for the business model and launch strategy. Involved in development but usually not part of the dev team.
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

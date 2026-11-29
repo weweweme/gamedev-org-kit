@@ -7,16 +7,20 @@ discipline: programming
 memberOf: programming-team
 summary:
   ko: 게임 클라이언트에서 작동하는 기능을 구현한다.
+  en: Implements the features that run in the game client.
 collaborates:
   - role: system-designer
     receives:
       ko: 기획 명세
+      en: Design specs
   - role: technical-artist
     receives:
       ko: 아트 파이프라인과 셰이더 요구
+      en: Art pipeline and shader requirements
   - role: qa-tester
     receives:
       ko: 버그 리포트
+      en: Bug reports
 careerPaths:
   - technical-artist
 sources:

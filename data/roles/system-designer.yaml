@@ -7,13 +7,16 @@ discipline: design
 memberOf: design-team
 summary:
   ko: 성장, 경제, 콘텐츠 구조 등 게임 시스템의 규칙을 설계한다.
+  en: Designs the rules of game systems such as progression, economy, and content structure.
 collaborates:
   - role: client-programmer
     gives:
       ko: 시스템 기획서와 규칙 명세
+      en: System design docs and rule specs
   - role: bm-designer
     receives:
       ko: 과금 구조와 연결되는 시스템 요구
+      en: System requirements tied to monetization
 careerPaths:
   - producer
 sources:

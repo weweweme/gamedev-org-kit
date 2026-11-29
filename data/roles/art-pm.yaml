@@ -7,12 +7,15 @@ discipline: production
 memberOf: pm-team
 summary:
   ko: "아트 제작 일정과 출시 목표를 연결해 조정한다. 예: 캐릭터당 제작 기간과 출시까지 필요한 수량을 맞춘다."
+  en: Ties the art production schedule to launch goals. For example, matches the time per character to the number needed by launch.
 collaborates:
   - role: art-director
     gives:
       ko: 아트 일정과 리소스 현황
+      en: Art schedule and resource status
   - role: business-manager
     receives:
       ko: 출시 시점과 필요 콘텐츠 수량
+      en: Launch date and the amount of content needed
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

@@ -9,19 +9,26 @@ aliases:
 discipline: leadership
 summary:
   ko: 게임 개발을 총괄하고 게임 전체의 재미와 운영 방향을 판단한다.
+  en: Leads game development and makes the calls on the game's overall fun and live direction.
 responsibilities:
   - ko: 게임의 방향과 우선순위 결정
+    en: Decide the game's direction and priorities
   - ko: 기획·사업·아트·프로그래밍 전반을 이해하고 조율
+    en: Understand and coordinate design, business, art, and programming
   - ko: 마일스톤 목표와 범위 조정
+    en: Adjust milestone goals and scope
 collaborates:
   - role: art-director
     receives:
       ko: 아트 방향과 아트 조직 운영 상황
+      en: Art direction and the state of the art team
   - role: business-manager
     receives:
       ko: 출시 시점과 수익 목표
+      en: Launch date and revenue targets
   - role: project-manager
     receives:
       ko: 일정 리스크와 조정안
+      en: Schedule risks and proposed adjustments
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

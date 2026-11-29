@@ -9,12 +9,15 @@ discipline: business
 memberOf: business-team
 summary:
   ko: 비즈니스 모델과 출시 전략을 설계하고 기획자와 함께 수익 구조를 정한다.
+  en: Designs the business model and launch strategy, and sets the monetization structure with designers.
 collaborates:
   - role: bm-designer
     gives:
       ko: 매출 목표와 시장 정보
+      en: Revenue targets and market information
   - role: producer
     gives:
       ko: 출시 시점과 수익 목표
+      en: Launch date and revenue targets
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

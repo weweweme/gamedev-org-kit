@@ -7,10 +7,12 @@ discipline: design
 memberOf: design-team
 summary:
   ko: 퀘스트와 진행 흐름, 스토리 전달 방식을 설계한다.
+  en: Designs quests, progression flow, and how the story is delivered.
 collaborates:
   - role: level-designer
     gives:
       ko: 퀘스트 동선과 배치 요구
+      en: Quest paths and placement requirements
 careerPaths:
   - producer
 sources:

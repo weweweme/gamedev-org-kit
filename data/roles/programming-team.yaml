@@ -7,5 +7,6 @@ discipline: programming
 isGroup: true
 summary:
   ko: 게임 기능과 서버, 엔진을 구현하는 조직.
+  en: The organization that builds game features, servers, and the engine.
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

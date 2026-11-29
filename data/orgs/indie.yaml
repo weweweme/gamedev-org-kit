@@ -5,6 +5,7 @@ name:
   en: Indie team (5-10 people)
 description:
   ko: 모든 직군을 따로 채용하기 어려운 소규모 팀. 한 사람이 같은 분야의 여러 업무를 겸하고, 사운드·QA·운영은 외주나 겸임으로 처리하는 경우가 많다.
+  en: A small team that cannot hire every role separately. One person covers several tasks in the same field, and audio, QA, and live ops are often outsourced or shared.
 scale: indie
 
 nodes:
@@ -17,6 +18,7 @@ nodes:
     headcount: 1
     notes:
       ko: 기획 총괄과 사업(출시·퍼블리싱 협의)을 함께 맡는 경우가 많다
+      en: Often also leads design and handles business (launch and publishing talks)
     children:
       - id: design
         role: design-team
@@ -31,6 +33,7 @@ nodes:
             headcount: 1
             notes:
               ko: 작은 프로젝트에서는 기획자 한 명이 퀘스트·전투·시스템 기획을 함께 맡는다
+              en: On small projects one designer covers quests, combat, and systems
 
       - id: programming
         role: programming-team
@@ -42,6 +45,7 @@ nodes:
             headcount: 2
             notes:
               ko: 엔진 튜닝과 툴 제작을 겸한다
+              en: Also tunes the engine and builds tools
           - id: server
             role: server-programmer
             level: detailed
@@ -49,6 +53,7 @@ nodes:
             headcount: 1
             notes:
               ko: 싱글 게임이면 없거나, 클라이언트 프로그래머가 겸한다
+              en: Absent in single-player games, or covered by a client programmer
 
       - id: art
         role: art-team
@@ -66,6 +71,7 @@ nodes:
             headcount: 1
             notes:
               ko: 캐릭터와 프랍·배경 모델링을 함께 맡는다
+              en: Models characters as well as props and environments
           - id: artist-2d
             role: character-illustrator
             level: detailed
@@ -75,12 +81,14 @@ nodes:
             headcount: 1
             notes:
               ko: 캐릭터 원화와 UI 그래픽, 홍보 이미지를 함께 맡는다
+              en: Covers character concepts, UI graphics, and promotional images
           - id: animator
             role: animator
             level: detailed
             optional: true
             notes:
               ko: 리깅과 이펙트를 겸하는 경우가 많다
+              en: Often also handles rigging and VFX
 
       - id: audio
         role: composer
@@ -91,6 +99,7 @@ nodes:
           en: Audio (outsourced)
         notes:
           ko: 효과음과 배경음악을 외주로 처리하는 경우가 많다
+          en: Sound effects and music are often outsourced
 
   - id: qa
     role: qa-tester
@@ -101,6 +110,7 @@ nodes:
       en: QA (outsourced / whole team)
     notes:
       ko: 전담자 없이 팀 전원이 테스트하거나 출시 전에 외주 QA를 쓴다
+      en: The whole team tests, or outsourced QA is brought in before launch
 
   - id: live-ops
     role: live-ops-manager
@@ -111,6 +121,7 @@ nodes:
       en: Community / Live ops (shared)
     notes:
       ko: 출시 후 기획자나 PD가 공지와 CS를 겸한다
+      en: After launch, a designer or the PD handles announcements and support
 
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

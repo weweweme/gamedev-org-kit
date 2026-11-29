@@ -7,9 +7,11 @@ discipline: art
 memberOf: ui-team
 summary:
   ko: UI가 사용자와 어떻게 상호작용할지 설계한다. 전담자 대신 UI 리더가 맡기도 한다.
+  en: Designs how the UI interacts with players. Sometimes the UI lead covers this instead of a dedicated designer.
 collaborates:
   - role: ui-artist
     gives:
       ko: 화면 구조와 상호작용 설계
+      en: Screen structure and interaction design
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

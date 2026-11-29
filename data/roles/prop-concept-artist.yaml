@@ -7,10 +7,12 @@ discipline: art
 memberOf: background-team
 summary:
   ko: 배경에 들어갈 물체의 컨셉을 그려 프랍 모델러가 참고할 자료를 만든다.
+  en: Draws concepts for objects in the environment as reference for prop modelers.
 collaborates:
   - role: prop-modeler
     gives:
       ko: 프랍 원화와 형태 레퍼런스
+      en: Prop concepts and shape references
 careerPaths:
   - mood-concept-artist
 sources:

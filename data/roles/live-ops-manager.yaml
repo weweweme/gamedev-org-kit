@@ -10,13 +10,18 @@ discipline: live-ops
 memberOf: live-ops-team
 summary:
   ko: 게임에 상주하며 유저 동향과 이슈를 파악하고, 공지와 고객 대응을 맡는다.
+  en: Stays close to the live game to track player trends and issues, and handles announcements and customer support.
 responsibilities:
   - ko: 유저 사이 이슈와 동향 파악
+    en: Track issues and trends among players
   - ko: 공지사항 작성
+    en: Write announcements
   - ko: 고객센터 문의 확인과 개발팀 전달
+    en: Review support tickets and pass them to the dev team
 collaborates:
   - role: producer
     gives:
       ko: 유저 동향과 주요 이슈
+      en: Player trends and key issues
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

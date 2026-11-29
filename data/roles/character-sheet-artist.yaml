@@ -9,10 +9,12 @@ discipline: art
 memberOf: character-team
 summary:
   ko: 모델링에 참고할 캐릭터 3면도(시트)를 그린다.
+  en: Draws three-view character sheets for modelers to work from.
 collaborates:
   - role: character-modeler
     gives:
       ko: 3면도 시트
+      en: Three-view character sheets
 careerPaths:
   - art-director
 sources:

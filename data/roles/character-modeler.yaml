@@ -7,13 +7,16 @@ discipline: art
 memberOf: character-team
 summary:
   ko: 캐릭터를 3D로 만든다. 경력이 쌓이며 몬스터·장비에서 NPC·메인 캐릭터로 담당 범위가 넓어진다.
+  en: Builds characters in 3D. With experience, the scope grows from monsters and gear to NPCs and main characters.
 collaborates:
   - role: character-sheet-artist
     receives:
       ko: 3면도 시트
+      en: Three-view character sheets
   - role: rigger
     gives:
       ko: 리깅할 캐릭터 모델
+      en: Character models to rig
 careerPaths:
   - art-director
 sources:

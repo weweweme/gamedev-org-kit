@@ -7,5 +7,6 @@ discipline: corporate
 isGroup: true
 summary:
   ko: 총무, 인사, 회계 등 회사 운영을 지원하는 조직.
+  en: "The organization that supports company operations: general affairs, HR, and accounting."
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

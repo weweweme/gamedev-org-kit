@@ -9,12 +9,16 @@ discipline: qa
 memberOf: qa-team
 summary:
   ko: 정해진 시점마다 빌드를 테스트해 버그를 찾고, 재현 조건과 함께 보고한다.
+  en: Tests builds at set points to find bugs and reports them with reproduction steps.
 responsibilities:
   - ko: "빌드 반복 테스트 (예: 점프 1,000회, 버튼 수백 회)"
+    en: Repetitive build testing (e.g. jumping 1,000 times, pressing a button hundreds of times)
   - ko: 재현 조건을 담은 버그 리포트 작성
+    en: Write bug reports with reproduction steps
 collaborates:
   - role: client-programmer
     gives:
       ko: 버그 리포트
+      en: Bug reports
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

@@ -5,13 +5,18 @@ name:
   en: Scrum
 summary:
   ko: 2~4주 단위 스프린트로 기능을 나눠 만들고, 스프린트마다 동작하는 결과를 시연하며 우선순위를 조정한다.
+  en: Builds features in 2-4 week sprints, demos working results each sprint, and adjusts priorities.
 style: iterative
 bestFor:
   - ko: 요구사항이 자주 바뀌는 프리프로덕션과 라이브 운영
+    en: Pre-production and live operations, where requirements change often
   - ko: 기능 단위로 반복 개발하는 소규모 팀
+    en: Small teams iterating feature by feature
 tradeoffs:
   - ko: 대량의 아트 리소스 양산처럼 흐름이 긴 작업은 스프린트 단위로 쪼개기 어렵다
+    en: Long-running work such as mass art production is hard to split into sprints
   - ko: 백로그 우선순위를 정할 책임자(제품 책임자)가 분명해야 한다
+    en: There must be a clear owner (product owner) who prioritizes the backlog
 
 phases:
   - id: backlog-setup
@@ -20,6 +25,7 @@ phases:
       en: Backlog setup
     goal:
       ko: 만들 기능을 목록(백로그)으로 정리하고 우선순위를 매긴다
+      en: List the features to build (the backlog) and prioritize them
     roles:
       - { role: producer, involvement: lead }
       - { role: system-designer, involvement: core }
@@ -27,9 +33,11 @@ phases:
       - { role: business-manager, involvement: support }
     deliverables:
       - ko: 우선순위가 매겨진 제품 백로그
+        en: A prioritized product backlog
     gate:
       criteria:
         - ko: 첫 스프린트에 넣을 항목이 구체적으로 정의됨
+          en: Items for the first sprint are clearly defined
       decidedBy: [producer]
 
   - id: sprint
@@ -38,9 +46,11 @@ phases:
       en: Sprint
     goal:
       ko: 계획 → 개발 → 시연 → 회고를 한 주기로, 동작하는 결과를 만든다
+      en: Plan → build → demo → retrospective in one cycle, producing a working result
     repeats: true
     typicalDuration:
       ko: 스프린트당 2~4주
+      en: 2-4 weeks per sprint
     roles:
       - { role: project-manager, involvement: lead }
       - { role: producer, involvement: core }
@@ -51,10 +61,13 @@ phases:
       - { role: qa-tester, involvement: core }
     deliverables:
       - ko: 스프린트 시연 빌드
+        en: Sprint demo build
       - ko: 회고 결과와 다음 스프린트 개선점
+        en: Retrospective notes and improvements for the next sprint
     gate:
       criteria:
         - ko: 스프린트 목표의 완료 기준 충족
+          en: Sprint goal meets its definition of done
       decidedBy: [producer]
 
   - id: release
@@ -63,6 +76,7 @@ phases:
       en: Release
     goal:
       ko: 쌓인 스프린트 결과를 묶어 출시하거나 업데이트로 배포한다
+      en: Package accumulated sprint results and launch or ship them as an update
     roles:
       - { role: producer, involvement: lead }
       - { role: qa-tester, involvement: core }
@@ -70,7 +84,9 @@ phases:
       - { role: business-manager, involvement: support }
     deliverables:
       - ko: 릴리스 빌드와 패치 노트
+        en: Release build and patch notes
     gate:
       criteria:
         - ko: 출시 기준 품질 충족
+          en: Meets launch quality bar
       decidedBy: [producer, business-manager]

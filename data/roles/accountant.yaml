@@ -7,5 +7,6 @@ discipline: corporate
 memberOf: corporate-team
 summary:
   ko: 세금, 연말정산 등 회사의 금전 업무를 처리한다.
+  en: Handles the company's finances, including taxes and year-end settlements.
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

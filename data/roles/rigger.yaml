@@ -7,12 +7,15 @@ discipline: art
 memberOf: animation-team
 summary:
   ko: 애니메이션에 필요한 뼈대와 컨트롤(리깅)을 만든다.
+  en: Builds the skeletons and controls (rigs) that animation needs.
 collaborates:
   - role: character-modeler
     receives:
       ko: 캐릭터 모델
+      en: Character models
   - role: animator
     gives:
       ko: 리깅된 모델
+      en: Rigged models
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

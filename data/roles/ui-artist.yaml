@@ -9,9 +9,11 @@ discipline: art
 memberOf: ui-team
 summary:
   ko: 아이콘 등 사용자가 보는 UI 요소와 그래픽을 그린다.
+  en: Draws the UI elements and graphics players see, such as icons.
 collaborates:
   - role: ux-designer
     receives:
       ko: 화면 구조와 상호작용 설계
+      en: Screen structure and interaction design
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)
