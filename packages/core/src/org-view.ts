@@ -34,7 +34,7 @@ export interface OrgViewNode {
   collapsed: boolean;
   /** People in this position, when the chart says. */
   headcount: number | undefined;
-  /** Sum of headcount over this node and its descendants at this detail level; 0 when none is set. */
+  /** Sum of headcount over this node and all its descendants (hidden ones included); 0 when none is set. */
   totalHeadcount: number;
 }
 
@@ -119,11 +119,18 @@ export function buildOrgView(
     return total;
   };
 
+  // Headcount sums the whole subtree, hidden detailed nodes included, so a team shows
+  // its real size at the simple level too.
+  const allChildrenOf = new Map<string, string[]>();
+  for (const [id, parent] of parentOf) {
+    if (parent === null) continue;
+    allChildrenOf.set(parent, [...(allChildrenOf.get(parent) ?? []), id]);
+  }
   const totalHeadcount = (id: string, seen = new Set<string>()): number => {
     if (seen.has(id)) return 0;
     seen.add(id);
     let total = flat.get(id)?.node.headcount ?? 0;
-    for (const child of childrenOf.get(id) ?? []) total += totalHeadcount(child, seen);
+    for (const child of allChildrenOf.get(id) ?? []) total += totalHeadcount(child, seen);
     return total;
   };
 

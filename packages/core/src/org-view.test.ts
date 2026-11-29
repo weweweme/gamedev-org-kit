@@ -144,7 +144,8 @@ describe("buildOrgView", () => {
     expect(byId.get("art")?.totalHeadcount).toBe(8);
 
     const simple = buildOrgView(withCounts, roles, { detail: "simple" });
-    expect(simple.nodes.find((n) => n.id === "art")?.totalHeadcount).toBe(3);
+    // Hidden detailed nodes still count toward the visible ancestor's total.
+    expect(simple.nodes.find((n) => n.id === "art")?.totalHeadcount).toBe(8);
   });
 
   it("throws on an unknown variant", () => {
