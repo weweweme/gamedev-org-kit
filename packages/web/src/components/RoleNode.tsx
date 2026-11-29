@@ -10,6 +10,8 @@ export type RoleNodeData = { [K in keyof OrgViewNode]: OrgViewNode[K] } & {
   selected: boolean;
   /** Search state: "match" highlights, "dim" fades, undefined = no search. */
   search: "match" | "dim" | undefined;
+  /** Edit-mode drag: "target" = valid drop spot under the pointer, "dragging" = the moved node. */
+  drag?: "target" | "dragging" | undefined;
 };
 export type RoleFlowNode = Node<RoleNodeData, "role">;
 
@@ -26,6 +28,10 @@ export function RoleNode({ id, data }: NodeProps<RoleFlowNode>) {
         data.optional ? "border-dashed" : "border-solid",
         highlighted ? "ring-2 ring-offset-1" : "hover:shadow-md",
         data.search === "dim" ? "opacity-35" : "",
+        data.drag === "target"
+          ? "!border-indigo-500 bg-indigo-50 ring-2 ring-indigo-400 ring-offset-2"
+          : "",
+        data.drag === "dragging" ? "opacity-70 shadow-lg" : "",
       ].join(" ")}
       style={{
         width: NODE_WIDTH,

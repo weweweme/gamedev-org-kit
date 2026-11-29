@@ -1,4 +1,4 @@
-import { pickText } from "@gamedev-org-kit/core";
+import { findNode, moveNode, pickText, subtreeIds } from "@gamedev-org-kit/core";
 import {
   Background,
   Controls,
@@ -11,8 +11,9 @@ import {
   useReactFlow,
 } from "@xyflow/react";
 import { useEffect, useMemo, useState } from "react";
-import { useCurrentOrg } from "../currentOrg";
+import { useCurrentOrg, useEditing } from "../currentOrg";
 import { disciplineColor } from "../disciplines";
+import { useDocs } from "../docStore";
 import { useT } from "../i18n";
 import { layoutOrg, ROOT_ID } from "../layout";
 import { useView } from "../store";
@@ -22,6 +23,15 @@ import { type RootFlowNode, RootNode } from "./RootNode";
 
 type FlowNode = RoleFlowNode | RootFlowNode;
 
+interface DragState {
+  nodeId: string;
+  position: { x: number; y: number };
+  /** Nodes it may not be dropped on: itself, its descendants, and its current parent. */
+  blocked: ReadonlySet<string>;
+  /** Valid drop target under the pointer (ROOT_ID = top level). */
+  targetId: string | undefined;
+}
+
 const nodeTypes: NodeTypes = { role: RoleNode, root: RootNode };
 
 const edgeStyle = { stroke: "#cbd5e1", strokeWidth: 1.5 };
@@ -30,9 +40,12 @@ const FLOW_COLOR = "#4f46e5";
 
 export function OrgChart() {
   const { t, lang } = useT();
-  const { query, selectedNodeId, selectRole, showFlows } = useView();
+  const { query, selectedNodeId, selectRole, showFlows, setNotice } = useView();
   const { org } = useCurrentOrg();
-  const { fitView } = useReactFlow();
+  const editing = useEditing();
+  const applyEdit = useDocs((s) => s.apply);
+  const { fitView, getIntersectingNodes, screenToFlowPosition } = useReactFlow();
+  const [drag, setDrag] = useState<DragState>();
   const { view, matchIds } = useOrgViews();
 
   const [positions, setPositions] = useState<Map<string, { x: number; y: number }>>(new Map());
@@ -70,7 +83,10 @@ export function OrgChart() {
       id: ROOT_ID,
       type: "root",
       position: positions.get(ROOT_ID) ?? { x: 0, y: 0 },
-      data: { label: pickText(org?.name, lang) || "Studio" },
+      data: {
+        label: pickText(org?.name, lang) || "Studio",
+        dropTarget: drag?.targetId === ROOT_ID,
+      },
       draggable: false,
       selectable: false,
     };
@@ -80,17 +96,80 @@ export function OrgChart() {
       .map((node) => ({
         id: node.id,
         type: "role",
-        position: positions.get(node.id) ?? { x: 0, y: 0 },
+        position:
+          drag?.nodeId === node.id ? drag.position : (positions.get(node.id) ?? { x: 0, y: 0 }),
         data: {
           ...node,
           selected: node.id === selectedNodeId,
           search: searching ? (matchSet.has(node.id) ? "match" : "dim") : undefined,
+          drag:
+            drag?.targetId === node.id
+              ? "target"
+              : drag?.nodeId === node.id
+                ? "dragging"
+                : undefined,
         },
-        draggable: false,
+        draggable: editing,
         connectable: false,
       }));
     return [root, ...roleNodes];
-  }, [view, positions, selectedNodeId, org, query, matchSet, lang]);
+  }, [view, positions, selectedNodeId, org, query, matchSet, lang, drag, editing]);
+
+  // Edit mode: drop a node on another node to make it that node's child, or on the studio
+  // node to make it top level. Anywhere else, it snaps back.
+  const startDrag = (nodeId: string, position: { x: number; y: number }) => {
+    if (!org) return;
+    const parentId = findNode(org, nodeId)?.parent?.id ?? ROOT_ID;
+    setDrag({
+      nodeId,
+      position,
+      blocked: new Set([...subtreeIds(org, nodeId), parentId]),
+      targetId: undefined,
+    });
+  };
+  const updateDrag = (
+    event: MouseEvent | TouchEvent,
+    nodeId: string,
+    position: { x: number; y: number },
+  ) => {
+    const point = "touches" in event ? event.touches[0] : event;
+    if (!point) return;
+    const at = screenToFlowPosition({ x: point.clientX, y: point.clientY });
+    setDrag((current) => {
+      if (!current || current.nodeId !== nodeId) return current;
+      const under = getIntersectingNodes({ x: at.x, y: at.y, width: 1, height: 1 }).find(
+        (n) => n.id !== nodeId,
+      );
+      const targetId = under && !current.blocked.has(under.id) ? under.id : undefined;
+      return { ...current, position, targetId };
+    });
+  };
+  const finishDrag = () => {
+    const done = drag;
+    setDrag(undefined);
+    if (!org || !done?.targetId) return;
+    const newParent = done.targetId === ROOT_ID ? null : done.targetId;
+    try {
+      applyEdit(org.id, (current) => moveNode(current, done.nodeId, newParent));
+      // Keep the moved node in sight: open the new parent if it was folded, and select it.
+      const { collapsed, setCollapsed } = useView.getState();
+      if (newParent && collapsed.has(newParent)) {
+        setCollapsed([...collapsed].filter((id) => id !== newParent));
+      }
+      const roleId = view.nodes.find((n) => n.id === done.nodeId)?.roleId;
+      if (roleId) selectRole(roleId, done.nodeId);
+      const name = (id: string) => pickText(view.nodes.find((n) => n.id === id)?.label, lang) || id;
+      setNotice({
+        kind: "success",
+        title:
+          newParent === null
+            ? t("editor.movedTop", { node: name(done.nodeId) })
+            : t("editor.moved", { node: name(done.nodeId), parent: name(newParent) }),
+      });
+    } catch (error) {
+      setNotice({ kind: "error", title: error instanceof Error ? error.message : String(error) });
+    }
+  };
 
   const edges: Edge[] = useMemo(
     () => [
@@ -153,6 +232,10 @@ export function OrgChart() {
       nodes={nodes}
       edges={showFlows ? [...edges, ...flowEdges] : edges}
       nodeTypes={nodeTypes}
+      nodeDragThreshold={4}
+      onNodeDragStart={(_, node) => startDrag(node.id, node.position)}
+      onNodeDrag={(event, node) => updateDrag(event, node.id, node.position)}
+      onNodeDragStop={finishDrag}
       onNodeClick={(_, node) => {
         if (node.type === "role") selectRole(node.data.roleId, node.id);
       }}
@@ -161,11 +244,18 @@ export function OrgChart() {
       maxZoom={1.5}
     >
       <Background gap={24} color="#e2e8f0" />
-      {showFlows ? (
-        <Panel position="top-left">
-          <p className="rounded-md bg-white/90 px-2.5 py-1 text-xs text-indigo-800 shadow-sm ring-1 ring-indigo-100">
-            {view.flows.length ? t("toolbar.flowsHint") : t("toolbar.flowsNone")}
-          </p>
+      {showFlows || editing ? (
+        <Panel position="top-left" className="space-y-1">
+          {editing ? (
+            <p className="rounded-md bg-white/90 px-2.5 py-1 text-xs text-slate-700 shadow-sm ring-1 ring-slate-200">
+              {t("editor.dragHint")}
+            </p>
+          ) : null}
+          {showFlows ? (
+            <p className="rounded-md bg-white/90 px-2.5 py-1 text-xs text-indigo-800 shadow-sm ring-1 ring-indigo-100">
+              {view.flows.length ? t("toolbar.flowsHint") : t("toolbar.flowsNone")}
+            </p>
+          ) : null}
         </Panel>
       ) : null}
       <Controls showInteractive={false} />

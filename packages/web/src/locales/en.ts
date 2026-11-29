@@ -145,6 +145,10 @@ export const en: Translation = {
   },
   editor: {
     editNode: "Edit node",
+    dragHint:
+      "Drag a node onto another to move it under that node. Drop on the studio node to make it top level.",
+    moved: "Moved {{node}} under {{parent}}. Press Ctrl+Z to undo.",
+    movedTop: "Moved {{node}} to the top level. Press Ctrl+Z to undo.",
     editChart: "Edit chart",
     deselect: "Deselect",
     role: "Role",
