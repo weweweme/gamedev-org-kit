@@ -223,6 +223,13 @@ export const en: Translation = {
     newPhase: "New phase",
     newGoal: "What this phase should achieve",
   },
+  export: {
+    button: "Save as image",
+    busy: "Saving…",
+    pngHint: "High-resolution image for slides and docs",
+    svgHint: "Vector image that stays sharp when zoomed",
+    failed: "Couldn't save the image",
+  },
   picker: {
     placeholder: "Search and pick a role",
     label: "Search a role to add",

@@ -112,6 +112,8 @@ export function RoleNode({ id, data }: NodeProps<RoleFlowNode>) {
           }}
           className={[
             "nodrag flex w-11 shrink-0 items-center justify-center border-l text-xs font-medium",
+            // The "+N" of a folded node is information; the plain collapse toggle is not.
+            data.collapsed ? "" : "export-hide",
             data.collapsed
               ? "border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200"
               : "border-slate-100 text-slate-400 hover:bg-slate-50 hover:text-slate-700",
