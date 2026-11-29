@@ -1,0 +1,122 @@
+# 기여 가이드
+
+gamedev-org-kit에 관심 가져 주셔서 고맙습니다. 코드를 몰라도 기여할 수 있다. 이 프로젝트의 가치는 대부분 **데이터**(역할 · 조직도 · 프로세스)에서 나오고, 데이터는 YAML 파일 하나를 고치는 것으로 기여할 수 있다.
+
+## 기여 방법 한눈에 보기
+
+| 하고 싶은 것                                   | 방법                                                                                    |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------- |
+| 역할 설명이 틀렸거나 부족하다                  | `data/roles/<id>.yaml` 수정 후 PR                                                       |
+| 새 역할을 추가하고 싶다                        | [역할 추가 이슈](../../issues/new?template=new-role.yml)로 제안하거나, 파일을 추가해 PR |
+| 우리 회사 조직 구조를 템플릿으로 공유하고 싶다 | 웹에서 조직도를 만들어 YAML로 저장한 뒤 `data/orgs/`에 추가해 PR                        |
+| 개발 프로세스 모델을 추가하고 싶다             | `data/processes/<id>.yaml` 추가 후 PR                                                   |
+| 버그를 찾았다                                  | [버그 이슈](../../issues/new?template=bug.yml)                                          |
+| 코드를 고치고 싶다                             | 아래 [코드 기여](#코드-기여) 참고                                                       |
+
+큰 변경(새 기능, 스키마 변경, 직군 분류 변경)은 PR 전에 이슈로 먼저 이야기해 주세요.
+
+## 데이터 기여
+
+### 규칙
+
+- 파일 하나에 문서 하나. 파일 이름은 `<id>.yaml`이다.
+- `id`는 영문 소문자와 하이픈만 쓴다 (`prop-modeler`).
+- **한 번 공개된 `id`는 바꾸지 않는다.** 다른 파일과 사용자가 저장한 조직도가 이 `id`로 참조한다.
+- 다국어 텍스트는 `{ ko: ..., en: ... }` 형식이다. 한 언어만 있어도 된다.
+- 팀(배경팀 등)도 역할 파일로 만들고 `isGroup: true`를 붙인다.
+- `memberOf`는 업계에서 일반적인 기본 소속이다. 회사별 실제 배치는 조직도가 정한다.
+- 영상 · 글 · 책 등을 정리했다면 `sources`에 출처를 남긴다. 원문을 길게 옮겨 적지 않고 자신의 말로 요약한다.
+- 특정 회사의 내부 정보(실명, 비공개 조직 구조)는 넣지 않는다.
+
+### 역할 파일 예시
+
+```yaml
+# yaml-language-server: $schema=../../packages/schema/schemas/role.schema.json
+schemaVersion: 1
+id: narrative-designer
+name:
+  ko: 내러티브 디자이너
+  en: Narrative Designer
+aliases: [시나리오 기획자, Writer]
+discipline: design
+memberOf: design-team
+summary:
+  ko: 게임의 세계관, 스토리, 대사를 설계한다.
+responsibilities:
+  - ko: 세계관과 캐릭터 설정 문서 작성
+  - ko: 퀘스트 대사와 컷신 스크립트 작성
+collaborates:
+  - role: quest-designer
+    gives:
+      ko: 퀘스트 스토리와 대사
+careerPaths: [producer]
+sources:
+  - title: 출처 제목
+    url: https://example.com
+```
+
+`discipline` 값은 `leadership` `design` `programming` `art` `tech-art` `audio` `production` `qa` `live-ops` `business` `corporate` 중 하나다. 전체 형식은 [`packages/schema/schemas`](packages/schema/schemas/)에 있다.
+
+### 편집 도구
+
+VS Code에 [YAML 확장](https://marketplace.visualstudio.com/items?itemName=redhat.vscode-yaml)을 설치하고 파일 첫 줄에 위 예시처럼 스키마를 지정하면 자동완성과 오류 표시가 된다.
+
+### 검증
+
+PR을 올리면 CI가 자동으로 검사한다. 로컬에서 미리 확인하려면 아래 [개발 환경](#개발-환경)을 갖춘 뒤 실행한다.
+
+```bash
+pnpm test
+```
+
+검사하는 것:
+
+1. JSON Schema — 필드 이름 오타, 잘못된 `id` 형식, 없는 `discipline` 등
+2. 파일 간 참조 — 존재하지 않는 역할 참조, 중복 `id`, `memberOf` 순환 등
+3. 파일 이름이 `id`와 같은지
+
+## 코드 기여
+
+### 개발 환경
+
+Node 22 이상, pnpm 10이 필요하다.
+
+```bash
+pnpm install
+pnpm dev        # http://localhost:5173
+pnpm lint       # Biome
+pnpm typecheck
+pnpm test       # Vitest
+pnpm build
+```
+
+### 구조
+
+| 위치              | 내용                                                                                     |
+| ----------------- | ---------------------------------------------------------------------------------------- |
+| `packages/schema` | JSON Schema, TypeScript 타입, 스키마 검증기                                              |
+| `packages/core`   | UI와 무관한 로직: 참조 검사, 조직도 뷰 변환, 편집 함수, 파일 입출력. **테스트는 여기에** |
+| `packages/web`    | Vite + React 앱                                                                          |
+| `docs/decisions`  | 의사결정 기록(ADR)                                                                       |
+
+로직은 가능하면 `core`에 순수 함수로 두고 테스트를 붙인다. `web`은 화면과 상태만 다룬다.
+
+### 브랜치와 커밋
+
+- `main`에 직접 푸시하지 않고 브랜치에서 PR을 연다 (`feat/...`, `fix/...`, `docs/...`).
+- 커밋 메시지는 [Conventional Commits](https://www.conventionalcommits.org/ko/) 형식을 따른다 (`feat(web): ...`, `fix(core): ...`, `docs: ...`).
+
+### PR
+
+- 무엇을 왜 바꿨는지, 어떻게 확인했는지 적는다.
+- **화면이 바뀌면 스크린샷을 첨부한다.**
+- `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`가 통과해야 한다.
+- 기술 스택이나 구조를 바꾸는 결정은 `docs/decisions`에 ADR을 추가한다.
+
+## 라이선스
+
+기여한 코드는 [MIT](LICENSE), `data/`와 `docs/`의 콘텐츠는 [CC BY 4.0](LICENSE-CONTENT.md)으로 배포되는 데 동의하는 것으로 본다.
+
+## 행동 강령
+
+모든 참여자는 [행동 강령](CODE_OF_CONDUCT.md)을 지킨다.

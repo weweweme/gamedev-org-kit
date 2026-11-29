@@ -8,6 +8,8 @@
 | `orgs/`      | 조직도 템플릿 (예: `indie.yaml`, `standard.yaml`, `large.yaml`) |
 | `processes/` | 개발 프로세스 모델 (예: `stage-gate.yaml`, `scrum.yaml`)        |
 
+기여 방법은 [기여 가이드](../CONTRIBUTING.md#데이터-기여)를 참고한다.
+
 ## 규칙
 
 - 모든 파일은 `schemaVersion`과 고유 `id`를 가진다. 파일 이름은 `<id>.yaml`이다.

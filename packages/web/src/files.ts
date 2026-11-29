@@ -35,9 +35,29 @@ export const useSaved = create<SavedState>((set) => ({
 export const useHasUnsavedChanges = (orgId: string) =>
   useSaved((s) => s.saved[orgId]) !== useDocs((s) => s.docs[orgId]);
 
+/** Korean wording for the reference checks that can come up in a single org chart file. */
+const referenceMessagesKo: [RegExp, (id: string) => string][] = [
+  [/^role "(.+)" does not exist$/, (id) => `역할 "${id}"이(가) 역할 라이브러리에 없어요`],
+  [/^duplicate node id "(.+)"$/, (id) => `노드 id "${id}"가 두 번 이상 쓰였어요`],
+  [/^node "(.+)" does not exist$/, (id) => `변형이 가리키는 노드 "${id}"가 없어요`],
+  [/^parent "(.+)" does not exist$/, (id) => `변형이 가리키는 상위 노드 "${id}"가 없어요`],
+  [
+    /^node "(.+)" cannot be its own parent$/,
+    (id) => `노드 "${id}"를 자기 자신의 하위로 둘 수 없어요`,
+  ],
+];
+
+const translateReference = (message: string) => {
+  for (const [pattern, toKo] of referenceMessagesKo) {
+    const match = pattern.exec(message);
+    if (match?.[1] !== undefined) return toKo(match[1]);
+  }
+  return message;
+};
+
 const describeIssues = (schemaIssues: SchemaIssue[], referenceIssues: ReferenceIssue[]) => [
   ...schemaIssues.map((issue) => `${issue.path}: ${issue.message}`),
-  ...referenceIssues.map((issue) => `${issue.at}: ${issue.message}`),
+  ...referenceIssues.map((issue) => `${issue.at}: ${translateReference(issue.message)}`),
 ];
 
 const isAbort = (e: unknown) => e instanceof DOMException && e.name === "AbortError";
@@ -48,7 +68,7 @@ const isAbort = (e: unknown) => e instanceof DOMException && e.name === "AbortEr
  */
 export async function saveOrg(org: Org, { saveAs = false } = {}): Promise<void> {
   const { setNotice } = useView.getState();
-  const { schemaIssues, referenceIssues } = checkOrg(org, roles);
+  const { schemaIssues, referenceIssues } = checkOrg(org, roles, "ko");
   const problems = describeIssues(schemaIssues, referenceIssues);
   if (problems.length > 0) {
     setNotice({
@@ -96,7 +116,7 @@ export async function openOrgFile(): Promise<void> {
     return;
   }
 
-  const result = parseOrgYaml(await file.text(), roles);
+  const result = parseOrgYaml(await file.text(), roles, "ko");
   if (!result.ok) {
     setNotice({
       kind: "error",

@@ -18,6 +18,15 @@ describe("example files", () => {
   });
 });
 
+describe("localized messages", () => {
+  it("returns Korean messages with locale ko", () => {
+    const ko = createSchemaValidator({ locale: "ko" });
+    const issues = ko("role", { schemaVersion: 1, id: "x", name: { ko: "x" }, discipline: "art" });
+    expect(issues.length).toBeGreaterThan(0);
+    expect(issues.some((issue) => /[가-힣]/.test(issue.message))).toBe(true);
+  });
+});
+
 describe("role schema rejects invalid data", () => {
   const base = {
     schemaVersion: 1,

@@ -1,0 +1,66 @@
+name: 역할 추가 · 수정 제안
+description: 라이브러리에 없는 역할을 제안하거나 기존 역할 설명을 고칠 때
+title: "[역할] "
+labels: [data, role]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        YAML을 직접 고칠 수 있다면 PR이 더 빠르다. [기여 가이드](https://github.com/weweweme/gamedev-org-kit/blob/main/CONTRIBUTING.md#데이터-기여)를 참고해 주세요.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 종류
+      options:
+        - 새 역할 추가
+        - 기존 역할 설명 수정
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: 역할 이름
+      description: 한국어와 영어 이름. 다르게 부르는 이름이 있으면 함께 적어 주세요.
+      placeholder: 내러티브 디자이너 (Narrative Designer), 시나리오 기획자
+    validations:
+      required: true
+  - type: dropdown
+    id: discipline
+    attributes:
+      label: 직군
+      options:
+        - 총괄 (leadership)
+        - 기획 (design)
+        - 프로그래밍 (programming)
+        - 아트 (art)
+        - 테크니컬 아트 (tech-art)
+        - 사운드 (audio)
+        - 프로젝트 관리 (production)
+        - QA (qa)
+        - 운영 (live-ops)
+        - 사업 (business)
+        - 경영지원 (corporate)
+    validations:
+      required: true
+  - type: input
+    id: team
+    attributes:
+      label: 보통 소속되는 팀
+      placeholder: 기획팀
+  - type: textarea
+    id: summary
+    attributes:
+      label: 하는 일
+      description: 한두 문장 요약과 주요 업무
+    validations:
+      required: true
+  - type: textarea
+    id: collaborates
+    attributes:
+      label: 주로 협업하는 역할과 주고받는 것
+      placeholder: 퀘스트 기획자에게 퀘스트 스토리와 대사를 전달한다
+  - type: textarea
+    id: sources
+    attributes:
+      label: 출처
+      description: 참고한 영상 · 글 · 경험. 특정 회사의 비공개 정보는 적지 말아 주세요.
