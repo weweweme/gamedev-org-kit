@@ -11,6 +11,8 @@ export interface OrgViewOptions {
   detail: DetailLevel;
   /** Variant id from org.variants; undefined = the base structure. */
   variantId?: string | undefined;
+  /** Node ids whose descendants are hidden. */
+  collapsed?: ReadonlySet<string> | undefined;
 }
 
 export interface OrgViewNode {
@@ -24,8 +26,12 @@ export interface OrgViewNode {
   notes: LocalizedText | undefined;
   /** Distance from a root in the visible tree (roots = 0). */
   depth: number;
-  /** Number of visible children. */
+  /** Number of children at this detail level (counted even when collapsed). */
   childCount: number;
+  /** Number of descendants at this detail level (counted even when collapsed). */
+  descendantCount: number;
+  /** True when this node is collapsed and has children. */
+  collapsed: boolean;
 }
 
 export interface OrgViewEdge {
@@ -48,7 +54,7 @@ interface FlatNode {
 export function buildOrgView(
   org: Org,
   rolesById: ReadonlyMap<string, Role>,
-  { detail, variantId }: OrgViewOptions,
+  { detail, variantId, collapsed = new Set() }: OrgViewOptions,
 ): OrgView {
   const flat = new Map<string, FlatNode>();
   let order = 0;
@@ -93,6 +99,37 @@ export function buildOrgView(
     if (parent !== null) childCount.set(parent, (childCount.get(parent) ?? 0) + 1);
   }
 
+  const childrenOf = new Map<string, string[]>();
+  for (const [id, parent] of parentById) {
+    if (parent === null) continue;
+    const list = childrenOf.get(parent) ?? [];
+    list.push(id);
+    childrenOf.set(parent, list);
+  }
+
+  const descendantCount = (id: string, seen = new Set<string>()): number => {
+    if (seen.has(id)) return 0;
+    seen.add(id);
+    let total = 0;
+    for (const child of childrenOf.get(id) ?? []) total += 1 + descendantCount(child, seen);
+    return total;
+  };
+
+  // A node is hidden when any ancestor in the visible tree is collapsed.
+  const hasCollapsedAncestor = (id: string): boolean => {
+    const seen = new Set<string>([id]);
+    let current = parentById.get(id) ?? null;
+    while (current !== null && !seen.has(current)) {
+      if (collapsed.has(current)) return true;
+      seen.add(current);
+      current = parentById.get(current) ?? null;
+    }
+    return false;
+  };
+
+  const shownIds = visibleIds.filter((id) => !hasCollapsedAncestor(id));
+  const shown = new Set(shownIds);
+
   const depthOf = (id: string): number => {
     let depth = 0;
     const seen = new Set<string>([id]);
@@ -105,7 +142,7 @@ export function buildOrgView(
     return depth;
   };
 
-  const nodes: OrgViewNode[] = visibleIds.map((id) => {
+  const nodes: OrgViewNode[] = shownIds.map((id) => {
     const { node } = flat.get(id) as FlatNode;
     const role = rolesById.get(node.role);
     return {
@@ -118,12 +155,16 @@ export function buildOrgView(
       notes: node.notes,
       depth: depthOf(id),
       childCount: childCount.get(id) ?? 0,
+      descendantCount: descendantCount(id),
+      collapsed: collapsed.has(id) && (childCount.get(id) ?? 0) > 0,
     };
   });
 
   const edges: OrgViewEdge[] = [];
   for (const [id, parent] of parentById) {
-    if (parent !== null) edges.push({ id: `${parent}->${id}`, source: parent, target: id });
+    if (parent !== null && shown.has(id)) {
+      edges.push({ id: `${parent}->${id}`, source: parent, target: id });
+    }
   }
 
   return { nodes, edges };

@@ -95,6 +95,25 @@ describe("buildOrgView", () => {
     expect(byId.get("art")?.childCount).toBe(2);
   });
 
+  it("hides descendants of collapsed nodes but keeps their counts", () => {
+    const view = buildOrgView(org, roles, { detail: "detailed", collapsed: new Set(["art"]) });
+    expect(view.nodes.map((n) => n.id)).toEqual(["pd", "prog", "art"]);
+    expect(edgePairs(view)).toEqual(["pd>art", "pd>prog"]);
+    const art = view.nodes.find((n) => n.id === "art");
+    expect(art?.collapsed).toBe(true);
+    expect(art?.childCount).toBe(2);
+    expect(art?.descendantCount).toBe(3);
+  });
+
+  it("ignores collapse on leaf nodes and unknown ids", () => {
+    const view = buildOrgView(org, roles, {
+      detail: "detailed",
+      collapsed: new Set(["prop", "nope"]),
+    });
+    expect(view.nodes).toHaveLength(6);
+    expect(view.nodes.find((n) => n.id === "prop")?.collapsed).toBe(false);
+  });
+
   it("throws on an unknown variant", () => {
     expect(() => buildOrgView(org, roles, { detail: "simple", variantId: "nope" })).toThrow();
   });

@@ -2,24 +2,33 @@ import { type OrgViewNode, pickText } from "@gamedev-org-kit/core";
 import { Handle, type Node, type NodeProps, Position } from "@xyflow/react";
 import { disciplineColor, disciplineLabel } from "../disciplines";
 import { NODE_HEIGHT, NODE_WIDTH } from "../layout";
+import { useView } from "../store";
 
 // Mapped type so the data satisfies React Flow's Record<string, unknown> constraint.
-export type RoleNodeData = { [K in keyof OrgViewNode]: OrgViewNode[K] } & { selected: boolean };
+export type RoleNodeData = { [K in keyof OrgViewNode]: OrgViewNode[K] } & {
+  selected: boolean;
+  /** Search state: "match" highlights, "dim" fades, undefined = no search. */
+  search: "match" | "dim" | undefined;
+};
 export type RoleFlowNode = Node<RoleNodeData, "role">;
 
-export function RoleNode({ data }: NodeProps<RoleFlowNode>) {
+export function RoleNode({ id, data }: NodeProps<RoleFlowNode>) {
+  const toggleCollapsed = useView((s) => s.toggleCollapsed);
   const color = disciplineColor(data.discipline);
+  const highlighted = data.selected || data.search === "match";
+
   return (
     <div
       className={[
-        "flex h-full items-stretch overflow-hidden rounded-lg border bg-white text-left shadow-sm transition",
+        "relative flex h-full items-stretch overflow-hidden rounded-lg border bg-white text-left shadow-sm transition",
         data.optional ? "border-dashed" : "border-solid",
-        data.selected ? "ring-2 ring-offset-1" : "hover:shadow-md",
+        highlighted ? "ring-2 ring-offset-1" : "hover:shadow-md",
+        data.search === "dim" ? "opacity-35" : "",
       ].join(" ")}
       style={{
         width: NODE_WIDTH,
         height: NODE_HEIGHT,
-        borderColor: data.selected ? color : "#e2e8f0",
+        borderColor: highlighted ? color : "#e2e8f0",
         // ring color follows the discipline
         ["--tw-ring-color" as string]: color,
       }}
@@ -40,9 +49,27 @@ export function RoleNode({ data }: NodeProps<RoleFlowNode>) {
           {disciplineLabel(data.discipline)}
           {data.isGroup ? " · 팀" : ""}
           {data.optional ? " · 선택" : ""}
-          {data.childCount > 0 ? ` · ${data.childCount}` : ""}
         </span>
       </span>
+      {data.childCount > 0 ? (
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            toggleCollapsed(id);
+          }}
+          className={[
+            "nodrag flex w-11 shrink-0 items-center justify-center border-l text-xs font-medium",
+            data.collapsed
+              ? "border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200"
+              : "border-slate-100 text-slate-400 hover:bg-slate-50 hover:text-slate-700",
+          ].join(" ")}
+          aria-label={data.collapsed ? "펼치기" : "접기"}
+          title={data.collapsed ? `펼치기 (${data.descendantCount}개)` : "접기"}
+        >
+          {data.collapsed ? `+${data.descendantCount}` : "−"}
+        </button>
+      ) : null}
       <Handle
         type="source"
         position={Position.Right}
