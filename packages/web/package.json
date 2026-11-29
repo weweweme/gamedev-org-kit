@@ -14,8 +14,13 @@
   },
   "dependencies": {
     "@gamedev-org-kit/core": "workspace:*",
+    "@gamedev-org-kit/schema": "workspace:*",
+    "@xyflow/react": "^13.0.3",
+    "elkjs": "^0.12.2",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "yaml": "^2.9.1",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
