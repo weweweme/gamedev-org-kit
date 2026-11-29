@@ -1,12 +1,15 @@
 import { pickText } from "@gamedev-org-kit/core";
+import type { Discipline } from "@gamedev-org-kit/schema";
 import { useCurrentOrg } from "../currentOrg";
-import { disciplines } from "../disciplines";
+import { disciplineLabel, disciplines } from "../disciplines";
+import { useT } from "../i18n";
 import { useView } from "../store";
 import { useOrgViews } from "../useOrgView";
 import { DocBar } from "./DocBar";
 import { NoticeBanner } from "./NoticeBanner";
 
 export function OrgToolbar() {
+  const { t, lang } = useT();
   const { detail, variantId, query, setDetail, setVariant, setQuery, setCollapsed } = useView();
   const { org } = useCurrentOrg();
   const { full, matchIds, detailedOnlyMatchCount } = useOrgViews();
@@ -34,7 +37,7 @@ export function OrgToolbar() {
       <NoticeBanner />
       <div className="flex flex-wrap items-center gap-3">
         <fieldset className="inline-flex rounded-lg bg-slate-100 p-0.5">
-          <legend className="sr-only">보기 수준</legend>
+          <legend className="sr-only">{t("toolbar.detailLevel")}</legend>
           {(["simple", "detailed"] as const).map((level) => (
             <button
               key={level}
@@ -47,23 +50,23 @@ export function OrgToolbar() {
                   : "text-slate-600",
               ].join(" ")}
             >
-              {level === "simple" ? "간편" : "세부"}
+              {level === "simple" ? t("toolbar.simple") : t("toolbar.detailed")}
             </button>
           ))}
         </fieldset>
 
         {org?.variants?.length ? (
           <label className="flex items-center gap-2 text-slate-600">
-            구조
+            {t("toolbar.structure")}
             <select
               value={variantId ?? ""}
               onChange={(e) => setVariant(e.target.value || undefined)}
               className="rounded-md border border-slate-200 bg-white px-2 py-1 text-slate-800"
             >
-              <option value="">기본</option>
+              <option value="">{t("toolbar.baseStructure")}</option>
               {org.variants.map((v) => (
                 <option key={v.id} value={v.id}>
-                  {pickText(v.name, "ko")}
+                  {pickText(v.name, lang)}
                 </option>
               ))}
             </select>
@@ -76,14 +79,14 @@ export function OrgToolbar() {
             onClick={() => setCollapsed([])}
             className="rounded-md px-2 py-1 text-slate-600 hover:bg-slate-100"
           >
-            모두 펼치기
+            {t("toolbar.expandAll")}
           </button>
           <button
             type="button"
             onClick={collapseToTeams}
             className="rounded-md px-2 py-1 text-slate-600 hover:bg-slate-100"
           >
-            팀 단위로 접기
+            {t("toolbar.collapseToTeams")}
           </button>
         </div>
 
@@ -92,8 +95,8 @@ export function OrgToolbar() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="역할 검색 (예: 모델러, TA, Animator)"
-            aria-label="역할 검색"
+            placeholder={t("toolbar.searchPlaceholder")}
+            aria-label={t("toolbar.searchLabel")}
             className="w-64 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-slate-800 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none"
           />
         </div>
@@ -103,12 +106,14 @@ export function OrgToolbar() {
         <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
           {variantId ? (
             <span>
-              {pickText(org?.variants?.find((v) => v.id === variantId)?.description, "ko")}
+              {pickText(org?.variants?.find((v) => v.id === variantId)?.description, lang)}
             </span>
           ) : null}
           {searching ? (
             <span>
-              {matchIds.length > 0 ? `${matchIds.length}개 일치` : "일치하는 역할 없음"}
+              {matchIds.length > 0
+                ? t("toolbar.matches", { count: matchIds.length })
+                : t("toolbar.noMatches")}
               {detailedOnlyMatchCount > 0 ? (
                 <>
                   {" · "}
@@ -117,7 +122,7 @@ export function OrgToolbar() {
                     onClick={() => setDetail("detailed")}
                     className="font-medium text-slate-700 underline"
                   >
-                    세부 보기에서 {detailedOnlyMatchCount}개 더 보기
+                    {t("toolbar.moreInDetailed", { count: detailedOnlyMatchCount })}
                   </button>
                 </>
               ) : null}
@@ -130,7 +135,7 @@ export function OrgToolbar() {
         {Object.entries(disciplines).map(([id, d]) => (
           <span key={id} className="inline-flex items-center gap-1 text-xs text-slate-500">
             <span className="h-2 w-2 rounded-full" style={{ backgroundColor: d.color }} />
-            {d.label}
+            {disciplineLabel(id as Discipline)}
           </span>
         ))}
       </div>

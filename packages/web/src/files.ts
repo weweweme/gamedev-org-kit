@@ -1,10 +1,11 @@
 import type { ReferenceIssue } from "@gamedev-org-kit/core";
-import { checkOrg, parseOrgYaml, serializeOrg } from "@gamedev-org-kit/core";
+import { checkOrg, parseOrgYaml, pickText, serializeOrg } from "@gamedev-org-kit/core";
 import type { Org, SchemaIssue } from "@gamedev-org-kit/schema";
 import { fileOpen, fileSave } from "browser-fs-access";
 import { create } from "zustand";
 import { orgs, roles } from "./data";
 import { uniqueDocId, useDocs } from "./docStore";
+import i18n from "./i18n";
 import { useView } from "./store";
 
 /**
@@ -16,7 +17,9 @@ import { useView } from "./store";
 const fileOptions = {
   extensions: [".yaml", ".yml"],
   mimeTypes: ["text/yaml", "application/x-yaml", "text/plain"],
-  description: "조직도 YAML",
+  get description() {
+    return i18n.t("files.description");
+  },
 };
 
 /** File handles by doc id, for "저장" to overwrite the same file. In-memory only. */
@@ -35,22 +38,21 @@ export const useSaved = create<SavedState>((set) => ({
 export const useHasUnsavedChanges = (orgId: string) =>
   useSaved((s) => s.saved[orgId]) !== useDocs((s) => s.docs[orgId]);
 
-/** Korean wording for the reference checks that can come up in a single org chart file. */
-const referenceMessagesKo: [RegExp, (id: string) => string][] = [
-  [/^role "(.+)" does not exist$/, (id) => `역할 "${id}"이(가) 역할 라이브러리에 없어요`],
-  [/^duplicate node id "(.+)"$/, (id) => `노드 id "${id}"가 두 번 이상 쓰였어요`],
-  [/^node "(.+)" does not exist$/, (id) => `변형이 가리키는 노드 "${id}"가 없어요`],
-  [/^parent "(.+)" does not exist$/, (id) => `변형이 가리키는 상위 노드 "${id}"가 없어요`],
-  [
-    /^node "(.+)" cannot be its own parent$/,
-    (id) => `노드 "${id}"를 자기 자신의 하위로 둘 수 없어요`,
-  ],
+/** Localized wording for the reference checks that can come up in a single org chart file. */
+const referenceMessages: [RegExp, string][] = [
+  [/^role "(.+)" does not exist$/, "files.ref.roleMissing"],
+  [/^duplicate node id "(.+)"$/, "files.ref.duplicateNode"],
+  [/^node "(.+)" does not exist$/, "files.ref.variantNodeMissing"],
+  [/^parent "(.+)" does not exist$/, "files.ref.variantParentMissing"],
+  [/^node "(.+)" cannot be its own parent$/, "files.ref.ownParent"],
 ];
 
+const uiLocale = () => (i18n.language === "en" ? "en" : "ko");
+
 const translateReference = (message: string) => {
-  for (const [pattern, toKo] of referenceMessagesKo) {
+  for (const [pattern, key] of referenceMessages) {
     const match = pattern.exec(message);
-    if (match?.[1] !== undefined) return toKo(match[1]);
+    if (match?.[1] !== undefined) return i18n.t(key, { id: match[1] });
   }
   return message;
 };
@@ -68,15 +70,16 @@ const isAbort = (e: unknown) => e instanceof DOMException && e.name === "AbortEr
  */
 export async function saveOrg(org: Org, { saveAs = false } = {}): Promise<void> {
   const { setNotice } = useView.getState();
-  const { schemaIssues, referenceIssues } = checkOrg(org, roles, "ko");
+  const { schemaIssues, referenceIssues } = checkOrg(org, roles, uiLocale());
   const problems = describeIssues(schemaIssues, referenceIssues);
   if (problems.length > 0) {
     setNotice({
       kind: "warning",
-      title: `저장 전 검사에서 문제 ${problems.length}개를 찾았어요`,
+      title: i18n.t("files.precheck", { count: problems.length }),
       details: problems,
     });
-    if (!window.confirm(`문제 ${problems.length}개가 있어요. 그래도 저장할까요?`)) return;
+    if (!window.confirm(i18n.t("files.confirmSaveWithProblems", { count: problems.length })))
+      return;
   }
 
   const blob = new Blob([serializeOrg(org)], { type: "text/yaml" });
@@ -87,13 +90,15 @@ export async function saveOrg(org: Org, { saveAs = false } = {}): Promise<void> 
     useSaved.getState().markSaved(org);
     setNotice({
       kind: "success",
-      title: handle ? `${handle.name}에 저장했어요` : `${org.id}.yaml 파일을 내려받았어요`,
+      title: handle
+        ? i18n.t("files.savedTo", { name: handle.name })
+        : i18n.t("files.downloaded", { name: `${org.id}.yaml` }),
     });
   } catch (e) {
     if (isAbort(e)) return;
     setNotice({
       kind: "error",
-      title: "저장하지 못했어요",
+      title: i18n.t("files.saveFailed"),
       details: [e instanceof Error ? e.message : String(e)],
     });
   }
@@ -111,16 +116,16 @@ export async function openOrgFile(): Promise<void> {
     file = await fileOpen(fileOptions);
   } catch (e) {
     if (!isAbort(e)) {
-      setNotice({ kind: "error", title: "파일을 열지 못했어요", details: [String(e)] });
+      setNotice({ kind: "error", title: i18n.t("files.openFailed"), details: [String(e)] });
     }
     return;
   }
 
-  const result = parseOrgYaml(await file.text(), roles, "ko");
+  const result = parseOrgYaml(await file.text(), roles, uiLocale());
   if (!result.ok) {
     setNotice({
       kind: "error",
-      title: `${file.name}은(는) 조직도 파일 형식이 아니에요`,
+      title: i18n.t("files.notOrgFile", { name: file.name }),
       details: result.error ? [result.error] : describeIssues(result.schemaIssues, []),
     });
     return;
@@ -133,7 +138,10 @@ export async function openOrgFile(): Promise<void> {
   const replace =
     existing !== undefined &&
     window.confirm(
-      `"${existing.name.ko ?? existing.id}"와 같은 id(${org.id})의 조직도가 이미 있어요.\n확인: 덮어쓰기 / 취소: 사본으로 열기`,
+      i18n.t("files.confirmReplace", {
+        name: pickText(existing.name, uiLocale()) || existing.id,
+        id: org.id,
+      }),
     );
   if (isTemplateId || (existing && !replace)) {
     const id = uniqueDocId(org.id, [...orgs.map((o) => o.id), ...Object.keys(docs)]);
@@ -150,10 +158,10 @@ export async function openOrgFile(): Promise<void> {
   if (result.referenceIssues.length > 0) {
     setNotice({
       kind: "warning",
-      title: `${file.name}을(를) 열었지만 라이브러리에 없는 역할이 있어요`,
+      title: i18n.t("files.openedWithUnknownRoles", { name: file.name }),
       details: describeIssues([], result.referenceIssues),
     });
   } else {
-    setNotice({ kind: "success", title: `${file.name}을(를) 열었어요` });
+    setNotice({ kind: "success", title: i18n.t("files.opened", { name: file.name }) });
   }
 }

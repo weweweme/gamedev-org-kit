@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { startDraftSync } from "./drafts";
+import "./i18n";
 import "./index.css";
 
 const root = document.getElementById("root");

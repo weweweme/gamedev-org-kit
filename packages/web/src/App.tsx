@@ -10,15 +10,13 @@ import { RolePanel } from "./components/RolePanel";
 import { useCurrentOrg, useEditing } from "./currentOrg";
 import { redo, undo } from "./docStore";
 import { saveOrg } from "./files";
+import { languages, setLang, useT } from "./i18n";
 import { type Tab, useView } from "./store";
 
-const tabs: { id: Tab; label: string }[] = [
-  { id: "org", label: "조직도" },
-  { id: "library", label: "역할 라이브러리" },
-  { id: "process", label: "개발 프로세스" },
-];
+const tabs: Tab[] = ["org", "library", "process"];
 
 export function App() {
+  const { t, lang } = useT();
   const { tab, setTab, selectedRoleId } = useView();
   const { org, editable } = useCurrentOrg();
   const editing = useEditing() && tab === "org";
@@ -61,28 +59,45 @@ export function App() {
       <header className="flex items-center gap-6 border-b border-slate-200 px-6 py-3">
         <h1 className="text-base font-semibold">gamedev-org-kit</h1>
         <nav className="flex gap-1">
-          {tabs.map((t) => (
+          {tabs.map((id) => (
             <button
-              key={t.id}
+              key={id}
               type="button"
-              onClick={() => setTab(t.id)}
+              onClick={() => setTab(id)}
               className={[
                 "rounded-md px-3 py-1.5 text-sm",
-                tab === t.id ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100",
+                tab === id ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100",
               ].join(" ")}
             >
-              {t.label}
+              {t(`app.tabs.${id}`)}
             </button>
           ))}
         </nav>
         {tab === "org" && org ? (
           <span className="hidden text-sm text-slate-500 md:inline">
-            {pickText(org.name, "ko")}
+            {pickText(org.name, lang)}
           </span>
         ) : null}
+        <fieldset className="ml-auto inline-flex rounded-lg bg-slate-100 p-0.5 text-sm">
+          <legend className="sr-only">{t("app.language")}</legend>
+          {languages.map((code) => (
+            <button
+              key={code}
+              type="button"
+              onClick={() => setLang(code)}
+              aria-pressed={lang === code}
+              className={[
+                "rounded-md px-2.5 py-0.5",
+                lang === code ? "bg-white font-medium text-slate-900 shadow-sm" : "text-slate-500",
+              ].join(" ")}
+            >
+              {code === "ko" ? "한국어" : "English"}
+            </button>
+          ))}
+        </fieldset>
         <a
           href="https://github.com/weweweme/gamedev-org-kit"
-          className="ml-auto text-sm text-slate-500 hover:text-slate-900"
+          className="text-sm text-slate-500 hover:text-slate-900"
           target="_blank"
           rel="noreferrer"
         >

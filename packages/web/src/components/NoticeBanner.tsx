@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useT } from "../i18n";
 import { useView } from "../store";
 
 const styles = {
@@ -9,6 +10,7 @@ const styles = {
 
 /** File results and validation problems. Success messages close by themselves. */
 export function NoticeBanner() {
+  const { t } = useT();
   const { notice, setNotice } = useView();
 
   useEffect(() => {
@@ -38,7 +40,7 @@ export function NoticeBanner() {
         type="button"
         onClick={() => setNotice(undefined)}
         className="rounded p-0.5 opacity-60 hover:opacity-100"
-        aria-label="알림 닫기"
+        aria-label={t("notice.close")}
       >
         ✕
       </button>

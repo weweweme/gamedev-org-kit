@@ -2,9 +2,11 @@ import { findNode, pickText, teamPath } from "@gamedev-org-kit/core";
 import { useCurrentOrg } from "../currentOrg";
 import { rolesById } from "../data";
 import { disciplineColor, disciplineLabel } from "../disciplines";
+import { useT } from "../i18n";
 import { useView } from "../store";
 
 function RoleLink({ id }: { id: string }) {
+  const { lang } = useT();
   const selectRole = useView((s) => s.selectRole);
   const role = rolesById.get(id);
   return (
@@ -17,7 +19,7 @@ function RoleLink({ id }: { id: string }) {
         className="h-2 w-2 rounded-full"
         style={{ backgroundColor: disciplineColor(role?.discipline) }}
       />
-      {pickText(role?.name, "ko") || id}
+      {pickText(role?.name, lang) || id}
     </button>
   );
 }
@@ -32,6 +34,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export function RolePanel() {
+  const { t, lang } = useT();
   const { selectedRoleId, selectedNodeId, selectRole } = useView();
   const { org } = useCurrentOrg();
   const role = selectedRoleId ? rolesById.get(selectedRoleId) : undefined;
@@ -47,14 +50,14 @@ export function RolePanel() {
       <header className="sticky top-0 flex items-start justify-between gap-2 border-b border-slate-200 bg-slate-50 px-5 py-4">
         <div className="min-w-0">
           <p className="text-xs text-slate-500">
-            {chain.map((team) => pickText(team.name, "ko")).join(" › ") ||
+            {chain.map((team) => pickText(team.name, lang)).join(" › ") ||
               disciplineLabel(role.discipline)}
           </p>
           <h2 className="truncate text-lg font-semibold text-slate-900">
-            {pickText(role.name, "ko")}
+            {pickText(role.name, lang)}
           </h2>
           <p className="text-sm text-slate-500">
-            {role.name.en}
+            {role.name[lang === "ko" ? "en" : "ko"]}
             {role.aliases?.length ? ` · ${role.aliases.join(", ")}` : ""}
           </p>
         </div>
@@ -62,7 +65,7 @@ export function RolePanel() {
           type="button"
           onClick={() => selectRole(undefined)}
           className="rounded p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700"
-          aria-label="닫기"
+          aria-label={t("common.close")}
         >
           ✕
         </button>
@@ -76,29 +79,29 @@ export function RolePanel() {
           >
             {disciplineLabel(role.discipline)}
           </span>
-          {role.isGroup ? <span className="text-xs text-slate-500">팀</span> : null}
+          {role.isGroup ? <span className="text-xs text-slate-500">{t("common.team")}</span> : null}
         </div>
 
-        <p className="leading-relaxed">{pickText(role.summary, "ko")}</p>
+        <p className="leading-relaxed">{pickText(role.summary, lang)}</p>
 
         {notes ? (
           <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-amber-900">
-            {pickText(notes, "ko")}
+            {pickText(notes, lang)}
           </p>
         ) : null}
 
         {role.responsibilities?.length ? (
-          <Section title="주요 업무">
+          <Section title={t("panel.responsibilities")}>
             <ul className="list-disc space-y-1 pl-5">
               {role.responsibilities.map((item) => (
-                <li key={pickText(item, "ko")}>{pickText(item, "ko")}</li>
+                <li key={pickText(item, lang)}>{pickText(item, lang)}</li>
               ))}
             </ul>
           </Section>
         ) : null}
 
         {members.length ? (
-          <Section title="구성">
+          <Section title={t("panel.members")}>
             <div className="flex flex-wrap gap-1.5">
               {members.map((member) => (
                 <RoleLink key={member.id} id={member.id} />
@@ -108,16 +111,20 @@ export function RolePanel() {
         ) : null}
 
         {role.collaborates?.length ? (
-          <Section title="협업">
+          <Section title={t("panel.collaboration")}>
             <ul className="space-y-2">
               {role.collaborates.map((c) => (
                 <li key={c.role} className="space-y-1">
                   <RoleLink id={c.role} />
                   {c.gives ? (
-                    <p className="pl-1 text-slate-600">→ 전달: {pickText(c.gives, "ko")}</p>
+                    <p className="pl-1 text-slate-600">
+                      {t("panel.gives", { text: pickText(c.gives, lang) })}
+                    </p>
                   ) : null}
                   {c.receives ? (
-                    <p className="pl-1 text-slate-600">← 받음: {pickText(c.receives, "ko")}</p>
+                    <p className="pl-1 text-slate-600">
+                      {t("panel.receives", { text: pickText(c.receives, lang) })}
+                    </p>
                   ) : null}
                 </li>
               ))}
@@ -126,10 +133,10 @@ export function RolePanel() {
         ) : null}
 
         {role.careerPaths?.length || incoming.length ? (
-          <Section title="커리어 경로">
+          <Section title={t("panel.careerPaths")}>
             {incoming.length ? (
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-xs text-slate-500">이전 직무</span>
+                <span className="text-xs text-slate-500">{t("panel.previousRoles")}</span>
                 {incoming.map((r) => (
                   <RoleLink key={r.id} id={r.id} />
                 ))}
@@ -137,7 +144,7 @@ export function RolePanel() {
             ) : null}
             {role.careerPaths?.length ? (
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-xs text-slate-500">다음 직무</span>
+                <span className="text-xs text-slate-500">{t("panel.nextRoles")}</span>
                 {role.careerPaths.map((id) => (
                   <RoleLink key={id} id={id} />
                 ))}
@@ -147,7 +154,7 @@ export function RolePanel() {
         ) : null}
 
         {role.sources?.length ? (
-          <Section title="출처">
+          <Section title={t("panel.sources")}>
             <ul className="space-y-1 text-xs text-slate-500">
               {role.sources.map((source) => (
                 <li key={source.title}>
