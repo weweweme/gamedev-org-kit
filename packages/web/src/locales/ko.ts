@@ -221,6 +221,13 @@ export const ko = {
     newPhase: "새 단계",
     newGoal: "이 단계의 목표",
   },
+  export: {
+    button: "이미지로 저장",
+    busy: "저장 중…",
+    pngHint: "발표 자료·문서에 붙이기 좋은 고해상도 이미지",
+    svgHint: "확대해도 깨지지 않는 벡터 이미지",
+    failed: "이미지로 저장하지 못했어요",
+  },
   picker: {
     placeholder: "역할 검색 후 선택",
     label: "추가할 역할 검색",

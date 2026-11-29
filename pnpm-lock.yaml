@@ -67,6 +67,9 @@ importers:
       elkjs:
         specifier: ^0.12.2
         version: 0.12.2
+      html-to-image:
+        specifier: 1.11.11
+        version: 1.11.11
       i18next:
         specifier: ^27.2.10
         version: 27.2.10(typescript@7.0.2)
@@ -710,6 +713,9 @@ packages:
 
   html-parse-stringify@4.0.1:
     resolution: {integrity: sha512-0zHsZJrK7S3K2aucXWL6ycoYJ/iNtIcFHC/nYQgFklPtrv5LpJctIiSCroWZWeuoXvuyFdzp6KzjJQ+OT5MfFw==}
+
+  html-to-image@1.11.11:
+    resolution: {integrity: sha512-9gux8QhvjRO/erSnDPv28noDZcPZmYE7e1vFsBLKLlRlKDSqNJYebj6Qz1TGd5lsRV+X+xYyjCKjuZdABinWjA==}
 
   i18next@27.2.10:
     resolution: {integrity: sha512-v2hQPOZ4yvfhK5CNyXevVjneTX85rDxgTKSV96tftmp89yrF1MEFIDV0i6jYKEnzR3lnWDe62HktDFy6624/UQ==}
@@ -1443,6 +1449,8 @@ snapshots:
   graceful-fs@4.2.12: {}
 
   html-parse-stringify@4.0.1: {}
+
+  html-to-image@1.11.11: {}
 
   i18next@27.2.10(typescript@7.0.2):
     optionalDependencies:

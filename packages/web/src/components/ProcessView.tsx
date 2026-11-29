@@ -11,13 +11,15 @@ import {
 } from "@gamedev-org-kit/core";
 import type { Org, Phase, PhaseRole, Role } from "@gamedev-org-kit/schema";
 import type { TFunction } from "i18next";
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { genreTemplates, orgs, processes, rolesById, sizeTemplates } from "../data";
 import { disciplineColor } from "../disciplines";
 import { useDocs } from "../docStore";
+import { exportElement } from "../exportImage";
 import { type Lang, useT } from "../i18n";
 import { useCurrentProcess, useEditingProcess, useProcessDocs } from "../processDocStore";
 import { useView } from "../store";
+import { ExportMenu } from "./ExportMenu";
 import { NoticeBanner } from "./NoticeBanner";
 import { PhaseEditor, ProcessHeaderEditor } from "./PhaseEditor";
 import { PhaseHeadcountChart } from "./PhaseHeadcountChart";
@@ -306,6 +308,7 @@ export function ProcessView() {
   const processDocs = useProcessDocs((s) => s.docs);
   const { process } = useCurrentProcess();
   const editing = useEditingProcess();
+  const content = useRef<HTMLDivElement>(null);
   const myProcesses = Object.values(processDocs).sort((a, b) =>
     pickText(a.name, lang).localeCompare(pickText(b.name, lang)),
   );
@@ -352,74 +355,94 @@ export function ProcessView() {
 
       {process ? (
         <div className="flex-1 overflow-auto bg-slate-50">
-          <div className="space-y-2 px-6 pt-6">
-            {editing ? <ProcessHeaderEditor process={process} /> : null}
-            <div className={editing ? "hidden" : "flex items-center gap-2"}>
-              <h2 className="text-xl font-semibold text-slate-900">
-                {pickText(process.name, lang)}
-              </h2>
-              <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs text-slate-700">
-                {t(`process.style.${process.style}`)}
-              </span>
-            </div>
-            <p className={editing ? "hidden" : "max-w-3xl text-sm leading-relaxed text-slate-600"}>
-              {pickText(process.summary, lang)}
-            </p>
-            <div
-              className={editing ? "hidden" : "grid max-w-3xl gap-4 pt-2 text-sm md:grid-cols-2"}
-            >
-              {process.bestFor?.length ? (
-                <div>
-                  <h3 className="text-xs font-semibold text-slate-500">{t("process.bestFor")}</h3>
-                  <ul className="list-disc pl-5 text-slate-700">
-                    {process.bestFor.map((t) => (
-                      <li key={pickText(t, lang)}>{pickText(t, lang)}</li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-              {process.tradeoffs?.length ? (
-                <div>
-                  <h3 className="text-xs font-semibold text-slate-500">{t("process.tradeoffs")}</h3>
-                  <ul className="list-disc pl-5 text-slate-700">
-                    {process.tradeoffs.map((t) => (
-                      <li key={pickText(t, lang)}>{pickText(t, lang)}</li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-            </div>
-            <div className="space-y-3 pt-3">
-              {fitOrg && fit ? (
-                <>
-                  <FitOverview org={fitOrg} fit={fit} />
-                  <PhaseHeadcountChart process={process} counts={phaseHeadcounts(fit, fitRoles)} />
-                </>
-              ) : (
-                <p className="text-xs text-slate-400">{t("process.fit.hint")}</p>
-              )}
-            </div>
-          </div>
-          <div className="flex items-stretch gap-3 overflow-x-auto px-6 py-6">
-            {process.phases.map((phase, index) => (
-              <div key={phase.id} className="flex items-stretch gap-3">
-                {editing ? (
-                  <PhaseEditor process={process} phase={phase} index={index} />
-                ) : (
-                  <PhaseCard
-                    phase={phase}
-                    index={index}
-                    fit={fit?.phases[index]}
-                    roles={fitRoles}
+          <div ref={content} className="bg-slate-50">
+            <div className="space-y-2 px-6 pt-6">
+              {!editing ? (
+                <div className="export-hide float-right">
+                  <ExportMenu
+                    onExport={async (format) => {
+                      if (content.current) {
+                        await exportElement(content.current, format, pickText(process.name, lang));
+                      }
+                    }}
                   />
-                )}
-                {index < process.phases.length - 1 ? (
-                  <span className="self-center text-xl text-slate-300" aria-hidden>
-                    →
-                  </span>
+                </div>
+              ) : null}
+              {editing ? <ProcessHeaderEditor process={process} /> : null}
+              <div className={editing ? "hidden" : "flex items-center gap-2"}>
+                <h2 className="text-xl font-semibold text-slate-900">
+                  {pickText(process.name, lang)}
+                </h2>
+                <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs text-slate-700">
+                  {t(`process.style.${process.style}`)}
+                </span>
+              </div>
+              <p
+                className={editing ? "hidden" : "max-w-3xl text-sm leading-relaxed text-slate-600"}
+              >
+                {pickText(process.summary, lang)}
+              </p>
+              <div
+                className={editing ? "hidden" : "grid max-w-3xl gap-4 pt-2 text-sm md:grid-cols-2"}
+              >
+                {process.bestFor?.length ? (
+                  <div>
+                    <h3 className="text-xs font-semibold text-slate-500">{t("process.bestFor")}</h3>
+                    <ul className="list-disc pl-5 text-slate-700">
+                      {process.bestFor.map((t) => (
+                        <li key={pickText(t, lang)}>{pickText(t, lang)}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+                {process.tradeoffs?.length ? (
+                  <div>
+                    <h3 className="text-xs font-semibold text-slate-500">
+                      {t("process.tradeoffs")}
+                    </h3>
+                    <ul className="list-disc pl-5 text-slate-700">
+                      {process.tradeoffs.map((t) => (
+                        <li key={pickText(t, lang)}>{pickText(t, lang)}</li>
+                      ))}
+                    </ul>
+                  </div>
                 ) : null}
               </div>
-            ))}
+              <div className="space-y-3 pt-3">
+                {fitOrg && fit ? (
+                  <>
+                    <FitOverview org={fitOrg} fit={fit} />
+                    <PhaseHeadcountChart
+                      process={process}
+                      counts={phaseHeadcounts(fit, fitRoles)}
+                    />
+                  </>
+                ) : (
+                  <p className="text-xs text-slate-400">{t("process.fit.hint")}</p>
+                )}
+              </div>
+            </div>
+            <div className="flex items-stretch gap-3 overflow-x-auto px-6 py-6">
+              {process.phases.map((phase, index) => (
+                <div key={phase.id} className="flex items-stretch gap-3">
+                  {editing ? (
+                    <PhaseEditor process={process} phase={phase} index={index} />
+                  ) : (
+                    <PhaseCard
+                      phase={phase}
+                      index={index}
+                      fit={fit?.phases[index]}
+                      roles={fitRoles}
+                    />
+                  )}
+                  {index < process.phases.length - 1 ? (
+                    <span className="self-center text-xl text-slate-300" aria-hidden>
+                      →
+                    </span>
+                  ) : null}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       ) : null}

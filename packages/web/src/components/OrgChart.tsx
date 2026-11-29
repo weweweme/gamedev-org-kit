@@ -14,10 +14,12 @@ import { useEffect, useMemo, useState } from "react";
 import { useCurrentOrg, useEditing } from "../currentOrg";
 import { disciplineColor } from "../disciplines";
 import { useDocs } from "../docStore";
+import { exportOrgChart } from "../exportImage";
 import { useT } from "../i18n";
 import { layoutOrg, ROOT_ID } from "../layout";
 import { useView } from "../store";
 import { useOrgViews } from "../useOrgView";
+import { ExportMenu } from "./ExportMenu";
 import { type RoleFlowNode, RoleNode } from "./RoleNode";
 import { type RootFlowNode, RootNode } from "./RootNode";
 
@@ -44,7 +46,8 @@ export function OrgChart() {
   const { org } = useCurrentOrg();
   const editing = useEditing();
   const applyEdit = useDocs((s) => s.apply);
-  const { fitView, getIntersectingNodes, screenToFlowPosition } = useReactFlow();
+  const { fitView, getIntersectingNodes, screenToFlowPosition, getNodes, getNodesBounds } =
+    useReactFlow();
   const [drag, setDrag] = useState<DragState>();
   const { view, matchIds } = useOrgViews();
 
@@ -244,6 +247,17 @@ export function OrgChart() {
       maxZoom={1.5}
     >
       <Background gap={24} color="#e2e8f0" />
+      <Panel position="top-right">
+        <ExportMenu
+          onExport={(format) =>
+            exportOrgChart(
+              getNodesBounds(getNodes()),
+              format,
+              pickText(org?.name, lang) || "org-chart",
+            )
+          }
+        />
+      </Panel>
       {showFlows || editing ? (
         <Panel position="top-left" className="space-y-1">
           {editing ? (
