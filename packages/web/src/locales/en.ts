@@ -128,6 +128,11 @@ export const en: Translation = {
       sharedRoles: "Covered by teammates",
       allCovered: "Every phase has its roles filled.",
     },
+    headcount: {
+      title: "People per phase",
+      note: "Sums the people on nodes holding the roles each phase needs. Shared roles and gaps add nobody.",
+      estimated: "Nodes without a headcount count as one person.",
+    },
   },
   picker: {
     placeholder: "Search and pick a role",

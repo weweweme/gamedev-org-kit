@@ -35,9 +35,12 @@ export {
 export {
   type Coverage,
   fitProcessToOrg,
+  type Involvement,
   type NodeRef,
   type PhaseFit,
+  type PhaseHeadcount,
   type ProcessFit,
+  phaseHeadcounts,
   type RoleFit,
 } from "./process-fit";
 export { checkReferences, type DataSet, type ReferenceIssue } from "./references";
