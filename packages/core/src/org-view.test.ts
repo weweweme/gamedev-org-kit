@@ -148,6 +148,38 @@ describe("buildOrgView", () => {
     expect(simple.nodes.find((n) => n.id === "art")?.totalHeadcount).toBe(8);
   });
 
+  it("lists assigned people and sums them over hidden descendants", () => {
+    const withPeople: Org = {
+      ...org,
+      nodes: [
+        {
+          id: "art",
+          role: "art-team",
+          level: "simple",
+          people: [{ name: "AD" }],
+          children: [
+            {
+              id: "prop",
+              role: "modeler",
+              level: "detailed",
+              headcount: 3,
+              people: [{ name: "A" }, { name: "B", title: "Senior" }],
+            },
+          ],
+        },
+      ],
+      variants: [],
+    };
+    const simple = buildOrgView(withPeople, roles, { detail: "simple" });
+    expect(simple.nodes[0]).toMatchObject({
+      people: [{ name: "AD" }],
+      totalPeople: 3,
+      totalHeadcount: 3,
+    });
+    const detailed = buildOrgView(withPeople, roles, { detail: "detailed" });
+    expect(detailed.nodes.find((n) => n.id === "prop")?.people).toHaveLength(2);
+  });
+
   it("throws on an unknown variant", () => {
     expect(() => buildOrgView(org, roles, { detail: "simple", variantId: "nope" })).toThrow();
   });

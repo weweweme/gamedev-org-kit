@@ -15,11 +15,49 @@ export type RoleNodeData = { [K in keyof OrgViewNode]: OrgViewNode[K] } & {
 };
 export type RoleFlowNode = Node<RoleNodeData, "role">;
 
+/**
+ * People/headcount line: totals when descendants carry numbers, else this position's own.
+ * With assignments it reads "assigned/headcount"; `short` marks fewer people than headcount.
+ */
+function staffing(
+  data: RoleNodeData,
+): { kind: "total" | "own"; assigned: number; headcount: number | undefined } | undefined {
+  const own = { assigned: data.people.length, headcount: data.headcount };
+  const hasTotals =
+    data.totalHeadcount > (data.headcount ?? 0) || data.totalPeople > data.people.length;
+  if (hasTotals) {
+    return {
+      kind: "total",
+      assigned: data.totalPeople,
+      headcount: data.totalHeadcount > 0 ? data.totalHeadcount : undefined,
+    };
+  }
+  if (own.assigned === 0 && own.headcount === undefined) return undefined;
+  return { kind: "own", ...own };
+}
+
 export function RoleNode({ id, data }: NodeProps<RoleFlowNode>) {
   const { t, lang } = useT();
   const toggleCollapsed = useView((s) => s.toggleCollapsed);
   const color = disciplineColor(data.discipline);
   const highlighted = data.selected || data.search === "match";
+  const staff = staffing(data);
+  const short =
+    staff !== undefined &&
+    staff.assigned > 0 &&
+    staff.headcount !== undefined &&
+    staff.assigned < staff.headcount;
+  const staffText = !staff
+    ? ""
+    : staff.assigned > 0 && staff.headcount !== undefined
+      ? t(staff.kind === "total" ? "people.totalAssigned" : "people.assigned", {
+          assigned: staff.assigned,
+          count: staff.headcount,
+        })
+      : t(staff.kind === "total" ? "common.totalPeople" : "common.people", {
+          count: staff.assigned || staff.headcount || 0,
+        });
+  const names = data.people.map((p) => (p.title ? `${p.name} (${p.title})` : p.name)).join(", ");
 
   return (
     <div
@@ -33,6 +71,7 @@ export function RoleNode({ id, data }: NodeProps<RoleFlowNode>) {
           : "",
         data.drag === "dragging" ? "opacity-70 shadow-lg" : "",
       ].join(" ")}
+      title={names || undefined}
       style={{
         width: NODE_WIDTH,
         height: NODE_HEIGHT,
@@ -56,11 +95,12 @@ export function RoleNode({ id, data }: NodeProps<RoleFlowNode>) {
         <span className="truncate text-xs text-slate-500">
           {disciplineLabel(data.discipline)}
           {data.optional ? ` · ${t("common.optional")}` : ""}
-          {data.totalHeadcount > (data.headcount ?? 0)
-            ? ` · ${t("common.totalPeople", { count: data.totalHeadcount })}`
-            : data.headcount !== undefined
-              ? ` · ${t("common.people", { count: data.headcount })}`
-              : ""}
+          {staffText ? (
+            <>
+              {" · "}
+              <span className={short ? "font-medium text-amber-700" : undefined}>{staffText}</span>
+            </>
+          ) : null}
         </span>
       </span>
       {data.childCount > 0 ? (
