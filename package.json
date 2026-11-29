@@ -1,0 +1,24 @@
+{
+  "name": "gamedev-org-kit",
+  "private": true,
+  "description": "Open-source toolkit for game dev org charts, roles, and production process models",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @gamedev-org-kit/web dev",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "biome check .",
+    "format": "biome check --write ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -5,24 +5,24 @@
 
 ## 결정
 
-| 영역 | 선택 |
-| --- | --- |
-| 문서 사이트 | Starlight (Astro) |
-| 패키지 · 모노레포 | pnpm workspaces |
-| 테스트 | Vitest (단위) + Playwright (E2E) |
-| 린트 · 포맷 | Biome |
-| 다국어 | i18next |
-| CI · 배포 | GitHub Actions + GitHub Pages |
+| 영역              | 선택                             |
+| ----------------- | -------------------------------- |
+| 문서 사이트       | Starlight (Astro)                |
+| 패키지 · 모노레포 | pnpm workspaces                  |
+| 테스트            | Vitest (단위) + Playwright (E2E) |
+| 린트 · 포맷       | Biome                            |
+| 다국어            | i18next                          |
+| CI · 배포         | GitHub Actions + GitHub Pages    |
 
 ## 검토한 대안
 
 **문서 사이트**
 
-| 대안 | 판단 |
-| --- | --- |
+| 대안          | 판단                                               |
+| ------------- | -------------------------------------------------- |
 | **Starlight** | 채택. 가볍고 다국어 내장, React 컴포넌트 삽입 가능 |
-| Docusaurus | 차선. 가장 성숙하지만 무겁다 |
-| VitePress | 제외. Vue 기반 |
+| Docusaurus    | 차선. 가장 성숙하지만 무겁다                       |
+| VitePress     | 제외. Vue 기반                                     |
 
 한국어와 영어를 함께 운영할 예정이라 다국어 내장이 결정적이다.
 

@@ -22,14 +22,27 @@
 
 ## 기술 스택
 
-| 영역 | 선택 |
-| --- | --- |
-| 프레임워크 | React + TypeScript + Vite |
-| 다이어그램 | React Flow + elkjs |
-| 상태 · UI | Zustand · Tailwind CSS + shadcn/ui |
-| 데이터 | yaml · JSON Schema(Ajv) · browser-fs-access · idb |
-| 문서 | Starlight |
-| 툴링 | pnpm workspaces · Vitest · Playwright · Biome |
+| 영역       | 선택                                              |
+| ---------- | ------------------------------------------------- |
+| 프레임워크 | React + TypeScript + Vite                         |
+| 다이어그램 | React Flow + elkjs                                |
+| 상태 · UI  | Zustand · Tailwind CSS + shadcn/ui                |
+| 데이터     | yaml · JSON Schema(Ajv) · browser-fs-access · idb |
+| 문서       | Starlight                                         |
+| 툴링       | pnpm workspaces · Vitest · Playwright · Biome     |
+
+## 개발 환경
+
+Node 22 이상, pnpm 10이 필요하다.
+
+```bash
+pnpm install
+pnpm dev        # 웹 앱 개발 서버
+pnpm lint       # Biome 검사
+pnpm typecheck  # 타입 검사
+pnpm test       # Vitest
+pnpm build      # 프로덕션 빌드
+```
 
 ## 저장소 구조
 
