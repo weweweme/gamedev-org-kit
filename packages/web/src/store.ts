@@ -23,6 +23,8 @@ interface ViewState {
   detail: DetailLevel;
   variantId: string | undefined;
   processId: string;
+  /** Edit mode in the Process tab applies only to user-owned processes. */
+  processMode: Mode;
   /** Org chart applied to the process view to find gaps (template or user doc id). */
   fitOrgId: string | undefined;
   /** Role shown in the side panel. */
@@ -48,6 +50,7 @@ interface ViewState {
   setDetail: (detail: DetailLevel) => void;
   setVariant: (variantId: string | undefined) => void;
   setProcess: (processId: string) => void;
+  setProcessMode: (mode: Mode) => void;
   setFitOrg: (orgId: string | undefined) => void;
   selectRole: (roleId: string | undefined, nodeId?: string) => void;
   toggleCollapsed: (nodeId: string) => void;
@@ -69,6 +72,7 @@ export const useView = create<ViewState>((set) => ({
   variantId: undefined,
   processId: processes.find((p) => p.id === "milestone")?.id ?? processes[0]?.id ?? "",
   fitOrgId: undefined,
+  processMode: "view",
   selectedRoleId: undefined,
   selectedNodeId: undefined,
   collapsed: new Set(),
@@ -93,6 +97,7 @@ export const useView = create<ViewState>((set) => ({
   setDetail: (detail) => set({ detail }),
   setVariant: (variantId) => set({ variantId }),
   setProcess: (processId) => set({ processId }),
+  setProcessMode: (processMode) => set({ processMode }),
   setFitOrg: (fitOrgId) => set({ fitOrgId }),
   setShowFlows: (showFlows) => set({ showFlows }),
   selectRole: (selectedRoleId, selectedNodeId) => set({ selectedRoleId, selectedNodeId }),

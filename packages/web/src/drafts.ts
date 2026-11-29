@@ -1,6 +1,8 @@
-import type { Org } from "@gamedev-org-kit/schema";
+import type { Org, Process } from "@gamedev-org-kit/schema";
 import { type IDBPDatabase, openDB } from "idb";
+import type { StoreApi, UseBoundStore } from "zustand";
 import { clearHistory, useDocs } from "./docStore";
+import { clearProcessHistory, useProcessDocs } from "./processDocStore";
 
 /**
  * Browser autosave for user org charts (ADR 0001: IndexedDB is a cache, not the source of truth).
@@ -10,14 +12,17 @@ import { clearHistory, useDocs } from "./docStore";
 
 const DB_NAME = "gamedev-org-kit";
 const STORE = "drafts";
+const PROCESS_STORE = "processDrafts";
 
 let dbPromise: Promise<IDBPDatabase> | undefined;
 
 function db() {
-  dbPromise ??= openDB(DB_NAME, 1, {
+  dbPromise ??= openDB(DB_NAME, 2, {
     upgrade(database) {
-      if (!database.objectStoreNames.contains(STORE)) {
-        database.createObjectStore(STORE, { keyPath: "id" });
+      for (const name of [STORE, PROCESS_STORE]) {
+        if (!database.objectStoreNames.contains(name)) {
+          database.createObjectStore(name, { keyPath: "id" });
+        }
       }
     },
   });
@@ -30,55 +35,78 @@ const looksLikeOrg = (value: unknown): value is Org =>
   typeof (value as Org).id === "string" &&
   Array.isArray((value as Org).nodes);
 
-export async function loadDrafts(): Promise<Org[]> {
+const looksLikeProcess = (value: unknown): value is Process =>
+  typeof value === "object" &&
+  value !== null &&
+  typeof (value as Process).id === "string" &&
+  Array.isArray((value as Process).phases);
+
+async function loadAll<T>(store: string, guard: (value: unknown) => value is T): Promise<T[]> {
   try {
-    const all = await (await db()).getAll(STORE);
-    return all.filter(looksLikeOrg);
+    const all = await (await db()).getAll(store);
+    return all.filter(guard);
   } catch {
     return [];
   }
 }
 
-async function saveDraft(org: Org) {
+export const loadDrafts = () => loadAll(STORE, looksLikeOrg);
+
+async function saveDraft(store: string, value: { id: string }) {
   try {
-    await (await db()).put(STORE, org);
+    await (await db()).put(store, value);
   } catch {
     // Autosave is best-effort.
   }
 }
 
-async function deleteDraft(id: string) {
+async function deleteDraft(store: string, id: string) {
   try {
-    await (await db()).delete(STORE, id);
+    await (await db()).delete(store, id);
   } catch {
     // Autosave is best-effort.
   }
 }
 
-/** Loads saved drafts into the store, then keeps IndexedDB in sync with every change. */
-export async function startDraftSync(): Promise<void> {
-  const drafts = await loadDrafts();
-  if (drafts.length > 0) {
-    useDocs.setState({ docs: Object.fromEntries(drafts.map((org) => [org.id, org])) });
-  }
-  clearHistory();
-
-  // Ask the browser not to evict our storage under pressure. Best-effort.
-  navigator.storage?.persist?.().catch(() => {});
-
+/** Writes changed and removed docs to IndexedDB, batched after a short pause. */
+function syncStore<T extends { id: string }>(
+  store: string,
+  docsStore: UseBoundStore<StoreApi<{ docs: Record<string, T> }>>,
+) {
   let pending: ReturnType<typeof setTimeout> | undefined;
-  let lastSaved = useDocs.getState().docs;
-
-  useDocs.subscribe(({ docs }) => {
+  let lastSaved = docsStore.getState().docs;
+  docsStore.subscribe(({ docs }) => {
     clearTimeout(pending);
     pending = setTimeout(() => {
-      for (const [id, org] of Object.entries(docs)) {
-        if (lastSaved[id] !== org) void saveDraft(org);
+      for (const [id, doc] of Object.entries(docs)) {
+        if (lastSaved[id] !== doc) void saveDraft(store, doc);
       }
       for (const id of Object.keys(lastSaved)) {
-        if (!(id in docs)) void deleteDraft(id);
+        if (!(id in docs)) void deleteDraft(store, id);
       }
       lastSaved = docs;
     }, 400);
   });
+}
+
+/** Loads saved drafts into the stores, then keeps IndexedDB in sync with every change. */
+export async function startDraftSync(): Promise<void> {
+  const [drafts, processDrafts] = await Promise.all([
+    loadDrafts(),
+    loadAll(PROCESS_STORE, looksLikeProcess),
+  ]);
+  if (drafts.length > 0) {
+    useDocs.setState({ docs: Object.fromEntries(drafts.map((org) => [org.id, org])) });
+  }
+  if (processDrafts.length > 0) {
+    useProcessDocs.setState({ docs: Object.fromEntries(processDrafts.map((p) => [p.id, p])) });
+  }
+  clearHistory();
+  clearProcessHistory();
+
+  // Ask the browser not to evict our storage under pressure. Best-effort.
+  navigator.storage?.persist?.().catch(() => {});
+
+  syncStore(STORE, useDocs);
+  syncStore(PROCESS_STORE, useProcessDocs);
 }

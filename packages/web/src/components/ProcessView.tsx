@@ -16,8 +16,12 @@ import { orgs, processes, rolesById } from "../data";
 import { disciplineColor } from "../disciplines";
 import { useDocs } from "../docStore";
 import { type Lang, useT } from "../i18n";
+import { useCurrentProcess, useEditingProcess, useProcessDocs } from "../processDocStore";
 import { useView } from "../store";
+import { NoticeBanner } from "./NoticeBanner";
+import { PhaseEditor, ProcessHeaderEditor } from "./PhaseEditor";
 import { PhaseHeadcountChart } from "./PhaseHeadcountChart";
+import { ProcessDocBar } from "./ProcessDocBar";
 
 const coverageStyle: Record<Coverage, { chip: string; dot: string; text: string }> = {
   covered: {
@@ -292,7 +296,27 @@ export function ProcessView() {
   const { t, lang } = useT();
   const { processId, setProcess, fitOrgId, setFitOrg } = useView();
   const docs = useDocs((s) => s.docs);
-  const process = processes.find((p) => p.id === processId);
+  const processDocs = useProcessDocs((s) => s.docs);
+  const { process } = useCurrentProcess();
+  const editing = useEditingProcess();
+  const myProcesses = Object.values(processDocs).sort((a, b) =>
+    pickText(a.name, lang).localeCompare(pickText(b.name, lang)),
+  );
+  const pill = (p: { id: string; name: Record<string, string> }) => (
+    <button
+      key={p.id}
+      type="button"
+      onClick={() => setProcess(p.id)}
+      className={[
+        "rounded-full px-3 py-1 text-sm",
+        p.id === processId
+          ? "bg-slate-900 text-white"
+          : "bg-slate-100 text-slate-700 hover:bg-slate-200",
+      ].join(" ")}
+    >
+      {pickText(p.name, lang)}
+    </button>
+  );
   const fitOrg = fitOrgId ? (docs[fitOrgId] ?? orgs.find((o) => o.id === fitOrgId)) : undefined;
   const fitRoles = useMemo(() => rolesForOrg(fitOrg, rolesById), [fitOrg]);
   const fit = useMemo(
@@ -302,31 +326,28 @@ export function ProcessView() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-white px-6 py-3">
-        {processes.map((p) => (
-          <button
-            key={p.id}
-            type="button"
-            onClick={() => setProcess(p.id)}
-            className={[
-              "rounded-full px-3 py-1 text-sm",
-              p.id === processId
-                ? "bg-slate-900 text-white"
-                : "bg-slate-100 text-slate-700 hover:bg-slate-200",
-            ].join(" ")}
-          >
-            {pickText(p.name, lang)}
-          </button>
-        ))}
-        <div className="ml-auto">
-          <OrgFitPicker value={fitOrg?.id ?? ""} onChange={setFitOrg} />
+      <div className="flex flex-col gap-2 border-b border-slate-200 bg-white px-6 py-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {processes.map(pill)}
+          {myProcesses.length ? (
+            <>
+              <span className="ml-2 text-xs text-slate-400">{t("processDoc.myProcesses")}</span>
+              {myProcesses.map(pill)}
+            </>
+          ) : null}
+          <div className="ml-auto">
+            <OrgFitPicker value={fitOrg?.id ?? ""} onChange={setFitOrg} />
+          </div>
         </div>
+        <ProcessDocBar />
+        <NoticeBanner />
       </div>
 
       {process ? (
         <div className="flex-1 overflow-auto bg-slate-50">
           <div className="space-y-2 px-6 pt-6">
-            <div className="flex items-center gap-2">
+            {editing ? <ProcessHeaderEditor process={process} /> : null}
+            <div className={editing ? "hidden" : "flex items-center gap-2"}>
               <h2 className="text-xl font-semibold text-slate-900">
                 {pickText(process.name, lang)}
               </h2>
@@ -334,10 +355,12 @@ export function ProcessView() {
                 {t(`process.style.${process.style}`)}
               </span>
             </div>
-            <p className="max-w-3xl text-sm leading-relaxed text-slate-600">
+            <p className={editing ? "hidden" : "max-w-3xl text-sm leading-relaxed text-slate-600"}>
               {pickText(process.summary, lang)}
             </p>
-            <div className="grid max-w-3xl gap-4 pt-2 text-sm md:grid-cols-2">
+            <div
+              className={editing ? "hidden" : "grid max-w-3xl gap-4 pt-2 text-sm md:grid-cols-2"}
+            >
               {process.bestFor?.length ? (
                 <div>
                   <h3 className="text-xs font-semibold text-slate-500">{t("process.bestFor")}</h3>
@@ -373,7 +396,16 @@ export function ProcessView() {
           <div className="flex items-stretch gap-3 overflow-x-auto px-6 py-6">
             {process.phases.map((phase, index) => (
               <div key={phase.id} className="flex items-stretch gap-3">
-                <PhaseCard phase={phase} index={index} fit={fit?.phases[index]} roles={fitRoles} />
+                {editing ? (
+                  <PhaseEditor process={process} phase={phase} index={index} />
+                ) : (
+                  <PhaseCard
+                    phase={phase}
+                    index={index}
+                    fit={fit?.phases[index]}
+                    roles={fitRoles}
+                  />
+                )}
                 {index < process.phases.length - 1 ? (
                   <span className="self-center text-xl text-slate-300" aria-hidden>
                     →

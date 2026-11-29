@@ -24,7 +24,7 @@ import { useView } from "./store";
  * other browsers download a file and open through an upload dialog (browser-fs-access).
  */
 
-const fileOptions = {
+export const fileOptions = {
   extensions: [".yaml", ".yml"],
   mimeTypes: ["text/yaml", "application/x-yaml", "text/plain"],
   get description() {
@@ -55,6 +55,8 @@ const referenceMessages: [RegExp, string][] = [
   [/^node "(.+)" does not exist$/, "files.ref.variantNodeMissing"],
   [/^parent "(.+)" does not exist$/, "files.ref.variantParentMissing"],
   [/^node "(.+)" cannot be its own parent$/, "files.ref.ownParent"],
+  [/^duplicate phase id "(.+)"$/, "files.ref.duplicatePhase"],
+  [/^gate\.decidedBy "(.+)" does not exist$/, "files.ref.deciderMissing"],
   [/^custom role id "(.+)" clashes with a library role$/, "files.ref.customClash"],
   [/^duplicate custom role id "(.+)"$/, "files.ref.customDuplicate"],
   [/^memberOf "(.+)" does not exist$/, "files.ref.memberMissing"],
@@ -62,7 +64,7 @@ const referenceMessages: [RegExp, string][] = [
   [/^memberOf forms a cycle via "(.+)"$/, "files.ref.memberCycle"],
 ];
 
-const uiLocale = () => (i18n.language === "en" ? "en" : "ko");
+export const uiLocale = () => (i18n.language === "en" ? "en" : "ko");
 
 const translateReference = (message: string) => {
   for (const [pattern, key] of referenceMessages) {
@@ -72,12 +74,12 @@ const translateReference = (message: string) => {
   return message;
 };
 
-const describeIssues = (schemaIssues: SchemaIssue[], referenceIssues: ReferenceIssue[]) => [
+export const describeIssues = (schemaIssues: SchemaIssue[], referenceIssues: ReferenceIssue[]) => [
   ...schemaIssues.map((issue) => `${issue.path}: ${issue.message}`),
   ...referenceIssues.map((issue) => `${issue.at}: ${translateReference(issue.message)}`),
 ];
 
-const isAbort = (e: unknown) => e instanceof DOMException && e.name === "AbortError";
+export const isAbort = (e: unknown) => e instanceof DOMException && e.name === "AbortError";
 
 /**
  * Validates and saves an org chart. "저장" reuses the file handle when the browser has one;

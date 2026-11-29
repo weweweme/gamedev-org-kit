@@ -43,6 +43,25 @@ export {
   pickText,
 } from "./org-view";
 export {
+  addPhase,
+  copyProcess,
+  movePhase,
+  type PhasePatch,
+  type ProcessPatch,
+  removePhase,
+  setPhaseRole,
+  uniquePhaseId,
+  updatePhase,
+  updateProcess,
+} from "./process-edit";
+export {
+  checkProcess,
+  PROCESS_SCHEMA_URL,
+  type ProcessParseResult,
+  parseProcessYaml,
+  serializeProcess,
+} from "./process-file";
+export {
   type Coverage,
   fitProcessToOrg,
   type Involvement,
