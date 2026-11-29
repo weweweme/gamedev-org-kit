@@ -1,10 +1,14 @@
 import type { OrgView, OrgViewNode } from "@gamedev-org-kit/core";
-import { rolesById } from "./data";
+import type { Role } from "@gamedev-org-kit/schema";
 
 const normalize = (text: string) => text.toLowerCase().replace(/\s+/g, "");
 
 /** True when the node's label, role names (any language), or aliases contain the query. */
-export function nodeMatches(node: OrgViewNode, query: string): boolean {
+export function nodeMatches(
+  node: OrgViewNode,
+  query: string,
+  rolesById: ReadonlyMap<string, Role>,
+): boolean {
   const q = normalize(query);
   if (!q) return false;
   const role = rolesById.get(node.roleId);

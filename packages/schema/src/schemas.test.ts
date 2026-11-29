@@ -48,3 +48,29 @@ describe("role schema rejects invalid data", () => {
     expect(validate("role", data)).not.toEqual([]);
   });
 });
+
+describe("org schema custom roles", () => {
+  const org = {
+    schemaVersion: 1,
+    id: "x",
+    name: { ko: "x" },
+    nodes: [{ id: "a", role: "my-role", level: "simple" }],
+  };
+  it("rejects a custom role without a discipline or with unknown fields", () => {
+    expect(
+      validate("org", { ...org, customRoles: [{ id: "my-role", name: { ko: "x" } }] }),
+    ).not.toEqual([]);
+    expect(
+      validate("org", {
+        ...org,
+        customRoles: [{ id: "my-role", name: { ko: "x" }, discipline: "art", careerPaths: [] }],
+      }),
+    ).not.toEqual([]);
+    expect(
+      validate("org", {
+        ...org,
+        customRoles: [{ id: "my-role", name: { ko: "x" }, discipline: "unknown" }],
+      }),
+    ).not.toEqual([]);
+  });
+});

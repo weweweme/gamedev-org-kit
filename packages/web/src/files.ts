@@ -45,6 +45,11 @@ const referenceMessages: [RegExp, string][] = [
   [/^node "(.+)" does not exist$/, "files.ref.variantNodeMissing"],
   [/^parent "(.+)" does not exist$/, "files.ref.variantParentMissing"],
   [/^node "(.+)" cannot be its own parent$/, "files.ref.ownParent"],
+  [/^custom role id "(.+)" clashes with a library role$/, "files.ref.customClash"],
+  [/^duplicate custom role id "(.+)"$/, "files.ref.customDuplicate"],
+  [/^memberOf "(.+)" does not exist$/, "files.ref.memberMissing"],
+  [/^memberOf "(.+)" is not a team \(isGroup\)$/, "files.ref.memberNotTeam"],
+  [/^memberOf forms a cycle via "(.+)"$/, "files.ref.memberCycle"],
 ];
 
 const uiLocale = () => (i18n.language === "en" ? "en" : "ko");

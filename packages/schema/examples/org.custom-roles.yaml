@@ -1,0 +1,23 @@
+# A team's own chart with a role the library does not have.
+schemaVersion: 1
+id: my-team
+name:
+  ko: 우리 팀
+nodes:
+  - id: art
+    role: art-team
+    level: simple
+    children:
+      - id: toon-shading
+        role: toon-shading-artist
+        level: detailed
+        headcount: 2
+customRoles:
+  - id: toon-shading-artist
+    name:
+      ko: 툰 셰이딩 아티스트
+      en: Toon Shading Artist
+    discipline: tech-art
+    memberOf: art-team
+    summary:
+      ko: 카툰 렌더링용 셰이더와 라이팅 규칙을 만든다

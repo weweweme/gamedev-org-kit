@@ -66,6 +66,16 @@ export interface OrgVariant {
   parentOverrides: Record<string, string | null>;
 }
 
+/** A role defined inside one org chart (not in the role library). */
+export interface CustomRole {
+  id: string;
+  name: LocalizedText;
+  discipline: Discipline;
+  isGroup?: boolean;
+  memberOf?: string;
+  summary?: LocalizedText;
+}
+
 export interface Org {
   schemaVersion: SchemaVersion;
   id: string;
@@ -73,6 +83,7 @@ export interface Org {
   description?: LocalizedText;
   scale?: OrgScale;
   nodes: OrgNode[];
+  customRoles?: CustomRole[];
   variants?: OrgVariant[];
   sources?: Source[];
 }
