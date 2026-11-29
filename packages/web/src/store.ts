@@ -1,8 +1,12 @@
 import type { DetailLevel } from "@gamedev-org-kit/core";
+import type { Discipline } from "@gamedev-org-kit/schema";
 import { create } from "zustand";
 import { orgs, processes } from "./data";
 
-export type Tab = "org" | "process";
+export type Tab = "org" | "library" | "process";
+
+/** Library team filter: a team role id, NO_TEAM for roles without memberOf, or undefined for all. */
+export const NO_TEAM = "__none__";
 
 interface ViewState {
   tab: Tab;
@@ -18,6 +22,10 @@ interface ViewState {
   collapsed: ReadonlySet<string>;
   /** Org chart search text. */
   query: string;
+  /** Role library filters. */
+  libraryQuery: string;
+  libraryTeamId: string | undefined;
+  libraryDisciplines: ReadonlySet<Discipline>;
   setTab: (tab: Tab) => void;
   setDetail: (detail: DetailLevel) => void;
   setVariant: (variantId: string | undefined) => void;
@@ -26,6 +34,10 @@ interface ViewState {
   toggleCollapsed: (nodeId: string) => void;
   setCollapsed: (nodeIds: Iterable<string>) => void;
   setQuery: (query: string) => void;
+  setLibraryQuery: (query: string) => void;
+  setLibraryTeam: (teamId: string | undefined) => void;
+  toggleLibraryDiscipline: (discipline: Discipline) => void;
+  clearLibraryFilters: () => void;
 }
 
 export const useView = create<ViewState>((set) => ({
@@ -38,6 +50,9 @@ export const useView = create<ViewState>((set) => ({
   selectedNodeId: undefined,
   collapsed: new Set(),
   query: "",
+  libraryQuery: "",
+  libraryTeamId: undefined,
+  libraryDisciplines: new Set(),
   setTab: (tab) => set({ tab }),
   setDetail: (detail) => set({ detail }),
   setVariant: (variantId) => set({ variantId }),
@@ -52,4 +67,15 @@ export const useView = create<ViewState>((set) => ({
     }),
   setCollapsed: (nodeIds) => set({ collapsed: new Set(nodeIds) }),
   setQuery: (query) => set({ query }),
+  setLibraryQuery: (libraryQuery) => set({ libraryQuery }),
+  setLibraryTeam: (libraryTeamId) => set({ libraryTeamId }),
+  toggleLibraryDiscipline: (discipline) =>
+    set(({ libraryDisciplines }) => {
+      const next = new Set(libraryDisciplines);
+      if (next.has(discipline)) next.delete(discipline);
+      else next.add(discipline);
+      return { libraryDisciplines: next };
+    }),
+  clearLibraryFilters: () =>
+    set({ libraryQuery: "", libraryTeamId: undefined, libraryDisciplines: new Set() }),
 }));

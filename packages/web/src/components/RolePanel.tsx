@@ -1,20 +1,7 @@
-import { pickText } from "@gamedev-org-kit/core";
-import type { Role } from "@gamedev-org-kit/schema";
+import { pickText, teamPath } from "@gamedev-org-kit/core";
 import { orgs, rolesById } from "../data";
 import { disciplineColor, disciplineLabel } from "../disciplines";
 import { useView } from "../store";
-
-function teamChain(role: Role): Role[] {
-  const chain: Role[] = [];
-  const seen = new Set<string>([role.id]);
-  let current = role.memberOf ? rolesById.get(role.memberOf) : undefined;
-  while (current && !seen.has(current.id)) {
-    chain.unshift(current);
-    seen.add(current.id);
-    current = current.memberOf ? rolesById.get(current.memberOf) : undefined;
-  }
-  return chain;
-}
 
 function findNodeNotes(nodeId: string | undefined, orgId: string) {
   if (!nodeId) return undefined;
@@ -61,7 +48,7 @@ export function RolePanel() {
   const role = selectedRoleId ? rolesById.get(selectedRoleId) : undefined;
   if (!role) return null;
 
-  const chain = teamChain(role);
+  const chain = teamPath(role, rolesById);
   const notes = findNodeNotes(selectedNodeId, orgId);
   const members = [...rolesById.values()].filter((r) => r.memberOf === role.id);
   const incoming = [...rolesById.values()].filter((r) => r.careerPaths?.includes(role.id));

@@ -11,3 +11,4 @@ export {
 export { checkReferences, type DataSet, type ReferenceIssue } from "./references";
 export type { StorageAdapter, StoredFile } from "./storage";
 export { MemoryStorage } from "./storage";
+export { buildTeamTree, isInTeam, roleMatches, type TeamTreeNode, teamPath } from "./teams";

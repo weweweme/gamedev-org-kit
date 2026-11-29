@@ -3,12 +3,14 @@ import { ReactFlowProvider } from "@xyflow/react";
 import { OrgChart } from "./components/OrgChart";
 import { OrgToolbar } from "./components/OrgToolbar";
 import { ProcessView } from "./components/ProcessView";
+import { RoleLibrary } from "./components/RoleLibrary";
 import { RolePanel } from "./components/RolePanel";
 import { orgs } from "./data";
 import { type Tab, useView } from "./store";
 
 const tabs: { id: Tab; label: string }[] = [
   { id: "org", label: "조직도" },
+  { id: "library", label: "역할 라이브러리" },
   { id: "process", label: "개발 프로세스" },
 ];
 
@@ -58,6 +60,8 @@ export function App() {
             <ReactFlowProvider>
               <OrgChart />
             </ReactFlowProvider>
+          ) : tab === "library" ? (
+            <RoleLibrary />
           ) : (
             <ProcessView />
           )}
