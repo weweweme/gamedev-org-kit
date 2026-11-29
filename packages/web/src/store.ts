@@ -4,6 +4,7 @@ import { create } from "zustand";
 import { orgs, processes } from "./data";
 
 export type Tab = "org" | "library" | "process";
+export type Mode = "view" | "edit";
 
 /** Library team filter: a team role id, NO_TEAM for roles without memberOf, or undefined for all. */
 export const NO_TEAM = "__none__";
@@ -11,6 +12,8 @@ export const NO_TEAM = "__none__";
 interface ViewState {
   tab: Tab;
   orgId: string;
+  /** Edit mode applies only to user-owned charts. */
+  mode: Mode;
   detail: DetailLevel;
   variantId: string | undefined;
   processId: string;
@@ -27,6 +30,9 @@ interface ViewState {
   libraryTeamId: string | undefined;
   libraryDisciplines: ReadonlySet<Discipline>;
   setTab: (tab: Tab) => void;
+  /** Switches the chart and resets chart-specific view state. */
+  setOrg: (orgId: string) => void;
+  setMode: (mode: Mode) => void;
   setDetail: (detail: DetailLevel) => void;
   setVariant: (variantId: string | undefined) => void;
   setProcess: (processId: string) => void;
@@ -43,6 +49,7 @@ interface ViewState {
 export const useView = create<ViewState>((set) => ({
   tab: "org",
   orgId: orgs[0]?.id ?? "",
+  mode: "view",
   detail: "simple",
   variantId: undefined,
   processId: processes.find((p) => p.id === "milestone")?.id ?? processes[0]?.id ?? "",
@@ -54,6 +61,17 @@ export const useView = create<ViewState>((set) => ({
   libraryTeamId: undefined,
   libraryDisciplines: new Set(),
   setTab: (tab) => set({ tab }),
+  setOrg: (orgId) =>
+    set({
+      orgId,
+      variantId: undefined,
+      collapsed: new Set(),
+      selectedRoleId: undefined,
+      selectedNodeId: undefined,
+      query: "",
+    }),
+  setMode: (mode) =>
+    set(mode === "edit" ? { mode, detail: "detailed", variantId: undefined } : { mode }),
   setDetail: (detail) => set({ detail }),
   setVariant: (variantId) => set({ variantId }),
   setProcess: (processId) => set({ processId }),

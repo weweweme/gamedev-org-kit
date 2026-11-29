@@ -9,7 +9,7 @@ import {
   useReactFlow,
 } from "@xyflow/react";
 import { useEffect, useMemo, useState } from "react";
-import { orgs } from "../data";
+import { useCurrentOrg } from "../currentOrg";
 import { disciplineColor } from "../disciplines";
 import { layoutOrg, ROOT_ID } from "../layout";
 import { useView } from "../store";
@@ -24,8 +24,8 @@ const nodeTypes: NodeTypes = { role: RoleNode, root: RootNode };
 const edgeStyle = { stroke: "#cbd5e1", strokeWidth: 1.5 };
 
 export function OrgChart() {
-  const { orgId, query, selectedNodeId, selectRole } = useView();
-  const org = orgs.find((o) => o.id === orgId);
+  const { query, selectedNodeId, selectRole } = useView();
+  const { org } = useCurrentOrg();
   const { fitView } = useReactFlow();
   const { view, matchIds } = useOrgViews();
 

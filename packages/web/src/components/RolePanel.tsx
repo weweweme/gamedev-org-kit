@@ -1,20 +1,8 @@
-import { pickText, teamPath } from "@gamedev-org-kit/core";
-import { orgs, rolesById } from "../data";
+import { findNode, pickText, teamPath } from "@gamedev-org-kit/core";
+import { useCurrentOrg } from "../currentOrg";
+import { rolesById } from "../data";
 import { disciplineColor, disciplineLabel } from "../disciplines";
 import { useView } from "../store";
-
-function findNodeNotes(nodeId: string | undefined, orgId: string) {
-  if (!nodeId) return undefined;
-  const org = orgs.find((o) => o.id === orgId);
-  const stack = [...(org?.nodes ?? [])];
-  while (stack.length > 0) {
-    const node = stack.pop();
-    if (!node) break;
-    if (node.id === nodeId) return node.notes;
-    stack.push(...(node.children ?? []));
-  }
-  return undefined;
-}
 
 function RoleLink({ id }: { id: string }) {
   const selectRole = useView((s) => s.selectRole);
@@ -44,12 +32,13 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export function RolePanel() {
-  const { selectedRoleId, selectedNodeId, orgId, selectRole } = useView();
+  const { selectedRoleId, selectedNodeId, selectRole } = useView();
+  const { org } = useCurrentOrg();
   const role = selectedRoleId ? rolesById.get(selectedRoleId) : undefined;
   if (!role) return null;
 
   const chain = teamPath(role, rolesById);
-  const notes = findNodeNotes(selectedNodeId, orgId);
+  const notes = org && selectedNodeId ? findNode(org, selectedNodeId)?.node.notes : undefined;
   const members = [...rolesById.values()].filter((r) => r.memberOf === role.id);
   const incoming = [...rolesById.values()].filter((r) => r.careerPaths?.includes(role.id));
 

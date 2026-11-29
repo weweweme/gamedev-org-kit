@@ -1,11 +1,14 @@
 import { pickText } from "@gamedev-org-kit/core";
 import { ReactFlowProvider } from "@xyflow/react";
+import { useEffect } from "react";
+import { EditorPanel } from "./components/EditorPanel";
 import { OrgChart } from "./components/OrgChart";
 import { OrgToolbar } from "./components/OrgToolbar";
 import { ProcessView } from "./components/ProcessView";
 import { RoleLibrary } from "./components/RoleLibrary";
 import { RolePanel } from "./components/RolePanel";
-import { orgs } from "./data";
+import { useCurrentOrg, useEditing } from "./currentOrg";
+import { redo, undo } from "./docStore";
 import { type Tab, useView } from "./store";
 
 const tabs: { id: Tab; label: string }[] = [
@@ -16,7 +19,28 @@ const tabs: { id: Tab; label: string }[] = [
 
 export function App() {
   const { tab, setTab, selectedRoleId } = useView();
-  const org = orgs[0];
+  const { org } = useCurrentOrg();
+  const editing = useEditing() && tab === "org";
+
+  // Undo/redo shortcuts while editing; text fields keep their own native undo.
+  useEffect(() => {
+    if (!editing) return;
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select")) return;
+      if (!(event.ctrlKey || event.metaKey)) return;
+      const key = event.key.toLowerCase();
+      if (key === "z" && !event.shiftKey) {
+        event.preventDefault();
+        undo();
+      } else if ((key === "z" && event.shiftKey) || key === "y") {
+        event.preventDefault();
+        redo();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [editing]);
 
   return (
     <div className="flex h-screen flex-col bg-white text-slate-900">
@@ -66,7 +90,11 @@ export function App() {
             <ProcessView />
           )}
         </div>
-        {selectedRoleId ? (
+        {editing && org ? (
+          <div className="absolute inset-0 z-10 md:static md:inset-auto">
+            <EditorPanel org={org} />
+          </div>
+        ) : selectedRoleId ? (
           <div className="absolute inset-0 z-10 md:static md:inset-auto">
             <RolePanel />
           </div>

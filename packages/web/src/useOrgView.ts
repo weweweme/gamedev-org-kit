@@ -1,6 +1,7 @@
 import { buildOrgView, type OrgView } from "@gamedev-org-kit/core";
 import { useMemo } from "react";
-import { orgs, rolesById } from "./data";
+import { useCurrentOrg } from "./currentOrg";
+import { rolesById } from "./data";
 import { ancestorsOf, nodeMatches } from "./search";
 import { useView } from "./store";
 
@@ -18,8 +19,8 @@ export interface OrgViews {
 }
 
 export function useOrgViews(): OrgViews {
-  const { orgId, detail, variantId, collapsed, query } = useView();
-  const org = orgs.find((o) => o.id === orgId);
+  const { detail, variantId, collapsed, query } = useView();
+  const { org } = useCurrentOrg();
 
   return useMemo(() => {
     if (!org) return { full: empty, view: empty, matchIds: [], detailedOnlyMatchCount: 0 };

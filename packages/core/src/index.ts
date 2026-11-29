@@ -1,5 +1,21 @@
 export { SCHEMA_VERSION } from "@gamedev-org-kit/schema";
 export {
+  addNode,
+  allNodeIds,
+  copyOrg,
+  createBlankOrg,
+  findNode,
+  moveNode,
+  type NewNode,
+  type NodeLocation,
+  type NodePatch,
+  removeNode,
+  reorderNode,
+  subtreeIds,
+  uniqueNodeId,
+  updateNode,
+} from "./edit";
+export {
   buildOrgView,
   type DetailLevel,
   type OrgView,
