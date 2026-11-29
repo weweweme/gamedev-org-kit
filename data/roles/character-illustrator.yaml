@@ -9,6 +9,7 @@ discipline: art
 memberOf: character-team
 summary:
   ko: 캐릭터가 가장 잘 드러나는 일러스트를 그린다.
+  en: Draws the illustrations that show a character at its best.
 careerPaths:
   - art-director
 sources:

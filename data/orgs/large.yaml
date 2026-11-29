@@ -5,6 +5,7 @@ name:
   en: Large studio (100+ people)
 description:
   ko: 세부 직군마다 전문가를 따로 두고 업무를 잘게 나누는 구조. 사운드·TA가 독립 조직이고, 캐릭터 모델러가 바디·헤어처럼 부위별로 나뉘기도 한다. 인원은 대략적인 예시다.
+  en: A structure with a specialist for each sub-discipline and finely divided work. Audio and tech art are independent teams, and character modelers may be split by body part such as body and hair. Headcounts are rough examples.
 scale: large
 
 nodes:
@@ -39,6 +40,7 @@ nodes:
         headcount: 4
         notes:
           ko: 규모가 크면 아트·프로그래밍 어느 쪽에도 속하지 않는 독립 파트로 둔다
+          en: At this size it is an independent part, under neither art nor programming
 
       - id: ad
         role: art-director
@@ -48,18 +50,14 @@ nodes:
           en: Art Team (AD)
         notes:
           ko: 여러 프로젝트가 함께 쓰는 공용 아트 조직으로 운영되기도 한다
+          en: Sometimes run as a shared art department serving several projects
         children:
           - id: character
             role: character-team
             level: simple
             children:
               - { id: character-sheet, role: character-sheet-artist, level: detailed, headcount: 3 }
-              - {
-                  id: character-illustration,
-                  role: character-illustrator,
-                  level: detailed,
-                  headcount: 2,
-                }
+              - { id: character-illustration, role: character-illustrator, level: detailed, headcount: 2 }
               - id: character-body
                 role: character-modeler
                 level: detailed
@@ -181,6 +179,7 @@ variants:
       en: AD as a peer of PD
     description:
       ko: AD가 아트를, PD가 아트를 제외한 업무를 총괄하는 구조
+      en: The art director leads art; the producer leads everything else
     parentOverrides:
       ad: null
 
@@ -190,6 +189,7 @@ variants:
       en: Shared art department
     description:
       ko: 아트 조직이 특정 프로젝트(PD) 아래가 아니라 회사 공용으로 여러 프로젝트의 작업을 맡는 구조
+      en: The art department is not under one project (PD) but serves several projects company-wide
     parentOverrides:
       ad: null
       ta: ad

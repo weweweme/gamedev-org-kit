@@ -7,10 +7,12 @@ discipline: programming
 memberOf: programming-team
 summary:
   ko: 게임 서버와 데이터, 네트워크 기능을 구현한다.
+  en: Implements game servers, data, and networking.
 collaborates:
   - role: client-programmer
     gives:
       ko: 서버 API와 데이터 구조
+      en: Server APIs and data structures
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)
     note: 영상에는 직군 이름만 나와, 역할 설명은 일반적인 업계 기준으로 보완했다

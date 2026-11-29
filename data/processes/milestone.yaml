@@ -5,13 +5,18 @@ name:
   en: Milestone-driven
 summary:
   ko: 특정 목표 시점(마일스톤)을 정하고, 그 목표에 필요한 리소스와 기능을 역산해 계획한다. 마일스톤마다 빌드로 결과를 검증한다.
+  en: Sets target dates (milestones) and plans backwards the resources and features each goal needs. Each milestone's result is verified with a build.
 style: iterative
 bestFor:
   - ko: 국내 중대형 개발사의 일반적인 진행 방식
+    en: The usual approach at mid-size and large Korean studios
   - ko: 퍼블리셔·경영진과 목표 시점을 약속해야 하는 프로젝트
+    en: Projects that must commit to dates with a publisher or leadership
 tradeoffs:
   - ko: 계획대로 진행되지 않거나 예상 못 한 문제가 생기면 마감 직전에 업무가 몰린다
+    en: When plans slip or surprises come up, work piles up right before the deadline
   - ko: PM이 각 파트 작업 기간을 정확히 알아야 일정이 현실적으로 잡힌다
+    en: Schedules are only realistic if PMs know each part's task durations well
 
 phases:
   - id: milestone-planning
@@ -20,6 +25,7 @@ phases:
       en: Milestone planning
     goal:
       ko: 다음 마일스톤에서 검증할 목표를 정하고, 필요한 리소스와 기능을 역산해 일정을 짠다
+      en: Set what the next milestone should prove and plan the schedule backwards from the resources and features it needs
     roles:
       - { role: producer, involvement: lead }
       - { role: project-manager, involvement: core }
@@ -28,10 +34,13 @@ phases:
       - { role: business-manager, involvement: support }
     deliverables:
       - ko: 마일스톤 목표 (예 "스테이지 1로 핵심 재미 검증")
+        en: Milestone goal (e.g. "prove the core fun with stage 1")
       - ko: 파트별 작업 목록과 일정
+        en: Task lists and schedules per part
     gate:
       criteria:
         - ko: 각 파트가 일정에 합의
+          en: Every part agrees to the schedule
       decidedBy: [producer]
 
   - id: vertical-slice
@@ -40,8 +49,10 @@ phases:
       en: Vertical slice
     goal:
       ko: 스테이지 하나를 완성도 있게 만들어 게임의 핵심 재미를 검증한다
+      en: Build one stage to a high level of polish to prove the game's core fun
     typicalDuration:
       ko: 2~4개월
+      en: 2-4 months
     roles:
       - { role: producer, involvement: lead }
       - { role: combat-designer, involvement: core }
@@ -55,11 +66,15 @@ phases:
       - { role: qa-tester, involvement: support }
     deliverables:
       - ko: 플레이 가능한 스테이지 빌드 (보스, 캐릭터, 이펙트, 애니메이션 포함)
+        en: A playable stage build (with boss, characters, VFX, and animation)
       - ko: 확정된 아트 파이프라인 (원화 → 모델 → 리깅 → 애니메이션 → 엔진)
+        en: A settled art pipeline (concept → model → rig → animation → engine)
     gate:
       criteria:
         - ko: 내부 플레이테스트에서 핵심 재미 확인
+          en: Internal playtests confirm the core fun
         - ko: 본 제작 단가와 기간을 추정할 수 있음
+          en: Production cost and time can be estimated
       decidedBy: [producer, art-director]
 
   - id: production-milestone
@@ -68,9 +83,11 @@ phases:
       en: Production milestone
     goal:
       ko: 마일스톤마다 목표 콘텐츠를 만들고 빌드로 묶어 QA로 검증한다
+      en: Each milestone builds the target content, packages it in a build, and verifies it with QA
     repeats: true
     typicalDuration:
       ko: 마일스톤당 4~8주
+      en: 4-8 weeks per milestone
     roles:
       - { role: project-manager, involvement: lead }
       - { role: system-designer, involvement: core }
@@ -83,11 +100,15 @@ phases:
       - { role: producer, involvement: support }
     deliverables:
       - ko: 마일스톤 빌드
+        en: Milestone build
       - ko: QA 버그 리포트와 수정 내역
+        en: QA bug reports and fixes
     gate:
       criteria:
         - ko: 마일스톤 목표 콘텐츠 완성
+          en: Milestone target content complete
         - ko: 치명적 버그 없음
+          en: No critical bugs
       decidedBy: [producer]
 
   - id: launch-prep
@@ -96,6 +117,7 @@ phases:
       en: Launch preparation
     goal:
       ko: 반복 테스트로 품질을 안정시키고, 운영 체계를 갖춘다
+      en: Stabilize quality through repeated testing and set up live operations
     roles:
       - { role: qa-tester, involvement: lead }
       - { role: client-programmer, involvement: core }
@@ -105,11 +127,15 @@ phases:
       - { role: video-artist, involvement: support }
     deliverables:
       - ko: 출시 후보 빌드
+        en: Release candidate build
       - ko: 공지·CS 운영 계획, 직원 플레이 가이드라인
+        en: Announcement and support plans, staff play guidelines
       - ko: 홍보 영상
+        en: Promotional video
     gate:
       criteria:
         - ko: 출시 기준 품질 충족
+          en: Meets launch quality bar
       decidedBy: [producer, business-manager]
 
   - id: live-update
@@ -118,6 +144,7 @@ phases:
       en: Live updates
     goal:
       ko: 운영팀이 모은 유저 동향과 이슈를 반영해 업데이트를 반복한다
+      en: Ship repeated updates based on player trends and issues gathered by live ops
     repeats: true
     roles:
       - { role: live-ops-manager, involvement: lead }

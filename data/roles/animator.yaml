@@ -7,13 +7,16 @@ discipline: art
 memberOf: animation-team
 summary:
   ko: 캐릭터와 대상의 움직임을 만든다. 엔진 작업을 많이 다뤄 TA로 옮기기도 한다.
+  en: Creates the movement of characters and objects. Works heavily in the engine, so some move on to tech art.
 collaborates:
   - role: rigger
     receives:
       ko: 리깅된 모델
+      en: Rigged models
   - role: combat-designer
     receives:
       ko: 동작 요구
+      en: Motion requirements
 careerPaths:
   - technical-artist
   - art-director

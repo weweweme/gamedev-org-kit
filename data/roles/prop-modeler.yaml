@@ -10,13 +10,16 @@ discipline: art
 memberOf: background-team
 summary:
   ko: 원화를 바탕으로 배경에 배치되는 물체(상자, 바위, 나무, 건물)를 3D로 만든다.
+  en: Builds the objects placed in environments (crates, rocks, trees, buildings) in 3D from concept art.
 collaborates:
   - role: prop-concept-artist
     receives:
       ko: 프랍 원화
+      en: Prop concepts
   - role: level-designer
     gives:
       ko: 배치 가능한 프랍 에셋
+      en: Props ready to place
 careerPaths:
   - level-designer
 sources:

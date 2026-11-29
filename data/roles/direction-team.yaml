@@ -8,5 +8,6 @@ isGroup: true
 memberOf: art-team
 summary:
   ko: 애니메이션, 이펙트, 영상 등 움직임과 연출을 맡는 아트 파트. 사운드가 함께 들어가기도 한다.
+  en: "The art part responsible for motion and presentation: animation, VFX, and video. Sometimes audio is included."
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

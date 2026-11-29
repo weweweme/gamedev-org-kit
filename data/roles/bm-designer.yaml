@@ -9,10 +9,12 @@ discipline: design
 memberOf: design-team
 summary:
   ko: 게임이 어떤 방식으로 수익을 낼지 사업팀과 함께 설계한다.
+  en: Designs, with the business team, how the game makes money.
 collaborates:
   - role: business-manager
     receives:
       ko: 매출 목표와 시장 정보
+      en: Revenue targets and market information
 careerPaths:
   - producer
 sources:

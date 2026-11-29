@@ -7,10 +7,12 @@ discipline: art
 memberOf: background-team
 summary:
   ko: 스테이지와 맵이 어떤 분위기로 완성될지 그린다.
+  en: Paints the mood a stage or map should end up with.
 collaborates:
   - role: level-designer
     gives:
       ko: 맵 분위기 컨셉
+      en: Map mood concepts
 careerPaths:
   - art-director
 sources:

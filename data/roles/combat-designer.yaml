@@ -7,19 +7,25 @@ discipline: design
 memberOf: design-team
 summary:
   ko: 전투 규칙, 밸런스, 스킬과 몬스터의 동작을 설계한다.
+  en: Designs combat rules, balance, and how skills and monsters behave.
 responsibilities:
   - ko: 전투 밸런스 설계와 조정
+    en: Design and tune combat balance
   - ko: 스킬·몬스터 동작 명세
+    en: Specify skill and monster behavior
 collaborates:
   - role: client-programmer
     gives:
       ko: 전투 규칙과 수치 명세
+      en: Combat rules and numeric specs
   - role: animator
     gives:
       ko: 스킬·몬스터 동작 요구
+      en: Skill and monster motion requirements
   - role: vfx-artist
     gives:
       ko: 스킬 연출 요구
+      en: Skill presentation requirements
 careerPaths:
   - producer
 sources:

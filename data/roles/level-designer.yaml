@@ -10,16 +10,20 @@ discipline: art
 memberOf: background-team
 summary:
   ko: 프랍을 배치해 스테이지와 맵을 구성한다. 국내에서는 라이팅과 최적화를 함께 맡는 경우가 많다. 해외에서는 보통 기획 직군으로 분류한다.
+  en: Builds stages and maps by placing props. In Korea they often handle lighting and optimization too. Outside Korea the role is usually classed under design.
 collaborates:
   - role: prop-modeler
     receives:
       ko: 프랍 에셋
+      en: Prop assets
   - role: mood-concept-artist
     receives:
       ko: 맵 분위기 컨셉
+      en: Map mood concepts
   - role: quest-designer
     receives:
       ko: 퀘스트 동선 요구
+      en: Quest path requirements
 careerPaths:
   - technical-artist
 sources:
