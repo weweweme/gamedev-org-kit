@@ -1,5 +1,15 @@
 import type { ReferenceIssue } from "@gamedev-org-kit/core";
-import { checkOrg, parseOrgYaml, pickText, serializeOrg } from "@gamedev-org-kit/core";
+import {
+  checkOrg,
+  decodeShare,
+  encodeShare,
+  parseOrgYaml,
+  pickText,
+  SHARE_PARAM,
+  serializeOrg,
+  shareTokenFromHash,
+  stripPeople,
+} from "@gamedev-org-kit/core";
 import type { Org, SchemaIssue } from "@gamedev-org-kit/schema";
 import { fileOpen, fileSave } from "browser-fs-access";
 import { create } from "zustand";
@@ -168,5 +178,70 @@ export async function openOrgFile(): Promise<void> {
     });
   } else {
     setNotice({ kind: "success", title: i18n.t("files.opened", { name: file.name }) });
+  }
+}
+
+/** A link that carries the whole chart in its fragment. People are left out unless asked. */
+export async function createShareUrl(org: Org, { includePeople = false } = {}): Promise<string> {
+  const token = await encodeShare(includePeople ? org : stripPeople(org));
+  const { origin, pathname } = window.location;
+  return `${origin}${pathname}#${SHARE_PARAM}=${token}`;
+}
+
+/**
+ * Opens a chart from a share link in the address bar (#share=...) as one of the user's charts,
+ * then removes the fragment. A link to a chart the user already has, unchanged, just selects it;
+ * any other id clash loads as a copy. Call after drafts have loaded.
+ */
+export async function importSharedFromLocation(): Promise<void> {
+  const token = shareTokenFromHash(window.location.hash);
+  if (!token) return;
+  window.history.replaceState(null, "", window.location.pathname + window.location.search);
+
+  const { setNotice, setOrg, setMode, setTab } = useView.getState();
+  let data: unknown;
+  try {
+    data = await decodeShare(token);
+  } catch {
+    // Decompression errors are low-level ("Failed to fetch"); the title says enough.
+    setNotice({ kind: "error", title: i18n.t("share.broken") });
+    return;
+  }
+  const { schemaIssues, referenceIssues } = checkOrg(data, roles, uiLocale());
+  if (schemaIssues.length > 0) {
+    setNotice({
+      kind: "error",
+      title: i18n.t("share.broken"),
+      details: describeIssues(schemaIssues, []),
+    });
+    return;
+  }
+
+  let org = data as Org;
+  const { docs, put } = useDocs.getState();
+  const existing = docs[org.id];
+  const same = existing !== undefined && JSON.stringify(existing) === JSON.stringify(org);
+  if (!same) {
+    if (existing || orgs.some((o) => o.id === org.id)) {
+      org = { ...org, id: uniqueDocId(org.id, [...orgs.map((o) => o.id), ...Object.keys(docs)]) };
+    }
+    put(org);
+  }
+  setTab("org");
+  setOrg(org.id);
+  setMode("view");
+
+  const name = pickText(org.name, uiLocale()) || org.id;
+  if (referenceIssues.length > 0) {
+    setNotice({
+      kind: "warning",
+      title: i18n.t("share.importedWithUnknownRoles", { name }),
+      details: describeIssues([], referenceIssues),
+    });
+  } else {
+    setNotice({
+      kind: "success",
+      title: same ? i18n.t("share.alreadyHave", { name }) : i18n.t("share.imported", { name }),
+    });
   }
 }

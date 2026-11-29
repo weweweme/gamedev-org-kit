@@ -54,6 +54,14 @@ export {
   type RoleFit,
 } from "./process-fit";
 export { checkReferences, type DataSet, type ReferenceIssue } from "./references";
+export {
+  decodeShare,
+  encodeShare,
+  hasPeople,
+  SHARE_PARAM,
+  shareTokenFromHash,
+  stripPeople,
+} from "./share";
 export type { StorageAdapter, StoredFile } from "./storage";
 export { MemoryStorage } from "./storage";
 export { buildTeamTree, isInTeam, roleMatches, type TeamTreeNode, teamPath } from "./teams";
