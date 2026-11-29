@@ -32,6 +32,14 @@ export {
   type OrgViewOptions,
   pickText,
 } from "./org-view";
+export {
+  type Coverage,
+  fitProcessToOrg,
+  type NodeRef,
+  type PhaseFit,
+  type ProcessFit,
+  type RoleFit,
+} from "./process-fit";
 export { checkReferences, type DataSet, type ReferenceIssue } from "./references";
 export type { StorageAdapter, StoredFile } from "./storage";
 export { MemoryStorage } from "./storage";

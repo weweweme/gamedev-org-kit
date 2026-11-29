@@ -1,0 +1,130 @@
+import type { Org, OrgNode, PhaseRole, Process, Role } from "@gamedev-org-kit/schema";
+
+/**
+ * How well an org chart can staff a process model, phase by phase.
+ *
+ * - covered: the chart has a node with the required role
+ * - shared:  no such node, but someone in the same team (role.memberOf) could cover it,
+ *            e.g. a systems designer on a small team also doing combat design
+ * - missing: nobody in the chart has the role or works in its team
+ */
+
+export type Coverage = "covered" | "shared" | "missing";
+
+export interface NodeRef {
+  nodeId: string;
+  roleId: string;
+  /** The node's label, if the chart overrides the role name. */
+  label: OrgNode["label"];
+  optional: boolean;
+}
+
+export interface RoleFit {
+  roleId: string;
+  involvement: PhaseRole["involvement"];
+  status: Coverage;
+  /** Nodes that have exactly this role. */
+  holders: NodeRef[];
+  /** For "shared": nodes in the same team that could cover it. */
+  teammates: NodeRef[];
+  /** For "covered": every holder is marked optional in the chart. */
+  optionalOnly: boolean;
+}
+
+export interface PhaseFit {
+  phaseId: string;
+  roles: RoleFit[];
+  counts: Record<Coverage, number> & { total: number };
+}
+
+export interface ProcessFit {
+  phases: PhaseFit[];
+  /** Roles missing in at least one phase, in first-seen order. */
+  missingRoles: string[];
+  /** Roles only covered by teammates in at least one phase (and never missing). */
+  sharedRoles: string[];
+}
+
+function collectNodes(org: Org): NodeRef[] {
+  const refs: NodeRef[] = [];
+  const walk = (nodes: OrgNode[]) => {
+    for (const node of nodes) {
+      refs.push({
+        nodeId: node.id,
+        roleId: node.role,
+        label: node.label,
+        optional: node.optional ?? false,
+      });
+      walk(node.children ?? []);
+    }
+  };
+  walk(org.nodes);
+  return refs;
+}
+
+export function fitProcessToOrg(
+  process: Process,
+  org: Org,
+  rolesById: ReadonlyMap<string, Role>,
+): ProcessFit {
+  const nodes = collectNodes(org);
+
+  const byRole = new Map<string, NodeRef[]>();
+  for (const ref of nodes) byRole.set(ref.roleId, [...(byRole.get(ref.roleId) ?? []), ref]);
+
+  // Nodes per team: a node belongs to the team of its role (memberOf), and a team node to itself.
+  const byTeam = new Map<string, NodeRef[]>();
+  const addToTeam = (team: string, ref: NodeRef) =>
+    byTeam.set(team, [...(byTeam.get(team) ?? []), ref]);
+  for (const ref of nodes) {
+    const role = rolesById.get(ref.roleId);
+    if (role?.memberOf) addToTeam(role.memberOf, ref);
+    if (role?.isGroup) addToTeam(role.id, ref);
+  }
+
+  const fitRole = ({ role: roleId, involvement }: PhaseRole): RoleFit => {
+    const holders = byRole.get(roleId) ?? [];
+    if (holders.length > 0) {
+      return {
+        roleId,
+        involvement,
+        status: "covered",
+        holders,
+        teammates: [],
+        optionalOnly: holders.every((h) => h.optional),
+      };
+    }
+    const team = rolesById.get(roleId)?.memberOf;
+    const teammates = team ? (byTeam.get(team) ?? []) : [];
+    return {
+      roleId,
+      involvement,
+      status: teammates.length > 0 ? "shared" : "missing",
+      holders: [],
+      teammates,
+      optionalOnly: false,
+    };
+  };
+
+  const phases: PhaseFit[] = process.phases.map((phase) => {
+    const roles = (phase.roles ?? []).map(fitRole);
+    const counts = { total: roles.length, covered: 0, shared: 0, missing: 0 };
+    for (const fit of roles) counts[fit.status]++;
+    return { phaseId: phase.id, roles, counts };
+  });
+
+  const missing = new Set<string>();
+  const shared = new Set<string>();
+  for (const phase of phases) {
+    for (const fit of phase.roles) {
+      if (fit.status === "missing") missing.add(fit.roleId);
+      if (fit.status === "shared") shared.add(fit.roleId);
+    }
+  }
+
+  return {
+    phases,
+    missingRoles: [...missing],
+    sharedRoles: [...shared].filter((id) => !missing.has(id)),
+  };
+}

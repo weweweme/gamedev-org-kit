@@ -1,15 +1,64 @@
-import { pickText } from "@gamedev-org-kit/core";
-import type { Phase, PhaseRole } from "@gamedev-org-kit/schema";
-import { processes, rolesById } from "../data";
+import {
+  type Coverage,
+  fitProcessToOrg,
+  type NodeRef,
+  type PhaseFit,
+  type ProcessFit,
+  pickText,
+  type RoleFit,
+} from "@gamedev-org-kit/core";
+import type { Org, Phase, PhaseRole } from "@gamedev-org-kit/schema";
+import type { TFunction } from "i18next";
+import { useMemo } from "react";
+import { orgs, processes, rolesById } from "../data";
 import { disciplineColor } from "../disciplines";
-import { useT } from "../i18n";
+import { useDocs } from "../docStore";
+import { type Lang, useT } from "../i18n";
 import { useView } from "../store";
 
-function RoleChip({ role: id, involvement }: PhaseRole) {
+const coverageStyle: Record<Coverage, { chip: string; dot: string; text: string }> = {
+  covered: {
+    chip: "border-emerald-300 bg-emerald-50",
+    dot: "bg-emerald-500",
+    text: "text-emerald-700",
+  },
+  shared: { chip: "border-amber-300 bg-amber-50", dot: "bg-amber-500", text: "text-amber-700" },
+  missing: { chip: "border-rose-300 bg-rose-50", dot: "bg-rose-500", text: "text-rose-700" },
+};
+
+const roleName = (id: string, lang: Lang) => pickText(rolesById.get(id)?.name, lang) || id;
+
+/** Node names as shown in the chart (label override first), capped for tooltips. */
+function nodeNames(refs: NodeRef[], lang: Lang, t: TFunction, limit = 4): string {
+  const names = [...new Set(refs.map((r) => pickText(r.label, lang) || roleName(r.roleId, lang)))];
+  const shown = names.slice(0, limit).join(", ");
+  return names.length > limit
+    ? `${shown} ${t("process.fit.more", { count: names.length - limit })}`
+    : shown;
+}
+
+function fitDescription(fit: RoleFit, lang: Lang, t: TFunction): string {
+  if (fit.status === "covered") {
+    const held = t("process.fit.heldBy", { names: nodeNames(fit.holders, lang, t) });
+    return fit.optionalOnly ? `${held} (${t("process.fit.optionalOnly")})` : held;
+  }
+  if (fit.status === "shared") {
+    return t("process.fit.sharedBy", { names: nodeNames(fit.teammates, lang, t) });
+  }
+  return t("process.fit.nobody");
+}
+
+function RoleChip({ role: id, involvement, fit }: PhaseRole & { fit: RoleFit | undefined }) {
   const { t, lang } = useT();
   const selectRole = useView((s) => s.selectRole);
   const role = rolesById.get(id);
   const color = disciplineColor(role?.discipline);
+  const title = [
+    t(`process.involvement.${involvement}`),
+    fit ? `${t(`process.fit.${fit.status}`)} — ${fitDescription(fit, lang, t)}` : null,
+  ]
+    .filter(Boolean)
+    .join("\n");
   return (
     <button
       type="button"
@@ -18,20 +67,54 @@ function RoleChip({ role: id, involvement }: PhaseRole) {
         "inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs hover:border-slate-500",
         involvement === "lead" ? "font-semibold" : "",
         involvement === "support" ? "border-dashed text-slate-500" : "text-slate-700",
+        fit ? coverageStyle[fit.status].chip : "",
+        fit?.optionalOnly ? "opacity-70" : "",
       ].join(" ")}
-      style={{ borderColor: involvement === "lead" ? color : undefined }}
-      title={t(`process.involvement.${involvement}`)}
+      style={{ borderColor: involvement === "lead" && !fit ? color : undefined }}
+      title={title}
     >
-      <span className="h-2 w-2 rounded-full" style={{ backgroundColor: color }} />
-      {pickText(role?.name, lang) || id}
+      <span
+        className={["h-2 w-2 rounded-full", fit ? coverageStyle[fit.status].dot : ""].join(" ")}
+        style={fit ? undefined : { backgroundColor: color }}
+      />
+      {roleName(id, lang)}
     </button>
   );
 }
 
-function PhaseCard({ phase, index }: { phase: Phase; index: number }) {
+function FitSummary({ fit }: { fit: PhaseFit }) {
+  const { t } = useT();
+  const { counts } = fit;
+  if (counts.total === 0) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-slate-50 px-3 py-1.5 text-xs">
+      <span className="text-slate-500">{t("process.fit.needed", { count: counts.total })}</span>
+      {(["covered", "shared", "missing"] as const).map((status) => (
+        <span
+          key={status}
+          className={["inline-flex items-center gap-1", coverageStyle[status].text].join(" ")}
+        >
+          <span className={["h-2 w-2 rounded-full", coverageStyle[status].dot].join(" ")} />
+          {t(`process.fit.${status}`)} {counts[status]}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function PhaseCard({
+  phase,
+  index,
+  fit,
+}: {
+  phase: Phase;
+  index: number;
+  fit: PhaseFit | undefined;
+}) {
   const { t, lang } = useT();
   const byInvolvement = (level: PhaseRole["involvement"]) =>
     (phase.roles ?? []).filter((r) => r.involvement === level);
+  const fitOf = (roleId: string) => fit?.roles.find((r) => r.roleId === roleId);
 
   return (
     <article className="flex w-80 shrink-0 flex-col gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -51,6 +134,8 @@ function PhaseCard({ phase, index }: { phase: Phase; index: number }) {
         <p className="text-sm leading-relaxed text-slate-600">{pickText(phase.goal, lang)}</p>
       </header>
 
+      {fit ? <FitSummary fit={fit} /> : null}
+
       {phase.roles?.length ? (
         <div className="space-y-2">
           {(["lead", "core", "support"] as const).map((level) =>
@@ -60,7 +145,7 @@ function PhaseCard({ phase, index }: { phase: Phase; index: number }) {
                   {t(`process.involvement.${level}`)}
                 </span>
                 {byInvolvement(level).map((r) => (
-                  <RoleChip key={r.role} {...r} />
+                  <RoleChip key={r.role} {...r} fit={fitOf(r.role)} />
                 ))}
               </div>
             ) : null,
@@ -102,10 +187,102 @@ function PhaseCard({ phase, index }: { phase: Phase; index: number }) {
   );
 }
 
+function OrgFitPicker({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (id: string | undefined) => void;
+}) {
+  const { t, lang } = useT();
+  const docs = useDocs((s) => s.docs);
+  const userDocs = Object.values(docs).sort((a, b) =>
+    pickText(a.name, lang).localeCompare(pickText(b.name, lang)),
+  );
+  return (
+    <label className="flex items-center gap-2 text-sm text-slate-600">
+      {t("process.fit.applyOrg")}
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value || undefined)}
+        className="rounded-md border border-slate-300 bg-white px-2 py-1 text-sm text-slate-800"
+      >
+        <option value="">{t("process.fit.none")}</option>
+        <optgroup label={t("process.fit.templates")}>
+          {orgs.map((o) => (
+            <option key={o.id} value={o.id}>
+              {pickText(o.name, lang)}
+            </option>
+          ))}
+        </optgroup>
+        {userDocs.length ? (
+          <optgroup label={t("process.fit.myDocs")}>
+            {userDocs.map((o) => (
+              <option key={o.id} value={o.id}>
+                {pickText(o.name, lang)}
+              </option>
+            ))}
+          </optgroup>
+        ) : null}
+      </select>
+    </label>
+  );
+}
+
+function FitOverview({ org, fit }: { org: Org; fit: ProcessFit }) {
+  const { t, lang } = useT();
+  const selectRole = useView((s) => s.selectRole);
+  const group = (status: "missing" | "shared", ids: string[]) =>
+    ids.length ? (
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span
+          className={["w-36 shrink-0 text-xs font-semibold", coverageStyle[status].text].join(" ")}
+        >
+          {t(status === "missing" ? "process.fit.missingRoles" : "process.fit.sharedRoles")}{" "}
+          {ids.length}
+        </span>
+        {ids.map((id) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => selectRole(id)}
+            className={[
+              "rounded-full border px-2 py-0.5 text-xs text-slate-700 hover:border-slate-500",
+              coverageStyle[status].chip,
+            ].join(" ")}
+          >
+            {roleName(id, lang)}
+          </button>
+        ))}
+      </div>
+    ) : null;
+  return (
+    <section className="max-w-5xl space-y-2 rounded-xl border border-slate-200 bg-white px-4 py-3">
+      <h3 className="text-sm font-semibold text-slate-800">
+        {t("process.fit.summaryTitle", { org: pickText(org.name, lang) })}
+      </h3>
+      {fit.missingRoles.length || fit.sharedRoles.length ? (
+        <>
+          {group("missing", fit.missingRoles)}
+          {group("shared", fit.sharedRoles)}
+        </>
+      ) : (
+        <p className="text-sm text-emerald-700">{t("process.fit.allCovered")}</p>
+      )}
+    </section>
+  );
+}
+
 export function ProcessView() {
   const { t, lang } = useT();
-  const { processId, setProcess } = useView();
+  const { processId, setProcess, fitOrgId, setFitOrg } = useView();
+  const docs = useDocs((s) => s.docs);
   const process = processes.find((p) => p.id === processId);
+  const fitOrg = fitOrgId ? (docs[fitOrgId] ?? orgs.find((o) => o.id === fitOrgId)) : undefined;
+  const fit = useMemo(
+    () => (process && fitOrg ? fitProcessToOrg(process, fitOrg, rolesById) : undefined),
+    [process, fitOrg],
+  );
 
   return (
     <div className="flex h-full flex-col">
@@ -125,6 +302,9 @@ export function ProcessView() {
             {pickText(p.name, lang)}
           </button>
         ))}
+        <div className="ml-auto">
+          <OrgFitPicker value={fitOrg?.id ?? ""} onChange={setFitOrg} />
+        </div>
       </div>
 
       {process ? (
@@ -163,11 +343,18 @@ export function ProcessView() {
                 </div>
               ) : null}
             </div>
+            <div className="pt-3">
+              {fitOrg && fit ? (
+                <FitOverview org={fitOrg} fit={fit} />
+              ) : (
+                <p className="text-xs text-slate-400">{t("process.fit.hint")}</p>
+              )}
+            </div>
           </div>
           <div className="flex items-stretch gap-3 overflow-x-auto px-6 py-6">
             {process.phases.map((phase, index) => (
               <div key={phase.id} className="flex items-stretch gap-3">
-                <PhaseCard phase={phase} index={index} />
+                <PhaseCard phase={phase} index={index} fit={fit?.phases[index]} />
                 {index < process.phases.length - 1 ? (
                   <span className="self-center text-xl text-slate-300" aria-hidden>
                     →
