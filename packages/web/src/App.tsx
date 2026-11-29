@@ -9,6 +9,7 @@ import { RoleLibrary } from "./components/RoleLibrary";
 import { RolePanel } from "./components/RolePanel";
 import { useCurrentOrg, useEditing } from "./currentOrg";
 import { redo, undo } from "./docStore";
+import { saveOrg } from "./files";
 import { type Tab, useView } from "./store";
 
 const tabs: { id: Tab; label: string }[] = [
@@ -19,8 +20,21 @@ const tabs: { id: Tab; label: string }[] = [
 
 export function App() {
   const { tab, setTab, selectedRoleId } = useView();
-  const { org } = useCurrentOrg();
+  const { org, editable } = useCurrentOrg();
   const editing = useEditing() && tab === "org";
+
+  // Ctrl+S saves the current chart to a file (own charts only).
+  useEffect(() => {
+    if (!editable || !org || tab !== "org") return;
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        void saveOrg(org, { saveAs: event.shiftKey });
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [editable, org, tab]);
 
   // Undo/redo shortcuts while editing; text fields keep their own native undo.
   useEffect(() => {
