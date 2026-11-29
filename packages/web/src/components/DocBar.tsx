@@ -1,6 +1,6 @@
 import { copyOrg, createBlankOrg, pickText } from "@gamedev-org-kit/core";
 import { useCurrentOrg } from "../currentOrg";
-import { orgs } from "../data";
+import { defaultOrg, orgs } from "../data";
 import { redo, undo, uniqueDocId, useCanRedo, useCanUndo, useDocs } from "../docStore";
 import { openOrgFile, saveOrg, useHasUnsavedChanges } from "../files";
 import { useView } from "../store";
@@ -40,7 +40,7 @@ export function DocBar() {
     if (!org || !editable) return;
     if (!window.confirm(`"${pickText(org.name, "ko")}"를 이 브라우저에서 삭제할까요?`)) return;
     removeDoc(org.id);
-    setOrg(orgs[0]?.id ?? "");
+    setOrg(defaultOrg?.id ?? "");
     setMode("view");
   };
 

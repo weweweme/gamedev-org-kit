@@ -1,0 +1,117 @@
+schemaVersion: 1
+id: indie
+name:
+  ko: 인디 개발팀 (5~10명)
+  en: Indie team (5-10 people)
+description:
+  ko: 모든 직군을 따로 채용하기 어려운 소규모 팀. 한 사람이 같은 분야의 여러 업무를 겸하고, 사운드·QA·운영은 외주나 겸임으로 처리하는 경우가 많다.
+scale: indie
+
+nodes:
+  - id: pd
+    role: producer
+    level: simple
+    label:
+      ko: 대표 / PD
+      en: Founder / Producer
+    headcount: 1
+    notes:
+      ko: 기획 총괄과 사업(출시·퍼블리싱 협의)을 함께 맡는 경우가 많다
+    children:
+      - id: design
+        role: design-team
+        level: simple
+        children:
+          - id: game-designer
+            role: system-designer
+            level: detailed
+            label:
+              ko: 게임 기획자 (시스템·전투·퀘스트)
+              en: Game Designer (systems, combat, quests)
+            headcount: 1
+            notes:
+              ko: 작은 프로젝트에서는 기획자 한 명이 퀘스트·전투·시스템 기획을 함께 맡는다
+
+      - id: programming
+        role: programming-team
+        level: simple
+        children:
+          - id: client
+            role: client-programmer
+            level: detailed
+            headcount: 2
+            notes:
+              ko: 엔진 튜닝과 툴 제작을 겸한다
+          - id: server
+            role: server-programmer
+            level: detailed
+            optional: true
+            headcount: 1
+            notes:
+              ko: 싱글 게임이면 없거나, 클라이언트 프로그래머가 겸한다
+
+      - id: art
+        role: art-team
+        level: simple
+        label:
+          ko: 아트
+          en: Art
+        children:
+          - id: generalist-3d
+            role: character-modeler
+            level: detailed
+            label:
+              ko: 3D 아티스트 (캐릭터·배경)
+              en: 3D Artist (characters, environments)
+            headcount: 1
+            notes:
+              ko: 캐릭터와 프랍·배경 모델링을 함께 맡는다
+          - id: artist-2d
+            role: character-illustrator
+            level: detailed
+            label:
+              ko: 2D 아티스트 (원화·UI)
+              en: 2D Artist (concept, UI)
+            headcount: 1
+            notes:
+              ko: 캐릭터 원화와 UI 그래픽, 홍보 이미지를 함께 맡는다
+          - id: animator
+            role: animator
+            level: detailed
+            optional: true
+            notes:
+              ko: 리깅과 이펙트를 겸하는 경우가 많다
+
+      - id: audio
+        role: composer
+        level: simple
+        optional: true
+        label:
+          ko: 사운드 (외주)
+          en: Audio (outsourced)
+        notes:
+          ko: 효과음과 배경음악을 외주로 처리하는 경우가 많다
+
+  - id: qa
+    role: qa-tester
+    level: simple
+    optional: true
+    label:
+      ko: QA (외주·전원 테스트)
+      en: QA (outsourced / whole team)
+    notes:
+      ko: 전담자 없이 팀 전원이 테스트하거나 출시 전에 외주 QA를 쓴다
+
+  - id: live-ops
+    role: live-ops-manager
+    level: simple
+    optional: true
+    label:
+      ko: 커뮤니티·운영 (겸임)
+      en: Community / Live ops (shared)
+    notes:
+      ko: 출시 후 기획자나 PD가 공지와 CS를 겸한다
+
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)
+    note: 작은 프로젝트에서 한 사람이 여러 업무를 맡는다는 내용은 영상. 인디 팀의 구체적 구성은 일반적인 사례로 작성했다

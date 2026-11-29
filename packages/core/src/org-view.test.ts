@@ -114,6 +114,39 @@ describe("buildOrgView", () => {
     expect(view.nodes.find((n) => n.id === "prop")?.collapsed).toBe(false);
   });
 
+  it("reports headcount and sums it over visible descendants", () => {
+    const withCounts: Org = {
+      ...org,
+      nodes: [
+        {
+          id: "art",
+          role: "art-team",
+          level: "simple",
+          headcount: 1,
+          children: [
+            { id: "ta", role: "ta", level: "simple", headcount: 2 },
+            {
+              id: "bg",
+              role: "bg-team",
+              level: "detailed",
+              children: [{ id: "prop", role: "modeler", level: "detailed", headcount: 5 }],
+            },
+          ],
+        },
+      ],
+      variants: [],
+    };
+    const detailed = buildOrgView(withCounts, roles, { detail: "detailed" });
+    const byId = new Map(detailed.nodes.map((n) => [n.id, n]));
+    expect(byId.get("ta")?.headcount).toBe(2);
+    expect(byId.get("bg")?.headcount).toBeUndefined();
+    expect(byId.get("bg")?.totalHeadcount).toBe(5);
+    expect(byId.get("art")?.totalHeadcount).toBe(8);
+
+    const simple = buildOrgView(withCounts, roles, { detail: "simple" });
+    expect(simple.nodes.find((n) => n.id === "art")?.totalHeadcount).toBe(3);
+  });
+
   it("throws on an unknown variant", () => {
     expect(() => buildOrgView(org, roles, { detail: "simple", variantId: "nope" })).toThrow();
   });

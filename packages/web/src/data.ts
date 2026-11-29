@@ -30,13 +30,20 @@ const parseAll = <T>(files: Record<string, string>): T[] =>
     .map((path) => parse(files[path] as string) as T);
 
 export const roles: Role[] = parseAll<Role>(raw.roles);
-export const orgs: Org[] = parseAll<Org>(raw.orgs);
+const scaleOrder = ["solo", "indie", "small", "mid", "large"];
+const scaleRank = (org: Org) => (org.scale ? scaleOrder.indexOf(org.scale) : scaleOrder.length);
+
+/** Org chart templates, smallest team first. */
+export const orgs: Org[] = parseAll<Org>(raw.orgs).sort((a, b) => scaleRank(a) - scaleRank(b));
+
+/** The template shown first and used for display ordering. */
+export const defaultOrg: Org | undefined = orgs.find((org) => org.id === "standard") ?? orgs[0];
 export const processes: Process[] = parseAll<Process>(raw.processes);
 
 export const rolesById: ReadonlyMap<string, Role> = new Map(roles.map((role) => [role.id, role]));
 
 /**
- * Display order for roles and teams: first appearance in the first org chart
+ * Display order for roles and teams: first appearance in the default org chart
  * (design → programming → art → support), then discipline, then id.
  */
 const orgOrder = new Map<string, number>();
@@ -48,7 +55,7 @@ const orgOrder = new Map<string, number>();
       visit(node.children ?? []);
     }
   };
-  visit(orgs[0]?.nodes ?? []);
+  visit(defaultOrg?.nodes ?? []);
 
   // A team that the chart shows through another node (e.g. art-team as the AD node)
   // takes the earliest position among its members.

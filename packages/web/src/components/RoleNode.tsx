@@ -47,8 +47,12 @@ export function RoleNode({ id, data }: NodeProps<RoleFlowNode>) {
         </span>
         <span className="truncate text-xs text-slate-500">
           {disciplineLabel(data.discipline)}
-          {data.isGroup ? " · 팀" : ""}
           {data.optional ? " · 선택" : ""}
+          {data.childCount > 0 && data.totalHeadcount > 0
+            ? ` · 총 ${data.totalHeadcount}명`
+            : data.headcount !== undefined
+              ? ` · ${data.headcount}명`
+              : ""}
         </span>
       </span>
       {data.childCount > 0 ? (

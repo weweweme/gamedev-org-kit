@@ -1,7 +1,7 @@
 import type { DetailLevel } from "@gamedev-org-kit/core";
 import type { Discipline } from "@gamedev-org-kit/schema";
 import { create } from "zustand";
-import { orgs, processes } from "./data";
+import { defaultOrg, processes } from "./data";
 
 export type Tab = "org" | "library" | "process";
 export type Mode = "view" | "edit";
@@ -57,7 +57,7 @@ interface ViewState {
 
 export const useView = create<ViewState>((set) => ({
   tab: "org",
-  orgId: orgs[0]?.id ?? "",
+  orgId: defaultOrg?.id ?? "",
   mode: "view",
   detail: "simple",
   variantId: undefined,
