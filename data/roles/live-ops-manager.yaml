@@ -1,0 +1,22 @@
+schemaVersion: 1
+id: live-ops-manager
+name:
+  ko: 운영 담당자
+  en: Live Ops Manager
+aliases:
+  - GM
+  - 운영자
+discipline: live-ops
+memberOf: live-ops-team
+summary:
+  ko: 게임에 상주하며 유저 동향과 이슈를 파악하고, 공지와 고객 대응을 맡는다.
+responsibilities:
+  - ko: 유저 사이 이슈와 동향 파악
+  - ko: 공지사항 작성
+  - ko: 고객센터 문의 확인과 개발팀 전달
+collaborates:
+  - role: producer
+    gives:
+      ko: 유저 동향과 주요 이슈
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

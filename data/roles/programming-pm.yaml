@@ -1,0 +1,15 @@
+schemaVersion: 1
+id: programming-pm
+name:
+  ko: 프로그래밍 PM
+  en: Engineering PM
+discipline: production
+memberOf: pm-team
+summary:
+  ko: 기능 구현에 필요한 기간을 파악하고 일정이 타당한지 확인한다.
+collaborates:
+  - role: client-programmer
+    receives:
+      ko: 기능별 예상 기간
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

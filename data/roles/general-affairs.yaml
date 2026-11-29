@@ -1,0 +1,11 @@
+schemaVersion: 1
+id: general-affairs
+name:
+  ko: 총무 담당자
+  en: General Affairs
+discipline: corporate
+memberOf: corporate-team
+summary:
+  ko: 회사 운영에 필요한 물품과 사무 환경을 지원한다.
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

@@ -1,0 +1,17 @@
+schemaVersion: 1
+id: prop-concept-artist
+name:
+  ko: 프랍 원화가
+  en: Prop Concept Artist
+discipline: art
+memberOf: background-team
+summary:
+  ko: 배경에 들어갈 물체의 컨셉을 그려 프랍 모델러가 참고할 자료를 만든다.
+collaborates:
+  - role: prop-modeler
+    gives:
+      ko: 프랍 원화와 형태 레퍼런스
+careerPaths:
+  - mood-concept-artist
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

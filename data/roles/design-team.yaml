@@ -1,0 +1,11 @@
+schemaVersion: 1
+id: design-team
+name:
+  ko: 기획팀
+  en: Game Design Team
+discipline: design
+isGroup: true
+summary:
+  ko: 게임의 재미와 규칙, 수익 구조를 설계하는 조직.
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

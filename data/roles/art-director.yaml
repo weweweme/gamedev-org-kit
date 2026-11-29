@@ -1,0 +1,23 @@
+schemaVersion: 1
+id: art-director
+name:
+  ko: AD
+  en: Art Director
+aliases:
+  - 아트 디렉터
+discipline: leadership
+memberOf: art-team
+summary:
+  ko: 모든 아트 분야를 이해하고 게임의 아트 방향과 아트 조직을 총괄한다.
+responsibilities:
+  - ko: 아트 스타일과 품질 기준 결정
+  - ko: 아트 파트 간 작업 방향 조율
+collaborates:
+  - role: producer
+    gives:
+      ko: 아트 방향과 아트 일정 판단
+  - role: art-pm
+    receives:
+      ko: 아트 작업 일정과 리소스 현황
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

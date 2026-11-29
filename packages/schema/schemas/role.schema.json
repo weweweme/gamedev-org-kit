@@ -36,6 +36,10 @@
       "type": "boolean",
       "default": false
     },
+    "memberOf": {
+      "description": "Default parent team (a role with isGroup: true). Industry-typical placement; actual placement is decided by each org chart.",
+      "$ref": "common.schema.json#/$defs/id"
+    },
     "summary": { "$ref": "common.schema.json#/$defs/localizedText" },
     "responsibilities": { "$ref": "common.schema.json#/$defs/localizedList" },
     "collaborates": {

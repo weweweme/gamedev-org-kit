@@ -1,0 +1,23 @@
+schemaVersion: 1
+id: client-programmer
+name:
+  ko: 클라이언트 프로그래머
+  en: Client Programmer
+discipline: programming
+memberOf: programming-team
+summary:
+  ko: 게임 클라이언트에서 작동하는 기능을 구현한다.
+collaborates:
+  - role: system-designer
+    receives:
+      ko: 기획 명세
+  - role: technical-artist
+    receives:
+      ko: 아트 파이프라인과 셰이더 요구
+  - role: qa-tester
+    receives:
+      ko: 버그 리포트
+careerPaths:
+  - technical-artist
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

@@ -1,0 +1,15 @@
+schemaVersion: 1
+id: lighting-artist
+name:
+  ko: 라이팅 아티스트
+  en: Lighting Artist
+discipline: art
+memberOf: background-team
+summary:
+  ko: 맵의 조명을 전문으로 맡는다. 국내에는 전담자가 많지 않고 레벨 디자이너가 겸하는 경우가 많다.
+collaborates:
+  - role: level-designer
+    receives:
+      ko: 배치가 끝난 맵
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

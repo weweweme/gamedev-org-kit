@@ -1,0 +1,12 @@
+schemaVersion: 1
+id: character-team
+name:
+  ko: 캐릭터팀
+  en: Character Team
+discipline: art
+isGroup: true
+memberOf: art-team
+summary:
+  ko: 캐릭터 원화와 캐릭터 모델링을 맡는 아트 파트.
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

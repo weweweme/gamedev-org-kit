@@ -1,0 +1,19 @@
+schemaVersion: 1
+id: character-sheet-artist
+name:
+  ko: 캐릭터 시트 원화가
+  en: Character Sheet Artist
+aliases:
+  - 캐릭터 원화가
+discipline: art
+memberOf: character-team
+summary:
+  ko: 모델링에 참고할 캐릭터 3면도(시트)를 그린다.
+collaborates:
+  - role: character-modeler
+    gives:
+      ko: 3면도 시트
+careerPaths:
+  - art-director
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

@@ -1,0 +1,11 @@
+schemaVersion: 1
+id: hard-surface-artist
+name:
+  ko: 하드서페이스 아티스트
+  en: Hard Surface Artist
+discipline: art
+memberOf: character-team
+summary:
+  ko: 기계, 무기, 탈것 등 단단한 표면의 모델을 만든다. 하드서페이스 중심 프로젝트가 아니면 따로 두는 경우가 드물다.
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

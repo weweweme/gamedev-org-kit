@@ -1,0 +1,21 @@
+schemaVersion: 1
+id: animator
+name:
+  ko: 애니메이터
+  en: Animator
+discipline: art
+memberOf: animation-team
+summary:
+  ko: 캐릭터와 대상의 움직임을 만든다. 엔진 작업을 많이 다뤄 TA로 옮기기도 한다.
+collaborates:
+  - role: rigger
+    receives:
+      ko: 리깅된 모델
+  - role: combat-designer
+    receives:
+      ko: 동작 요구
+careerPaths:
+  - technical-artist
+  - art-director
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

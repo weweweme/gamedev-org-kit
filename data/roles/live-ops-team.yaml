@@ -1,0 +1,11 @@
+schemaVersion: 1
+id: live-ops-team
+name:
+  ko: 운영팀
+  en: Live Ops Team
+discipline: live-ops
+isGroup: true
+summary:
+  ko: 출시 후 유저 반응과 게임 내 이슈를 살피고 공지와 고객 대응을 맡는 조직.
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

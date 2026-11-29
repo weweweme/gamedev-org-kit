@@ -1,0 +1,12 @@
+schemaVersion: 1
+id: background-team
+name:
+  ko: 배경팀
+  en: Environment Team
+discipline: art
+isGroup: true
+memberOf: art-team
+summary:
+  ko: 배경 원화, 프랍 모델링, 레벨 디자인을 맡는 아트 파트.
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: technical-artist
+name:
+  ko: TA
+  en: Technical Artist
+aliases:
+  - 테크니컬 아티스트
+discipline: tech-art
+summary:
+  ko: 아트와 기술의 접점에서 셰이더, 파이프라인, 툴을 만들고 아트팀이 원하는 표현을 구현한다.
+responsibilities:
+  - ko: 셰이더와 아트 파이프라인 구축
+  - ko: 아트 툴 제작과 최적화
+  - ko: 아트팀과 프로그래밍팀 사이 기술 조율
+collaborates:
+  - role: character-modeler
+    gives:
+      ko: 에셋 규격과 셰이더
+  - role: engine-programmer
+    receives:
+      ko: 엔진 기능
+  - role: vfx-artist
+    gives:
+      ko: 이펙트 셰이더와 툴
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

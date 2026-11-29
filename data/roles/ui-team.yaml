@@ -1,0 +1,12 @@
+schemaVersion: 1
+id: ui-team
+name:
+  ko: UI팀
+  en: UI Team
+discipline: art
+isGroup: true
+memberOf: art-team
+summary:
+  ko: UI 그래픽과 사용자 경험을 맡는 파트. 다른 팀에 묶이거나 독립 팀으로 운영된다.
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

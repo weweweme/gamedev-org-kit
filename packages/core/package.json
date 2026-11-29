@@ -14,5 +14,9 @@
   },
   "dependencies": {
     "@gamedev-org-kit/schema": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "yaml": "^2.9.1"
   }
 }

@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: producer
+name:
+  ko: PD
+  en: Producer
+aliases:
+  - 프로듀서
+  - 개발 총괄
+discipline: leadership
+summary:
+  ko: 게임 개발을 총괄하고 게임 전체의 재미와 운영 방향을 판단한다.
+responsibilities:
+  - ko: 게임의 방향과 우선순위 결정
+  - ko: 기획·사업·아트·프로그래밍 전반을 이해하고 조율
+  - ko: 마일스톤 목표와 범위 조정
+collaborates:
+  - role: art-director
+    receives:
+      ko: 아트 방향과 아트 조직 운영 상황
+  - role: business-manager
+    receives:
+      ko: 출시 시점과 수익 목표
+  - role: project-manager
+    receives:
+      ko: 일정 리스크와 조정안
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

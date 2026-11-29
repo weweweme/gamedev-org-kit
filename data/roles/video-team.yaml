@@ -1,0 +1,12 @@
+schemaVersion: 1
+id: video-team
+name:
+  ko: 영상팀
+  en: Video Team
+discipline: art
+isGroup: true
+memberOf: direction-team
+summary:
+  ko: 홍보 영상 등 영상물을 만드는 파트. 애니메이션팀 아래 있거나 독립 파트로 운영된다.
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

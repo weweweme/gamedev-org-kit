@@ -1,0 +1,15 @@
+schemaVersion: 1
+id: engine-programmer
+name:
+  ko: 엔진 프로그래머
+  en: Engine Programmer
+discipline: programming
+memberOf: programming-team
+summary:
+  ko: 언리얼, 유니티 같은 엔진을 프로젝트에 맞게 튜닝하고 확장한다.
+collaborates:
+  - role: technical-artist
+    gives:
+      ko: 엔진 기능과 렌더링 확장
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

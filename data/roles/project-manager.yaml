@@ -1,0 +1,24 @@
+schemaVersion: 1
+id: project-manager
+name:
+  ko: PM
+  en: Project Manager
+aliases:
+  - 프로젝트 매니저
+discipline: production
+memberOf: pm-team
+summary:
+  ko: 프로젝트 업무와 일정을 파악하고 조율한다. 회의, 외주 미팅, 견적 검토 등 실무도 넓게 맡는다.
+responsibilities:
+  - ko: 작업별 소요 기간을 파악해 일정 계획
+  - ko: 외주 업체 소통과 견적 검토
+  - ko: 마일스톤 일정 수립과 조정
+collaborates:
+  - role: producer
+    gives:
+      ko: 일정 리스크와 조정안
+  - role: business-manager
+    receives:
+      ko: 출시 목표 시점
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

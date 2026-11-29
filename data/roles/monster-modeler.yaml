@@ -1,0 +1,15 @@
+schemaVersion: 1
+id: monster-modeler
+name:
+  ko: 몬스터 모델러
+  en: Creature Modeler
+discipline: art
+memberOf: character-team
+summary:
+  ko: 몬스터를 전문으로 모델링한다. 규모가 큰 프로젝트에서 따로 둔다.
+collaborates:
+  - role: rigger
+    gives:
+      ko: 리깅할 몬스터 모델
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

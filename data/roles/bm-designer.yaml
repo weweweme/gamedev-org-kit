@@ -1,0 +1,19 @@
+schemaVersion: 1
+id: bm-designer
+name:
+  ko: BM 기획자
+  en: Monetization Designer
+aliases:
+  - 비즈니스 모델 기획자
+discipline: design
+memberOf: design-team
+summary:
+  ko: 게임이 어떤 방식으로 수익을 낼지 사업팀과 함께 설계한다.
+collaborates:
+  - role: business-manager
+    receives:
+      ko: 매출 목표와 시장 정보
+careerPaths:
+  - producer
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

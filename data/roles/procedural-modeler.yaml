@@ -1,0 +1,11 @@
+schemaVersion: 1
+id: procedural-modeler
+name:
+  ko: 프로시저럴 모델러
+  en: Procedural Modeler
+discipline: art
+memberOf: background-team
+summary:
+  ko: 노드와 수학적 계산으로 모델과 텍스처를 만든다. 국내보다 해외 사례에서 주로 보인다.
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

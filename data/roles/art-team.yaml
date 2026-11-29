@@ -1,0 +1,11 @@
+schemaVersion: 1
+id: art-team
+name:
+  ko: 아트팀
+  en: Art Team
+discipline: art
+isGroup: true
+summary:
+  ko: 게임의 시각 요소 전반을 만드는 조직. 보통 AD가 총괄한다.
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: combat-designer
+name:
+  ko: 전투 기획자
+  en: Combat Designer
+discipline: design
+memberOf: design-team
+summary:
+  ko: 전투 규칙, 밸런스, 스킬과 몬스터의 동작을 설계한다.
+responsibilities:
+  - ko: 전투 밸런스 설계와 조정
+  - ko: 스킬·몬스터 동작 명세
+collaborates:
+  - role: client-programmer
+    gives:
+      ko: 전투 규칙과 수치 명세
+  - role: animator
+    gives:
+      ko: 스킬·몬스터 동작 요구
+  - role: vfx-artist
+    gives:
+      ko: 스킬 연출 요구
+careerPaths:
+  - producer
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)
+    note: 영상에는 직군 이름만 나와, 역할 설명은 일반적인 업계 기준으로 보완했다

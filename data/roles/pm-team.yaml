@@ -1,0 +1,11 @@
+schemaVersion: 1
+id: pm-team
+name:
+  ko: PM팀
+  en: Project Management Team
+discipline: production
+isGroup: true
+summary:
+  ko: 일정, 업무 조율, 외주 소통을 맡는 조직.
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

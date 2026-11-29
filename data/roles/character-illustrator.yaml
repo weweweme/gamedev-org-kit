@@ -1,0 +1,15 @@
+schemaVersion: 1
+id: character-illustrator
+name:
+  ko: 캐릭터 일러스트레이터
+  en: Character Illustrator
+aliases:
+  - 캐릭터 원화가
+discipline: art
+memberOf: character-team
+summary:
+  ko: 캐릭터가 가장 잘 드러나는 일러스트를 그린다.
+careerPaths:
+  - art-director
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

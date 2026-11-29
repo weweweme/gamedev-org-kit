@@ -1,0 +1,15 @@
+schemaVersion: 1
+id: ux-designer
+name:
+  ko: UX 디자이너
+  en: UX Designer
+discipline: art
+memberOf: ui-team
+summary:
+  ko: UI가 사용자와 어떻게 상호작용할지 설계한다. 전담자 대신 UI 리더가 맡기도 한다.
+collaborates:
+  - role: ui-artist
+    gives:
+      ko: 화면 구조와 상호작용 설계
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

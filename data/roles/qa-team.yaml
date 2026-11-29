@@ -1,0 +1,11 @@
+schemaVersion: 1
+id: qa-team
+name:
+  ko: QA팀
+  en: QA Team
+discipline: qa
+isGroup: true
+summary:
+  ko: 개발 중인 게임의 문제를 찾아 보고하는 조직.
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

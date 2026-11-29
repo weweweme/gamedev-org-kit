@@ -1,0 +1,11 @@
+schemaVersion: 1
+id: accountant
+name:
+  ko: 회계 담당자
+  en: Accountant
+discipline: corporate
+memberOf: corporate-team
+summary:
+  ko: 세금, 연말정산 등 회사의 금전 업무를 처리한다.
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

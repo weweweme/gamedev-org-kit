@@ -1,0 +1,20 @@
+schemaVersion: 1
+id: qa-tester
+name:
+  ko: QA 테스터
+  en: QA Tester
+aliases:
+  - QA
+discipline: qa
+memberOf: qa-team
+summary:
+  ko: 정해진 시점마다 빌드를 테스트해 버그를 찾고, 재현 조건과 함께 보고한다.
+responsibilities:
+  - ko: "빌드 반복 테스트 (예: 점프 1,000회, 버튼 수백 회)"
+  - ko: 재현 조건을 담은 버그 리포트 작성
+collaborates:
+  - role: client-programmer
+    gives:
+      ko: 버그 리포트
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

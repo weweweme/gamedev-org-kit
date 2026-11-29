@@ -1,0 +1,206 @@
+schemaVersion: 1
+id: standard
+name:
+  ko: 일반적인 중형 개발사
+  en: Typical mid-size studio
+description:
+  ko: 개발 조직(PD 아래 기획·프로그래밍·아트)과 지원 조직(PM·사업·QA·운영·경영지원)으로 나뉜 일반적인 구조. 실제 구성은 회사와 프로젝트 규모에 따라 다르다.
+scale: mid
+
+nodes:
+  # 개발 조직
+  - id: pd
+    role: producer
+    level: simple
+    children:
+      - id: design
+        role: design-team
+        level: simple
+        notes:
+          ko: 작은 프로젝트에서는 기획자 한 명이 퀘스트·전투·시스템을 함께 맡는다
+        children:
+          - { id: system-design, role: system-designer, level: detailed }
+          - { id: combat-design, role: combat-designer, level: detailed }
+          - { id: quest-design, role: quest-designer, level: detailed }
+          - { id: bm-design, role: bm-designer, level: detailed }
+
+      - id: programming
+        role: programming-team
+        level: simple
+        children:
+          - { id: client-programming, role: client-programmer, level: detailed }
+          - { id: server-programming, role: server-programmer, level: detailed }
+          - { id: engine-programming, role: engine-programmer, level: detailed }
+
+      - id: ad
+        role: art-director
+        level: simple
+        label:
+          ko: 아트팀 (AD)
+          en: Art Team (AD)
+        children:
+          - id: ta
+            role: technical-artist
+            level: simple
+            notes:
+              ko: 프로그래밍과 아트 중 어디에 속하는지는 회사와 담당자 성향에 따라 다르다
+
+          - id: character
+            role: character-team
+            level: simple
+            children:
+              - { id: character-sheet, role: character-sheet-artist, level: detailed }
+              - { id: character-illustration, role: character-illustrator, level: detailed }
+              - { id: character-modeling, role: character-modeler, level: detailed }
+              - id: monster-modeling
+                role: monster-modeler
+                level: detailed
+                optional: true
+                notes:
+                  ko: 규모가 큰 프로젝트에서 따로 둔다
+              - id: hard-surface
+                role: hard-surface-artist
+                level: detailed
+                optional: true
+                notes:
+                  ko: 하드서페이스 중심 프로젝트가 아니면 드물다
+
+          - id: background
+            role: background-team
+            level: simple
+            children:
+              - { id: mood-concept, role: mood-concept-artist, level: detailed }
+              - { id: prop-concept, role: prop-concept-artist, level: detailed }
+              - { id: prop-modeling, role: prop-modeler, level: detailed }
+              - id: level-design
+                role: level-designer
+                level: detailed
+                notes:
+                  ko: 국내에서는 라이팅을 겸하는 경우가 많다
+              - id: lighting
+                role: lighting-artist
+                level: detailed
+                optional: true
+              - id: procedural-modeling
+                role: procedural-modeler
+                level: detailed
+                optional: true
+                notes:
+                  ko: 해외 사례에서 주로 보인다
+
+          - id: direction
+            role: direction-team
+            level: simple
+            children:
+              - id: animation
+                role: animation-team
+                level: detailed
+                children:
+                  - { id: animation-animator, role: animator, level: detailed }
+                  - { id: animation-rigger, role: rigger, level: detailed }
+              - id: video
+                role: video-team
+                level: detailed
+                children:
+                  - { id: video-artist, role: video-artist, level: detailed }
+              - id: vfx
+                role: vfx-team
+                level: detailed
+                children:
+                  - { id: vfx-artist, role: vfx-artist, level: detailed }
+              - id: audio
+                role: audio-team
+                level: detailed
+                optional: true
+                notes:
+                  ko: 연출팀에 함께 들어가는 경우가 있다
+                children:
+                  - { id: sound-design, role: sound-designer, level: detailed }
+                  - { id: composing, role: composer, level: detailed }
+
+          - id: ui
+            role: ui-team
+            level: simple
+            children:
+              - { id: ui-art, role: ui-artist, level: detailed }
+              - id: ux-design
+                role: ux-designer
+                level: detailed
+                optional: true
+                notes:
+                  ko: 전담자 대신 UI 리더가 맡기도 한다
+
+  # 지원 조직
+  - id: pm
+    role: pm-team
+    level: simple
+    children:
+      - { id: pm-lead, role: project-manager, level: detailed }
+      - { id: pm-programming, role: programming-pm, level: detailed }
+      - { id: pm-art, role: art-pm, level: detailed }
+
+  - id: business
+    role: business-team
+    level: simple
+    children:
+      - { id: business-manager, role: business-manager, level: detailed }
+
+  - id: qa
+    role: qa-team
+    level: simple
+    children:
+      - { id: qa-tester, role: qa-tester, level: detailed }
+
+  - id: live-ops
+    role: live-ops-team
+    level: simple
+    children:
+      - { id: live-ops-manager, role: live-ops-manager, level: detailed }
+
+  - id: corporate
+    role: corporate-team
+    level: simple
+    children:
+      - { id: general-affairs, role: general-affairs, level: detailed }
+      - { id: hr, role: hr-manager, level: detailed }
+      - { id: accounting, role: accountant, level: detailed }
+
+variants:
+  - id: ad-peer
+    name:
+      ko: AD·PD 분리형
+      en: AD as a peer of PD
+    description:
+      ko: AD가 아트를, PD가 아트를 제외한 업무를 총괄하며 서로 간섭하지 않거나 거의 동급인 구조
+    parentOverrides:
+      ad: null
+
+  - id: ta-in-programming
+    name:
+      ko: TA 프로그래밍 소속
+      en: TA under programming
+    description:
+      ko: 프로그래머 출신 TA가 많거나 엔진 작업 비중이 큰 회사
+    parentOverrides:
+      ta: programming
+
+  - id: audio-independent
+    name:
+      ko: 사운드 독립
+      en: Independent audio team
+    description:
+      ko: 사운드팀을 연출팀이 아닌 별도 조직으로 운영
+    parentOverrides:
+      audio: pd
+
+  - id: video-independent
+    name:
+      ko: 영상 독립
+      en: Independent video team
+    description:
+      ko: 영상팀을 연출팀 아래가 아닌 독립 파트로 운영
+    parentOverrides:
+      video: ad
+
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

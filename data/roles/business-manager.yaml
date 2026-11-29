@@ -1,0 +1,20 @@
+schemaVersion: 1
+id: business-manager
+name:
+  ko: 사업 담당자
+  en: Business Manager
+aliases:
+  - 사업 PM
+discipline: business
+memberOf: business-team
+summary:
+  ko: 비즈니스 모델과 출시 전략을 설계하고 기획자와 함께 수익 구조를 정한다.
+collaborates:
+  - role: bm-designer
+    gives:
+      ko: 매출 목표와 시장 정보
+  - role: producer
+    gives:
+      ko: 출시 시점과 수익 목표
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

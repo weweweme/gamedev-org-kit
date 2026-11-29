@@ -1,0 +1,17 @@
+schemaVersion: 1
+id: mood-concept-artist
+name:
+  ko: 무드 컨셉 아티스트
+  en: Mood Concept Artist
+discipline: art
+memberOf: background-team
+summary:
+  ko: 스테이지와 맵이 어떤 분위기로 완성될지 그린다.
+collaborates:
+  - role: level-designer
+    gives:
+      ko: 맵 분위기 컨셉
+careerPaths:
+  - art-director
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

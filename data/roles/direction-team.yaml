@@ -1,0 +1,12 @@
+schemaVersion: 1
+id: direction-team
+name:
+  ko: 연출팀
+  en: Direction Team
+discipline: art
+isGroup: true
+memberOf: art-team
+summary:
+  ko: 애니메이션, 이펙트, 영상 등 움직임과 연출을 맡는 아트 파트. 사운드가 함께 들어가기도 한다.
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

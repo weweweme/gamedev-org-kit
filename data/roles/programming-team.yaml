@@ -1,0 +1,11 @@
+schemaVersion: 1
+id: programming-team
+name:
+  ko: 프로그래밍팀
+  en: Programming Team
+discipline: programming
+isGroup: true
+summary:
+  ko: 게임 기능과 서버, 엔진을 구현하는 조직.
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

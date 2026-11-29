@@ -1,0 +1,11 @@
+schemaVersion: 1
+id: audio-team
+name:
+  ko: 사운드팀
+  en: Audio Team
+discipline: audio
+isGroup: true
+summary:
+  ko: 효과음과 배경음악을 만드는 조직.
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)

@@ -1,0 +1,12 @@
+schemaVersion: 1
+id: vfx-team
+name:
+  ko: 이펙트팀
+  en: VFX Team
+discipline: art
+isGroup: true
+memberOf: direction-team
+summary:
+  ko: 스킬, 타격, 환경 등의 이펙트를 만드는 파트.
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)
