@@ -1,4 +1,5 @@
 import { copyOrg, createBlankOrg, pickText } from "@gamedev-org-kit/core";
+import { contributeTitle, exportOrgContribution } from "../contribute";
 import { useCurrentOrg } from "../currentOrg";
 import { defaultOrg, genreTemplates, orgs, sizeTemplates } from "../data";
 import { redo, undo, uniqueDocId, useCanRedo, useCanUndo, useDocs } from "../docStore";
@@ -149,6 +150,14 @@ export function DocBar() {
         {org && editable ? (
           <>
             <ShareButton org={org} />
+            <button
+              type="button"
+              onClick={() => exportOrgContribution(org)}
+              title={contributeTitle(org.name, lang)}
+              className="rounded-md border border-slate-200 px-2.5 py-1 text-slate-700 hover:bg-slate-100"
+            >
+              {t("contribute.button")}
+            </button>
             <button
               type="button"
               onClick={() => void saveOrg(org)}

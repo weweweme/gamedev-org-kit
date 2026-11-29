@@ -1,5 +1,6 @@
 import { copyProcess, pickText } from "@gamedev-org-kit/core";
 import type { Process } from "@gamedev-org-kit/schema";
+import { contributeTitle, exportProcessContribution } from "../contribute";
 import { processes } from "../data";
 import { uniqueDocId } from "../docStore";
 import { useT } from "../i18n";
@@ -147,6 +148,14 @@ export function ProcessDocBar() {
               className={buttonClass}
             >
               {t("doc.saveAs")}
+            </button>
+            <button
+              type="button"
+              onClick={() => exportProcessContribution(process)}
+              title={contributeTitle(process.name, lang)}
+              className={buttonClass}
+            >
+              {t("contribute.button")}
             </button>
           </>
         ) : process ? (

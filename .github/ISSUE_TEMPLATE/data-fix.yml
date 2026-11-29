@@ -1,0 +1,30 @@
+name: 데이터 수정 제안
+description: 역할 설명, 조직도 인원, 프로세스 내용이 실제와 다를 때
+title: "[데이터] "
+labels: [data, correction]
+body:
+  - type: input
+    id: target
+    attributes:
+      label: 대상
+      description: 역할 · 템플릿 · 프로세스 이름, 또는 파일 경로
+      placeholder: data/roles/data-analyst.yaml
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: 지금 내용
+    validations:
+      required: true
+  - type: textarea
+    id: suggested
+    attributes:
+      label: 고쳐야 할 내용
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: 근거 · 출처
+      description: 직접 경험이라면 어떤 환경(규모, 장르, 연차)인지 적어 주면 도움이 된다

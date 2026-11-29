@@ -231,6 +231,34 @@ export const en: Translation = {
     svgHint: "Vector image that stays sharp when zoomed",
     failed: "Couldn't save the image",
   },
+  contribute: {
+    button: "Export for contribution",
+    title: "Download '{{name}}' as files (zip) you can contribute to the repository",
+    done: "Downloaded {{count}} files for contribution as a zip. Follow CONTRIBUTE.md inside to open a PR",
+    warn: {
+      peopleRemoved:
+        "Removed {{count}} people's names. Real names stay out of the public repository",
+      roleRenamed: "Renamed custom role id {{from}} to {{to}}, from its English name",
+      roleNeedsId:
+        "Give custom role {{id}} a kebab-case English id (e.g. toon-artist), and update its file name and the chart's references",
+      roleNeedsSummary:
+        "Role {{id}} has no description, so its name stands in. Please fill in summary",
+      noSources: "No sources. Add any material you based this on",
+      renameFile: "Check that the id and file name suit a template (e.g. my-org → indie-roguelike)",
+    },
+    guide: {
+      title: "Contributing to gamedev-org-kit",
+      intro:
+        "This bundle mirrors the repository's folders. Copy the files below to the same paths in the repository.",
+      files: "Files",
+      check: "Check before submitting",
+      steps: "Opening a pull request",
+      step1: "Fork the repository and copy the files to the same paths.",
+      step2: "Format and run the data checks.",
+      step3: "Push a branch and open a PR. Attach screenshots if the UI changes.",
+      more: "See the contributing guide for all rules: {{url}}",
+    },
+  },
   picker: {
     placeholder: "Search and pick a role",
     label: "Search a role to add",

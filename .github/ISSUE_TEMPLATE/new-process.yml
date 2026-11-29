@@ -1,0 +1,40 @@
+name: 프로세스 모델 제안
+description: 개발 프로세스 모델을 새로 제안하거나 기존 모델을 고칠 때
+title: "[프로세스] "
+labels: [data, process]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        웹의 개발 프로세스 탭에서 직접 만들었다면 **기여용 내보내기**로 받은 zip을 PR로 올리는 게 가장 빠르다.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 종류
+      options:
+        - 새 프로세스 모델
+        - 기존 모델 수정
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: 모델 이름
+      placeholder: 듀얼 트랙 애자일
+    validations:
+      required: true
+  - type: textarea
+    id: phases
+    attributes:
+      label: 단계
+      description: 단계마다 목표, 참여 역할, 산출물, 다음 단계로 넘어가는 기준
+    validations:
+      required: true
+  - type: textarea
+    id: fit
+    attributes:
+      label: 잘 맞는 경우 · 주의할 점
+  - type: textarea
+    id: sources
+    attributes:
+      label: 근거 · 출처
