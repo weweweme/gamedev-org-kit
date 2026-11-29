@@ -1,4 +1,13 @@
 export { SCHEMA_VERSION } from "@gamedev-org-kit/schema";
+export {
+  buildOrgView,
+  type DetailLevel,
+  type OrgView,
+  type OrgViewEdge,
+  type OrgViewNode,
+  type OrgViewOptions,
+  pickText,
+} from "./org-view";
 export { checkReferences, type DataSet, type ReferenceIssue } from "./references";
 export type { StorageAdapter, StoredFile } from "./storage";
 export { MemoryStorage } from "./storage";
