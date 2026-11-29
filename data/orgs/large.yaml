@@ -1,0 +1,199 @@
+schemaVersion: 1
+id: large
+name:
+  ko: 대형 개발사 (100명 이상)
+  en: Large studio (100+ people)
+description:
+  ko: 세부 직군마다 전문가를 따로 두고 업무를 잘게 나누는 구조. 사운드·TA가 독립 조직이고, 캐릭터 모델러가 바디·헤어처럼 부위별로 나뉘기도 한다. 인원은 대략적인 예시다.
+scale: large
+
+nodes:
+  - id: pd
+    role: producer
+    level: simple
+    headcount: 1
+    children:
+      - id: design
+        role: design-team
+        level: simple
+        children:
+          - { id: system-design, role: system-designer, level: detailed, headcount: 4 }
+          - { id: combat-design, role: combat-designer, level: detailed, headcount: 4 }
+          - { id: quest-design, role: quest-designer, level: detailed, headcount: 4 }
+          - { id: bm-design, role: bm-designer, level: detailed, headcount: 2 }
+
+      - id: programming
+        role: programming-team
+        level: simple
+        children:
+          - { id: client-programming, role: client-programmer, level: detailed, headcount: 12 }
+          - { id: server-programming, role: server-programmer, level: detailed, headcount: 8 }
+          - { id: engine-programming, role: engine-programmer, level: detailed, headcount: 4 }
+
+      - id: ta
+        role: technical-artist
+        level: simple
+        label:
+          ko: TA팀
+          en: Tech Art Team
+        headcount: 4
+        notes:
+          ko: 규모가 크면 아트·프로그래밍 어느 쪽에도 속하지 않는 독립 파트로 둔다
+
+      - id: ad
+        role: art-director
+        level: simple
+        label:
+          ko: 아트팀 (AD)
+          en: Art Team (AD)
+        notes:
+          ko: 여러 프로젝트가 함께 쓰는 공용 아트 조직으로 운영되기도 한다
+        children:
+          - id: character
+            role: character-team
+            level: simple
+            children:
+              - { id: character-sheet, role: character-sheet-artist, level: detailed, headcount: 3 }
+              - {
+                  id: character-illustration,
+                  role: character-illustrator,
+                  level: detailed,
+                  headcount: 2,
+                }
+              - id: character-body
+                role: character-modeler
+                level: detailed
+                label:
+                  ko: 캐릭터 모델러 (바디)
+                  en: Character Modeler (body)
+                headcount: 4
+              - id: character-hair
+                role: character-modeler
+                level: detailed
+                label:
+                  ko: 캐릭터 모델러 (헤어)
+                  en: Character Modeler (hair)
+                headcount: 2
+              - { id: monster-modeling, role: monster-modeler, level: detailed, headcount: 3 }
+              - { id: hard-surface, role: hard-surface-artist, level: detailed, headcount: 2 }
+
+          - id: background
+            role: background-team
+            level: simple
+            children:
+              - { id: mood-concept, role: mood-concept-artist, level: detailed, headcount: 2 }
+              - { id: prop-concept, role: prop-concept-artist, level: detailed, headcount: 3 }
+              - { id: prop-modeling, role: prop-modeler, level: detailed, headcount: 8 }
+              - { id: level-design, role: level-designer, level: detailed, headcount: 6 }
+              - { id: lighting, role: lighting-artist, level: detailed, headcount: 2 }
+              - id: procedural-modeling
+                role: procedural-modeler
+                level: detailed
+                optional: true
+                headcount: 1
+
+          - id: direction
+            role: direction-team
+            level: simple
+            children:
+              - id: animation
+                role: animation-team
+                level: detailed
+                children:
+                  - { id: animation-animator, role: animator, level: detailed, headcount: 8 }
+                  - { id: animation-rigger, role: rigger, level: detailed, headcount: 2 }
+              - id: vfx
+                role: vfx-team
+                level: detailed
+                children:
+                  - id: vfx-2d
+                    role: vfx-artist
+                    level: detailed
+                    label:
+                      ko: 2D 이펙터
+                      en: 2D VFX Artist
+                    headcount: 2
+                  - id: vfx-3d
+                    role: vfx-artist
+                    level: detailed
+                    label:
+                      ko: 3D 이펙터
+                      en: 3D VFX Artist
+                    headcount: 4
+              - id: video
+                role: video-team
+                level: detailed
+                children:
+                  - { id: video-artist, role: video-artist, level: detailed, headcount: 3 }
+
+          - id: ui
+            role: ui-team
+            level: simple
+            children:
+              - { id: ui-art, role: ui-artist, level: detailed, headcount: 4 }
+              - { id: ux-design, role: ux-designer, level: detailed, headcount: 2 }
+
+      - id: audio
+        role: audio-team
+        level: simple
+        children:
+          - { id: sound-design, role: sound-designer, level: detailed, headcount: 3 }
+          - { id: composing, role: composer, level: detailed, headcount: 1 }
+
+  - id: pm
+    role: pm-team
+    level: simple
+    children:
+      - { id: pm-lead, role: project-manager, level: detailed, headcount: 2 }
+      - { id: pm-programming, role: programming-pm, level: detailed, headcount: 2 }
+      - { id: pm-art, role: art-pm, level: detailed, headcount: 2 }
+
+  - id: business
+    role: business-team
+    level: simple
+    children:
+      - { id: business-manager, role: business-manager, level: detailed, headcount: 4 }
+
+  - id: qa
+    role: qa-team
+    level: simple
+    children:
+      - { id: qa-tester, role: qa-tester, level: detailed, headcount: 10 }
+
+  - id: live-ops
+    role: live-ops-team
+    level: simple
+    children:
+      - { id: live-ops-manager, role: live-ops-manager, level: detailed, headcount: 6 }
+
+  - id: corporate
+    role: corporate-team
+    level: simple
+    children:
+      - { id: general-affairs, role: general-affairs, level: detailed, headcount: 2 }
+      - { id: hr, role: hr-manager, level: detailed, headcount: 3 }
+      - { id: accounting, role: accountant, level: detailed, headcount: 2 }
+
+variants:
+  - id: ad-peer
+    name:
+      ko: AD·PD 분리형
+      en: AD as a peer of PD
+    description:
+      ko: AD가 아트를, PD가 아트를 제외한 업무를 총괄하는 구조
+    parentOverrides:
+      ad: null
+
+  - id: shared-art
+    name:
+      ko: 공용 아트 조직
+      en: Shared art department
+    description:
+      ko: 아트 조직이 특정 프로젝트(PD) 아래가 아니라 회사 공용으로 여러 프로젝트의 작업을 맡는 구조
+    parentOverrides:
+      ad: null
+      ta: ad
+
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)
+    note: 부위별 캐릭터 모델러, 공용 아트 조직, 세부 직군 전문가 배치는 영상 내용. 인원 수는 대략적인 예시로 작성했다
