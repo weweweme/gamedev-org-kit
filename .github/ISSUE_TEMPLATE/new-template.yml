@@ -1,0 +1,48 @@
+name: 조직도 템플릿 제안
+description: 규모·장르별 조직도 템플릿을 새로 제안하거나 기존 템플릿을 고칠 때
+title: "[템플릿] "
+labels: [data, org-template]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        웹에서 조직도를 만들었다면 **기여용 내보내기**로 받은 zip을 PR로 올리는 게 가장 빠르다. 파일을 다루기 어렵다면 아래에 적어 주세요.
+        실명, 특정 회사의 비공개 조직 구조는 적지 말아 주세요.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 종류
+      options:
+        - 새 템플릿
+        - 기존 템플릿 수정
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: 템플릿 이름
+      placeholder: 인디 로그라이크 (5~8명)
+    validations:
+      required: true
+  - type: input
+    id: genre
+    attributes:
+      label: 장르 · 플랫폼 · 규모
+      placeholder: 로그라이크 / PC·스위치 / 5~8명
+  - type: input
+    id: share
+    attributes:
+      label: 공유 링크 (선택)
+      description: 웹의 "공유 링크"로 만든 주소를 붙이면 구조를 바로 볼 수 있다. 사람 이름은 빼고 만들어 주세요.
+  - type: textarea
+    id: structure
+    attributes:
+      label: 구조와 특징
+      description: 어떤 팀과 역할이 있고, 이 장르·규모에서 무엇이 다른지
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: 근거 · 출처
+      description: 직접 경험, 공개 발표, 기사, 채용 공고 등

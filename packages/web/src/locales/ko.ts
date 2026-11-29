@@ -229,6 +229,33 @@ export const ko = {
     svgHint: "확대해도 깨지지 않는 벡터 이미지",
     failed: "이미지로 저장하지 못했어요",
   },
+  contribute: {
+    button: "기여용 내보내기",
+    title: "'{{name}}'을(를) 저장소에 기여할 수 있는 파일 묶음(zip)으로 내려받아요",
+    done: "기여용 파일 {{count}}개를 zip으로 내려받았어요. 안의 CONTRIBUTE.md를 따라 PR을 열어 주세요",
+    warn: {
+      peopleRemoved: "사람 이름 {{count}}개를 뺐어요. 공개 저장소에는 실명을 넣지 않아요",
+      roleRenamed: "커스텀 역할 id {{from}}을(를) 영어 이름에서 따와 {{to}}(으)로 바꿨어요",
+      roleNeedsId:
+        "커스텀 역할 {{id}}의 id를 영문 kebab-case(예: toon-artist)로 바꿔 주세요. 파일 이름과 조직도의 참조도 함께 바꿔야 해요",
+      roleNeedsSummary: "역할 {{id}}에 설명이 없어 이름을 임시로 넣었어요. summary를 채워 주세요",
+      noSources: "출처(sources)가 없어요. 참고한 자료가 있으면 적어 주세요",
+      renameFile:
+        "id와 파일 이름이 템플릿에 어울리는지 확인해 주세요(예: my-org → indie-roguelike)",
+    },
+    guide: {
+      title: "gamedev-org-kit 기여 안내",
+      intro:
+        "이 묶음은 저장소와 같은 폴더 구조로 되어 있어요. 아래 파일을 저장소의 같은 위치에 복사하면 돼요.",
+      files: "들어 있는 파일",
+      check: "올리기 전에 확인할 것",
+      steps: "PR 여는 방법",
+      step1: "저장소를 포크하고, 파일을 같은 경로에 복사해요.",
+      step2: "포맷을 맞추고 데이터 검사를 돌려요.",
+      step3: "브랜치를 푸시하고 PR을 열어요. 화면이 바뀌면 스크린샷을 붙여 주세요.",
+      more: "자세한 규칙은 기여 가이드를 봐 주세요: {{url}}",
+    },
+  },
   picker: {
     placeholder: "역할 검색 후 선택",
     label: "추가할 역할 검색",

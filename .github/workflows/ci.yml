@@ -17,6 +17,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Full history so the data summary can diff against the base branch.
+          fetch-depth: 0
 
       - uses: pnpm/action-setup@v4
 
@@ -30,3 +33,9 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+
+      - name: Summarize data changes
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+        run: node packages/core/scripts/data-summary.mjs "$BASE_REF" >> "$GITHUB_STEP_SUMMARY"

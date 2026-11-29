@@ -1,5 +1,11 @@
 export { SCHEMA_VERSION } from "@gamedev-org-kit/schema";
 export {
+  type Contribution,
+  type ContributionWarning,
+  prepareContribution,
+  slugify,
+} from "./contribution";
+export {
   addCustomRole,
   type CustomRolePatch,
   customRoleToRole,
