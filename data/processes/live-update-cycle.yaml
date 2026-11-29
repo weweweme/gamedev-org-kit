@@ -1,0 +1,125 @@
+schemaVersion: 1
+id: live-update-cycle
+name:
+  ko: 라이브 업데이트 사이클
+  en: Live update cycle
+summary:
+  ko: 출시 후 정해진 주기(보통 2~6주)마다 업데이트를 내는 운영 방식. 한 업데이트를 출시하는 동안 다음 업데이트를 만들고, 그다음 업데이트를 기획하는 식으로 여러 주기가 겹쳐 돈다.
+  en: A post-launch rhythm that ships an update every fixed period (often 2-6 weeks). While one update goes live, the next is in production and the one after is being planned, so cycles overlap.
+style: iterative
+bestFor:
+  - ko: 이벤트와 신규 콘텐츠로 매출을 유지하는 모바일·온라인 게임
+    en: Mobile and online games that keep revenue up with events and new content
+  - ko: 출시일이 미리 공지되어 일정을 미룰 수 없는 업데이트
+    en: Updates with pre-announced dates that cannot slip
+tradeoffs:
+  - ko: 주기가 겹쳐 같은 사람이 여러 업데이트를 동시에 맡게 되고, 일정 관리가 무거워진다
+    en: Overlapping cycles put the same people on several updates at once, making scheduling heavy
+  - ko: 매번 마감에 맞추느라 기술 부채와 큰 구조 개선이 뒤로 밀리기 쉽다
+    en: Constant deadlines tend to push back tech debt and larger structural work
+  - ko: 앱 마켓 심사 기간을 일정에 미리 넣어야 한다
+    en: Store review time must be built into the schedule
+
+phases:
+  - id: update-planning
+    name:
+      ko: 업데이트 기획
+      en: Update planning
+    goal:
+      ko: 이번 업데이트에 넣을 이벤트·캐릭터·콘텐츠를 정하고, 매출 목표와 지표를 맞춘다
+      en: Decide which events, characters, and content go in this update, aligned with revenue targets and metrics
+    typicalDuration:
+      ko: 1~2주
+      en: 1-2 weeks
+    roles:
+      - { role: producer, involvement: lead }
+      - { role: system-designer, involvement: core }
+      - { role: bm-designer, involvement: core }
+      - { role: narrative-designer, involvement: core }
+      - { role: data-analyst, involvement: support }
+      - { role: business-manager, involvement: support }
+    deliverables:
+      - ko: 업데이트 구성안과 상품 기획
+        en: Update plan and offer design
+      - ko: 일정과 리소스 요청
+        en: Schedule and resource requests
+    gate:
+      criteria:
+        - ko: 구성과 매출 목표에 PD·사업이 합의
+          en: Producer and business agree on scope and revenue targets
+      decidedBy: [producer, business-manager]
+
+  - id: content-production
+    name:
+      ko: 콘텐츠 제작
+      en: Content production
+    goal:
+      ko: 기획한 콘텐츠의 리소스와 기능을 만들고, 이벤트 데이터를 입력한다
+      en: Build the assets and features for the planned content and enter event data
+    typicalDuration:
+      ko: 2~4주
+      en: 2-4 weeks
+    roles:
+      - { role: project-manager, involvement: lead }
+      - { role: system-designer, involvement: core }
+      - { role: client-programmer, involvement: core }
+      - { role: server-programmer, involvement: core }
+      - { role: character-illustrator, involvement: core }
+      - { role: animator, involvement: core }
+      - { role: ui-artist, involvement: core }
+      - { role: video-artist, involvement: support }
+    deliverables:
+      - ko: 업데이트 후보 빌드
+        en: Update candidate build
+      - ko: 홍보용 영상과 이미지
+        en: Promotional video and images
+
+  - id: verification
+    name:
+      ko: 검증과 심사
+      en: Verification and review
+    goal:
+      ko: QA로 업데이트를 검증하고, 앱 마켓 심사와 배포 준비를 마친다
+      en: Verify the update with QA and finish store review and release prep
+    typicalDuration:
+      ko: 1주 안팎
+      en: About a week
+    roles:
+      - { role: qa-tester, involvement: lead }
+      - { role: project-manager, involvement: core }
+      - { role: server-programmer, involvement: core }
+      - { role: live-ops-manager, involvement: core }
+    deliverables:
+      - ko: 심사 통과 빌드
+        en: Build that passed store review
+      - ko: 패치 노트와 공지
+        en: Patch notes and announcements
+    gate:
+      criteria:
+        - ko: 치명적 버그 0건, 결제·서버 점검 시나리오 통과
+          en: No critical bugs; payment and server maintenance scenarios pass
+      decidedBy: [producer, qa-tester]
+
+  - id: live-and-learn
+    name:
+      ko: 라이브와 분석
+      en: Live and learn
+    goal:
+      ko: 업데이트를 내보내고 유저 반응과 지표를 살펴, 다음 업데이트 기획에 반영한다
+      en: Ship the update, watch player response and metrics, and feed them into the next plan
+    repeats: true
+    typicalDuration:
+      ko: 업데이트 주기마다 (2~6주)
+      en: Every update cycle (2-6 weeks)
+    roles:
+      - { role: live-ops-manager, involvement: lead }
+      - { role: community-manager, involvement: core }
+      - { role: data-analyst, involvement: core }
+      - { role: cs-agent, involvement: core }
+      - { role: marketer, involvement: support }
+      - { role: producer, involvement: support }
+    deliverables:
+      - ko: 업데이트 성과 보고 (매출·잔존율·이슈)
+        en: Update report (revenue, retention, issues)
+      - ko: 다음 업데이트에 넘길 개선 목록
+        en: Improvements to carry into the next update

@@ -44,7 +44,11 @@ export const genreTemplates = orgs.filter((org) => org.genre);
 
 /** The template shown first and used for display ordering. */
 export const defaultOrg: Org | undefined = orgs.find((org) => org.id === "standard") ?? orgs[0];
-export const processes: Process[] = parseAll<Process>(raw.processes);
+const styleOrder: Process["style"][] = ["sequential", "hybrid", "iterative", "flow"];
+/** Process templates grouped by style: sequential first, flow last. */
+export const processes: Process[] = parseAll<Process>(raw.processes).sort(
+  (a, b) => styleOrder.indexOf(a.style) - styleOrder.indexOf(b.style),
+);
 
 export const rolesById: ReadonlyMap<string, Role> = new Map(roles.map((role) => [role.id, role]));
 
