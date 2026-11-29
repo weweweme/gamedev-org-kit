@@ -162,3 +162,77 @@ describe("pickText", () => {
     expect(pickText(undefined, "ko")).toBe("");
   });
 });
+
+describe("collaboration flows", () => {
+  const flowRoles = new Map(
+    [
+      role("lead"),
+      role("team", { isGroup: true }),
+      role("sheet", {
+        collaborates: [{ role: "modeler", gives: { ko: "시트" } }],
+      }),
+      role("modeler", {
+        collaborates: [
+          { role: "sheet", receives: { ko: "시트" } },
+          { role: "rigger", gives: { ko: "모델" } },
+        ],
+      }),
+      role("rigger", {
+        collaborates: [{ role: "modeler", receives: { ko: "리깅할 모델" } }, { role: "lead" }],
+      }),
+    ].map((r) => [r.id, r]),
+  );
+  const flowOrg: Org = {
+    schemaVersion: 1,
+    id: "flows",
+    name: { ko: "flows" },
+    nodes: [
+      {
+        id: "lead",
+        role: "lead",
+        level: "simple",
+        children: [
+          {
+            id: "team",
+            role: "team",
+            level: "simple",
+            children: [
+              { id: "sheet", role: "sheet", level: "detailed" },
+              { id: "modeler", role: "modeler", level: "detailed" },
+            ],
+          },
+          { id: "rigger", role: "rigger", level: "simple" },
+        ],
+      },
+    ],
+  };
+  const pairs = (view: ReturnType<typeof buildOrgView>) =>
+    view.flows.map((f) => `${f.source}>${f.target}`).sort();
+
+  it("directs flows from giver to receiver and merges both sides' wording", () => {
+    const view = buildOrgView(flowOrg, flowRoles, { detail: "detailed" });
+    expect(pairs(view)).toEqual(["modeler>rigger", "rigger>lead", "sheet>modeler"]);
+    const sheetFlow = view.flows.find((f) => f.source === "sheet");
+    expect(sheetFlow?.items).toEqual([{ ko: "시트" }]);
+    const modelFlow = view.flows.find((f) => f.source === "modeler");
+    expect(modelFlow?.items).toEqual([{ ko: "모델" }, { ko: "리깅할 모델" }]);
+    expect(modelFlow?.rolledUp).toBe(false);
+  });
+
+  it("keeps plain 'works with' entries as one flow without items", () => {
+    const view = buildOrgView(flowOrg, flowRoles, { detail: "detailed" });
+    expect(view.flows.find((f) => f.source === "rigger")?.items).toEqual([]);
+  });
+
+  it("folds hidden nodes into their shown ancestor and drops flows inside it", () => {
+    const view = buildOrgView(flowOrg, flowRoles, { detail: "simple" });
+    expect(pairs(view)).toEqual(["rigger>lead", "team>rigger"]);
+    expect(view.flows.find((f) => f.source === "team")?.rolledUp).toBe(true);
+
+    const collapsed = buildOrgView(flowOrg, flowRoles, {
+      detail: "detailed",
+      collapsed: new Set(["team"]),
+    });
+    expect(pairs(collapsed)).toEqual(["rigger>lead", "team>rigger"]);
+  });
+});
