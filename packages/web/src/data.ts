@@ -33,8 +33,14 @@ export const roles: Role[] = parseAll<Role>(raw.roles);
 const scaleOrder = ["solo", "indie", "small", "mid", "large"];
 const scaleRank = (org: Org) => (org.scale ? scaleOrder.indexOf(org.scale) : scaleOrder.length);
 
-/** Org chart templates, smallest team first. */
-export const orgs: Org[] = parseAll<Org>(raw.orgs).sort((a, b) => scaleRank(a) - scaleRank(b));
+/** Org chart templates: general ones by size first, then genre ones, each smallest first. */
+export const orgs: Org[] = parseAll<Org>(raw.orgs).sort(
+  (a, b) => Number(Boolean(a.genre)) - Number(Boolean(b.genre)) || scaleRank(a) - scaleRank(b),
+);
+/** General templates, by team size. */
+export const sizeTemplates = orgs.filter((org) => !org.genre);
+/** Templates shaped for a genre. */
+export const genreTemplates = orgs.filter((org) => org.genre);
 
 /** The template shown first and used for display ordering. */
 export const defaultOrg: Org | undefined = orgs.find((org) => org.id === "standard") ?? orgs[0];

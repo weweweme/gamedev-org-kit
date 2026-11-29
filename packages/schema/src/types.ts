@@ -88,6 +88,7 @@ export interface Org {
   id: string;
   name: LocalizedText;
   description?: LocalizedText;
+  genre?: LocalizedText;
   scale?: OrgScale;
   nodes: OrgNode[];
   customRoles?: CustomRole[];

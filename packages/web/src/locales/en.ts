@@ -56,6 +56,8 @@ export const en: Translation = {
   doc: {
     chartPicker: "Choose org chart",
     templates: "Templates",
+    sizeTemplates: "Templates by size",
+    genreTemplates: "Templates by genre",
     myCharts: "My charts",
     mode: "Mode",
     view: "View",

@@ -1,0 +1,28 @@
+schemaVersion: 1
+id: community-manager
+name:
+  ko: 커뮤니티 매니저
+  en: Community Manager
+aliases:
+  - CM
+discipline: live-ops
+memberOf: live-ops-team
+summary:
+  ko: 공식 커뮤니티와 SNS를 운영하며 유저와 소통하고, 여론을 개발팀에 전달한다.
+  en: Runs the official community and social channels, talks with players, and relays sentiment to the dev team.
+responsibilities:
+  - ko: 공식 카페·디스코드·SNS 운영
+    en: Run official forums, Discord, and social media
+  - ko: 개발자 노트와 소통 콘텐츠 준비
+    en: Prepare developer notes and community content
+  - ko: 커뮤니티 여론 요약 보고
+    en: Report summaries of community sentiment
+collaborates:
+  - role: live-ops-manager
+    gives:
+      ko: 커뮤니티 여론과 주요 불만
+      en: Community sentiment and major complaints
+  - role: marketer
+    receives:
+      ko: 이벤트·프로모션 일정
+      en: Event and promotion schedules

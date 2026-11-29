@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: cs-agent
+name:
+  ko: CS 담당자
+  en: Customer Support Agent
+aliases:
+  - 고객지원
+  - Player Support
+discipline: live-ops
+memberOf: live-ops-team
+summary:
+  ko: 고객센터 문의에 답하고 결제·계정 문제를 처리한다. 외주 고객센터를 쓰는 경우도 많다.
+  en: Answers support tickets and handles payment and account problems. Often outsourced to a support center.
+responsibilities:
+  - ko: 문의 답변과 환불·복구 처리
+    en: Answer tickets and handle refunds and restorations
+  - ko: 반복 문의와 버그 제보 분류
+    en: Sort recurring questions and bug reports
+collaborates:
+  - role: live-ops-manager
+    gives:
+      ko: 분류한 문의와 버그 제보
+      en: Sorted tickets and bug reports
+  - role: qa-tester
+    gives:
+      ko: 재현이 필요한 버그 제보
+      en: Bug reports that need reproducing

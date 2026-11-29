@@ -1,0 +1,32 @@
+schemaVersion: 1
+id: narrative-designer
+name:
+  ko: 시나리오 기획자
+  en: Narrative Designer
+aliases:
+  - 시나리오 작가
+  - Scenario Writer
+  - Writer
+discipline: design
+memberOf: design-team
+summary:
+  ko: 세계관과 캐릭터 설정을 만들고, 퀘스트·이벤트에 들어갈 대사와 이야기를 쓴다.
+  en: Builds the world and character backstories, and writes the story and dialogue for quests and events.
+responsibilities:
+  - ko: 세계관·캐릭터 설정 문서 작성과 관리
+    en: Write and maintain world and character bibles
+  - ko: 메인 스토리와 이벤트 시나리오 작성
+    en: Write the main story and event scenarios
+  - ko: 대사 스크립트와 연출 지시 정리
+    en: Prepare dialogue scripts and staging notes
+collaborates:
+  - role: quest-designer
+    gives:
+      ko: 퀘스트에 들어갈 이야기와 대사
+      en: Story and dialogue for quests
+  - role: character-sheet-artist
+    gives:
+      ko: 캐릭터 설정과 성격
+      en: Character backstories and personalities
+careerPaths:
+  - producer

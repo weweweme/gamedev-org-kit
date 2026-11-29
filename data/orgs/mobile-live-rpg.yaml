@@ -1,0 +1,177 @@
+schemaVersion: 1
+id: mobile-live-rpg
+name:
+  ko: 모바일 수집형 RPG 라이브 서비스 (약 75명)
+  en: Mobile collectible RPG, live service (~75 people)
+genre:
+  ko: 모바일 수집형 RPG
+  en: Mobile collectible RPG
+description:
+  ko: 출시 후 정기 업데이트와 이벤트로 운영하는 수집형 RPG. 캐릭터 일러스트와 시나리오가 핵심 콘텐츠라 그 인원이 많고, 운영·사업 쪽에 데이터 분석과 커뮤니티 관리가 붙는다. 인원은 대략적인 예시다.
+  en: A collectible RPG run after launch with regular updates and events. Character art and story are the core content, so those teams are large, and live ops and business add data analysis and community management. Headcounts are rough examples.
+scale: mid
+
+nodes:
+  - id: pd
+    role: producer
+    level: simple
+    headcount: 1
+    notes:
+      ko: 업데이트 로드맵과 매출 목표를 함께 책임진다
+      en: Owns both the update roadmap and revenue targets
+    children:
+      - id: design
+        role: design-team
+        level: simple
+        children:
+          - { id: system-design, role: system-designer, level: detailed, headcount: 3 }
+          - id: combat-design
+            role: combat-designer
+            level: detailed
+            headcount: 2
+            label:
+              ko: 전투·밸런스 기획자
+              en: Combat & Balance Designer
+          - id: narrative
+            role: narrative-designer
+            level: detailed
+            headcount: 3
+            notes:
+              ko: 캐릭터마다 개인 스토리가 붙어 업데이트마다 분량이 많다
+              en: Each character gets a personal story, so every update needs a lot of writing
+          - id: event-design
+            role: quest-designer
+            level: detailed
+            headcount: 3
+            label:
+              ko: 이벤트·콘텐츠 기획자
+              en: Event & Content Designer
+          - { id: bm-design, role: bm-designer, level: detailed, headcount: 2 }
+
+      - id: programming
+        role: programming-team
+        level: simple
+        children:
+          - { id: client, role: client-programmer, level: detailed, headcount: 6 }
+          - id: server
+            role: server-programmer
+            level: detailed
+            headcount: 6
+            notes:
+              ko: 라이브 서비스라 서버·운영 툴·로그 작업 비중이 크다
+              en: Live service means heavy server, admin tool, and logging work
+
+      - id: ta
+        role: technical-artist
+        level: simple
+        headcount: 1
+
+      - id: ad
+        role: art-director
+        level: simple
+        headcount: 1
+        label:
+          ko: 아트팀 (AD)
+          en: Art Team (AD)
+        children:
+          - id: character
+            role: character-team
+            level: simple
+            children:
+              - id: character-illustration
+                role: character-illustrator
+                level: detailed
+                headcount: 6
+                notes:
+                  ko: 뽑기 캐릭터 일러스트가 매출과 직결된다. 일부는 외주로 돌린다
+                  en: Gacha character art drives revenue directly. Some is outsourced
+              - id: character-modeling
+                role: character-modeler
+                level: detailed
+                headcount: 3
+                label:
+                  ko: 캐릭터 모델러 (3D·Live2D)
+                  en: Character Modeler (3D / Live2D)
+          - id: background
+            role: background-team
+            level: simple
+            children:
+              - { id: mood-concept, role: mood-concept-artist, level: detailed, headcount: 2 }
+          - id: direction
+            role: direction-team
+            level: simple
+            children:
+              - { id: animator, role: animator, level: detailed, headcount: 3 }
+              - { id: vfx, role: vfx-artist, level: detailed, headcount: 2 }
+              - id: video
+                role: video-artist
+                level: detailed
+                headcount: 1
+                notes:
+                  ko: 업데이트 PV와 광고 소재를 만든다
+                  en: Makes update trailers and ad creatives
+          - id: ui
+            role: ui-team
+            level: simple
+            children:
+              - { id: ui-art, role: ui-artist, level: detailed, headcount: 4 }
+              - { id: ux, role: ux-designer, level: detailed, headcount: 1 }
+
+      - id: audio
+        role: audio-team
+        level: simple
+        optional: true
+        notes:
+          ko: 성우 녹음과 음악은 외주가 많다
+          en: Voice recording and music are often outsourced
+        children:
+          - { id: sound-design, role: sound-designer, level: detailed, headcount: 1 }
+
+  - id: pm
+    role: pm-team
+    level: simple
+    children:
+      - id: pm-lead
+        role: project-manager
+        level: detailed
+        headcount: 1
+        notes:
+          ko: 2~4주 업데이트 주기에 맞춰 일정을 돌린다
+          en: Runs the schedule around a 2-4 week update cycle
+      - { id: pm-art, role: art-pm, level: detailed, headcount: 1 }
+
+  - id: business
+    role: business-team
+    level: simple
+    children:
+      - { id: business-manager, role: business-manager, level: detailed, headcount: 1 }
+      - { id: marketing, role: marketer, level: detailed, headcount: 3 }
+      - { id: data, role: data-analyst, level: detailed, headcount: 2 }
+
+  - id: live-ops
+    role: live-ops-team
+    level: simple
+    children:
+      - { id: live-ops-manager, role: live-ops-manager, level: detailed, headcount: 3 }
+      - { id: community, role: community-manager, level: detailed, headcount: 2 }
+      - id: cs
+        role: cs-agent
+        level: detailed
+        headcount: 3
+        notes:
+          ko: 외주 고객센터와 함께 운영하는 경우가 많다
+          en: Often works alongside an outsourced support center
+
+  - id: qa
+    role: qa-team
+    level: simple
+    children:
+      - { id: qa-tester, role: qa-tester, level: detailed, headcount: 5 }
+
+  - id: corporate
+    role: corporate-team
+    level: simple
+    children:
+      - { id: general-affairs, role: general-affairs, level: detailed, headcount: 1 }
+      - { id: hr, role: hr-manager, level: detailed, headcount: 1 }
+      - { id: accounting, role: accountant, level: detailed, headcount: 1 }

@@ -1,6 +1,6 @@
 import { copyOrg, createBlankOrg, pickText } from "@gamedev-org-kit/core";
 import { useCurrentOrg } from "../currentOrg";
-import { defaultOrg, orgs } from "../data";
+import { defaultOrg, genreTemplates, orgs, sizeTemplates } from "../data";
 import { redo, undo, uniqueDocId, useCanRedo, useCanUndo, useDocs } from "../docStore";
 import { openOrgFile, saveOrg, useHasUnsavedChanges } from "../files";
 import { useT } from "../i18n";
@@ -60,8 +60,15 @@ export function DocBar() {
         aria-label={t("doc.chartPicker")}
         className="max-w-72 rounded-md border border-slate-200 bg-white px-2 py-1 font-medium text-slate-800"
       >
-        <optgroup label={t("doc.templates")}>
-          {orgs.map((o) => (
+        <optgroup label={t("doc.sizeTemplates")}>
+          {sizeTemplates.map((o) => (
+            <option key={o.id} value={o.id}>
+              {pickText(o.name, lang)}
+            </option>
+          ))}
+        </optgroup>
+        <optgroup label={t("doc.genreTemplates")}>
+          {genreTemplates.map((o) => (
             <option key={o.id} value={o.id}>
               {pickText(o.name, lang)}
             </option>
