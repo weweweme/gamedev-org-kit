@@ -126,6 +126,11 @@ export const ko = {
       sharedRoles: "겸임으로 메우는 역할",
       allCovered: "모든 단계의 역할이 채워져 있다.",
     },
+    headcount: {
+      title: "단계별 투입 인원",
+      note: "단계에 필요한 역할을 맡은 노드의 인원을 더했다. 겸임과 빈자리는 인원에 넣지 않는다.",
+      estimated: "인원이 적히지 않은 노드는 1명으로 셌다.",
+    },
   },
   picker: {
     placeholder: "역할 검색 후 선택",

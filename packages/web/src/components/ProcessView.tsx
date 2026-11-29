@@ -4,6 +4,7 @@ import {
   type NodeRef,
   type PhaseFit,
   type ProcessFit,
+  phaseHeadcounts,
   pickText,
   type RoleFit,
 } from "@gamedev-org-kit/core";
@@ -15,6 +16,7 @@ import { disciplineColor } from "../disciplines";
 import { useDocs } from "../docStore";
 import { type Lang, useT } from "../i18n";
 import { useView } from "../store";
+import { PhaseHeadcountChart } from "./PhaseHeadcountChart";
 
 const coverageStyle: Record<Coverage, { chip: string; dot: string; text: string }> = {
   covered: {
@@ -343,9 +345,12 @@ export function ProcessView() {
                 </div>
               ) : null}
             </div>
-            <div className="pt-3">
+            <div className="space-y-3 pt-3">
               {fitOrg && fit ? (
-                <FitOverview org={fitOrg} fit={fit} />
+                <>
+                  <FitOverview org={fitOrg} fit={fit} />
+                  <PhaseHeadcountChart process={process} counts={phaseHeadcounts(fit, rolesById)} />
+                </>
               ) : (
                 <p className="text-xs text-slate-400">{t("process.fit.hint")}</p>
               )}

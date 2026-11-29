@@ -17,6 +17,8 @@ export interface NodeRef {
   /** The node's label, if the chart overrides the role name. */
   label: OrgNode["label"];
   optional: boolean;
+  /** People on this node, as written in the chart (undefined when not set). */
+  headcount: number | undefined;
 }
 
 export interface RoleFit {
@@ -54,6 +56,7 @@ function collectNodes(org: Org): NodeRef[] {
         roleId: node.role,
         label: node.label,
         optional: node.optional ?? false,
+        headcount: node.headcount,
       });
       walk(node.children ?? []);
     }
@@ -127,4 +130,54 @@ export function fitProcessToOrg(
     missingRoles: [...missing],
     sharedRoles: [...shared].filter((id) => !missing.has(id)),
   };
+}
+
+export type Involvement = PhaseRole["involvement"];
+
+export interface PhaseHeadcount {
+  phaseId: string;
+  /** People on nodes that hold a role the phase needs. */
+  total: number;
+  byInvolvement: Record<Involvement, number>;
+  /** People per discipline of the required role. */
+  byDiscipline: Partial<Record<Role["discipline"], number>>;
+  /** Holder nodes without a headcount, counted as one person each. */
+  estimatedNodes: number;
+}
+
+/**
+ * How many people each phase pulls in, from a process fit.
+ * Only holders of covered roles count: shared roles reuse people already on the team,
+ * and gaps have nobody. A holder without a headcount counts as one person.
+ */
+export function phaseHeadcounts(
+  fit: ProcessFit,
+  rolesById: ReadonlyMap<string, Role>,
+): PhaseHeadcount[] {
+  return fit.phases.map((phase) => {
+    const result: PhaseHeadcount = {
+      phaseId: phase.phaseId,
+      total: 0,
+      byInvolvement: { lead: 0, core: 0, support: 0 },
+      byDiscipline: {},
+      estimatedNodes: 0,
+    };
+    const seen = new Set<string>();
+    for (const roleFit of phase.roles) {
+      if (roleFit.status !== "covered") continue;
+      const discipline = rolesById.get(roleFit.roleId)?.discipline;
+      for (const holder of roleFit.holders) {
+        if (seen.has(holder.nodeId)) continue;
+        seen.add(holder.nodeId);
+        const people = holder.headcount ?? 1;
+        if (holder.headcount === undefined) result.estimatedNodes++;
+        result.total += people;
+        result.byInvolvement[roleFit.involvement] += people;
+        if (discipline) {
+          result.byDiscipline[discipline] = (result.byDiscipline[discipline] ?? 0) + people;
+        }
+      }
+    }
+    return result;
+  });
 }

@@ -3,7 +3,7 @@ import { join } from "node:path";
 import type { Org, Process, Role } from "@gamedev-org-kit/schema";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
-import { fitProcessToOrg } from "./process-fit";
+import { fitProcessToOrg, phaseHeadcounts } from "./process-fit";
 
 const role = (id: string, extra: Partial<Role> = {}): Role => ({
   schemaVersion: 1,
@@ -47,6 +47,7 @@ const org: Org = {
               role: "system-designer",
               level: "detailed",
               label: { ko: "기획 전반" },
+              headcount: 3,
             },
           ],
         },
@@ -69,6 +70,7 @@ const process: Process = {
       goal: { ko: "slice" },
       roles: [
         { role: "producer", involvement: "lead" },
+        { role: "system-designer", involvement: "core" },
         { role: "combat-designer", involvement: "core" },
         { role: "technical-artist", involvement: "core" },
         { role: "vfx-artist", involvement: "core" },
@@ -109,13 +111,31 @@ describe("fitProcessToOrg", () => {
   });
 
   it("counts per phase and handles phases without roles", () => {
-    expect(slice?.counts).toEqual({ total: 5, covered: 2, shared: 1, missing: 2 });
+    expect(slice?.counts).toEqual({ total: 6, covered: 3, shared: 1, missing: 2 });
     expect(fit.phases[1]?.counts).toEqual({ total: 0, covered: 0, shared: 0, missing: 0 });
   });
 
   it("summarizes missing and shared roles across phases", () => {
     expect(fit.missingRoles).toEqual(["technical-artist", "vfx-artist"]);
     expect(fit.sharedRoles).toEqual(["combat-designer"]);
+  });
+});
+
+describe("phaseHeadcounts", () => {
+  const [slice, empty] = phaseHeadcounts(fitProcessToOrg(process, org, rolesById), rolesById);
+
+  it("sums people on holder nodes, counting nodes without headcount as one", () => {
+    // producer 1 (estimated) + system designer 3 + qa 1 (estimated); shared/missing add nobody
+    expect(slice).toMatchObject({ total: 5, estimatedNodes: 2 });
+  });
+
+  it("splits by involvement and discipline", () => {
+    expect(slice?.byInvolvement).toEqual({ lead: 1, core: 3, support: 1 });
+    expect(slice?.byDiscipline).toEqual({ leadership: 1, design: 3, qa: 1 });
+  });
+
+  it("returns zero for phases without roles", () => {
+    expect(empty).toMatchObject({ total: 0, estimatedNodes: 0 });
   });
 });
 
