@@ -5,7 +5,7 @@ import { rolesById } from "./data";
 import { ancestorsOf, nodeMatches } from "./search";
 import { useView } from "./store";
 
-const empty: OrgView = { nodes: [], edges: [] };
+const empty: OrgView = { nodes: [], edges: [], flows: [] };
 
 export interface OrgViews {
   /** Current detail level and variant, ignoring collapse. */

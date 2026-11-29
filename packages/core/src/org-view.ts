@@ -44,9 +44,24 @@ export interface OrgViewEdge {
   target: string;
 }
 
+/**
+ * Work passing between two shown nodes, from roles' `collaborates` entries.
+ * Directed from the node that hands work over (gives) to the one that takes it (receives).
+ */
+export interface OrgViewFlow {
+  id: string;
+  source: string;
+  target: string;
+  /** What passes along this flow; empty when the roles only say they work together. */
+  items: LocalizedText[];
+  /** True when an end is a hidden node folded into its nearest shown ancestor. */
+  rolledUp: boolean;
+}
+
 export interface OrgView {
   nodes: OrgViewNode[];
   edges: OrgViewEdge[];
+  flows: OrgViewFlow[];
 }
 
 interface FlatNode {
@@ -188,7 +203,60 @@ export function buildOrgView(
     }
   }
 
-  return { nodes, edges };
+  return { nodes, edges, flows: buildFlows(flat, parentOf, shown, rolesById) };
+}
+
+function buildFlows(
+  flat: ReadonlyMap<string, FlatNode>,
+  parentOf: ReadonlyMap<string, string | null>,
+  shown: ReadonlySet<string>,
+  rolesById: ReadonlyMap<string, Role>,
+): OrgViewFlow[] {
+  // Nearest shown node at or above id (hidden by detail level or collapse).
+  const shownOf = (id: string): string | null => {
+    const seen = new Set<string>();
+    let current: string | null = id;
+    while (current !== null && !shown.has(current)) {
+      if (seen.has(current)) return null;
+      seen.add(current);
+      current = parentOf.get(current) ?? null;
+    }
+    return current;
+  };
+
+  const nodesByRole = new Map<string, string[]>();
+  for (const [id, { node }] of flat)
+    nodesByRole.set(node.role, [...(nodesByRole.get(node.role) ?? []), id]);
+
+  const flows = new Map<string, OrgViewFlow>();
+  const add = (from: string, to: string, item: LocalizedText | undefined) => {
+    const source = shownOf(from);
+    const target = shownOf(to);
+    if (source === null || target === null || source === target) return;
+    const id = `${source}~>${target}`;
+    const flow = flows.get(id) ?? { id, source, target, items: [], rolledUp: false };
+    if (source !== from || target !== to) flow.rolledUp = true;
+    if (item && !flow.items.some((existing) => JSON.stringify(existing) === JSON.stringify(item))) {
+      flow.items.push(item);
+    }
+    flows.set(id, flow);
+  };
+
+  for (const [id, { node }] of flat) {
+    for (const entry of rolesById.get(node.role)?.collaborates ?? []) {
+      for (const other of nodesByRole.get(entry.role) ?? []) {
+        if (entry.gives) add(id, other, entry.gives);
+        if (entry.receives) add(other, id, entry.receives);
+        if (!entry.gives && !entry.receives) {
+          const source = shownOf(id);
+          const target = shownOf(other);
+          // Plain "works with": one flow, not one per direction.
+          if (!flows.has(`${target}~>${source}`)) add(id, other, undefined);
+        }
+      }
+    }
+  }
+  return [...flows.values()];
 }
 
 /** Picks the best available text for a language, falling back to ko, en, then any. */

@@ -33,6 +33,8 @@ interface ViewState {
   collapsed: ReadonlySet<string>;
   /** Org chart search text. */
   query: string;
+  /** Draw collaboration flows (who hands what to whom) over the org chart. */
+  showFlows: boolean;
   /** Message shown under the toolbar (file results, validation problems). */
   notice: Notice | undefined;
   /** Role library filters. */
@@ -51,6 +53,7 @@ interface ViewState {
   toggleCollapsed: (nodeId: string) => void;
   setCollapsed: (nodeIds: Iterable<string>) => void;
   setQuery: (query: string) => void;
+  setShowFlows: (showFlows: boolean) => void;
   setNotice: (notice: Notice | undefined) => void;
   setLibraryQuery: (query: string) => void;
   setLibraryTeam: (teamId: string | undefined) => void;
@@ -70,6 +73,7 @@ export const useView = create<ViewState>((set) => ({
   selectedNodeId: undefined,
   collapsed: new Set(),
   query: "",
+  showFlows: false,
   notice: undefined,
   libraryQuery: "",
   libraryTeamId: undefined,
@@ -90,6 +94,7 @@ export const useView = create<ViewState>((set) => ({
   setVariant: (variantId) => set({ variantId }),
   setProcess: (processId) => set({ processId }),
   setFitOrg: (fitOrgId) => set({ fitOrgId }),
+  setShowFlows: (showFlows) => set({ showFlows }),
   selectRole: (selectedRoleId, selectedNodeId) => set({ selectedRoleId, selectedNodeId }),
   toggleCollapsed: (nodeId) =>
     set(({ collapsed }) => {

@@ -10,9 +10,19 @@ import { NoticeBanner } from "./NoticeBanner";
 
 export function OrgToolbar() {
   const { t, lang } = useT();
-  const { detail, variantId, query, setDetail, setVariant, setQuery, setCollapsed } = useView();
+  const {
+    detail,
+    variantId,
+    query,
+    showFlows,
+    setDetail,
+    setVariant,
+    setQuery,
+    setCollapsed,
+    setShowFlows,
+  } = useView();
   const { org } = useCurrentOrg();
-  const { full, matchIds, detailedOnlyMatchCount } = useOrgViews();
+  const { full, view, matchIds, detailedOnlyMatchCount } = useOrgViews();
 
   // "팀 단위": fold every node whose children are all individual roles (leaves),
   // so the team structure stays visible at every depth but members are hidden.
@@ -89,6 +99,24 @@ export function OrgToolbar() {
             {t("toolbar.collapseToTeams")}
           </button>
         </div>
+
+        <button
+          type="button"
+          aria-pressed={showFlows}
+          onClick={() => setShowFlows(!showFlows)}
+          className={[
+            "inline-flex items-center gap-1.5 rounded-full border px-3 py-1",
+            showFlows
+              ? "border-indigo-300 bg-indigo-50 font-medium text-indigo-800"
+              : "border-slate-200 text-slate-600 hover:bg-slate-100",
+          ].join(" ")}
+        >
+          <span aria-hidden>⇢</span>
+          {t("toolbar.flows")}
+          {showFlows ? (
+            <span className="tabular-nums text-indigo-600">{view.flows.length}</span>
+          ) : null}
+        </button>
 
         <div className="relative ml-auto flex items-center">
           <input

@@ -3,8 +3,10 @@ import {
   Background,
   Controls,
   type Edge,
+  MarkerType,
   MiniMap,
   type NodeTypes,
+  Panel,
   ReactFlow,
   useReactFlow,
 } from "@xyflow/react";
@@ -24,9 +26,11 @@ const nodeTypes: NodeTypes = { role: RoleNode, root: RootNode };
 
 const edgeStyle = { stroke: "#cbd5e1", strokeWidth: 1.5 };
 
+const FLOW_COLOR = "#4f46e5";
+
 export function OrgChart() {
-  const { lang } = useT();
-  const { query, selectedNodeId, selectRole } = useView();
+  const { t, lang } = useT();
+  const { query, selectedNodeId, selectRole, showFlows } = useView();
   const { org } = useCurrentOrg();
   const { fitView } = useReactFlow();
   const { view, matchIds } = useOrgViews();
@@ -104,10 +108,50 @@ export function OrgChart() {
     [view],
   );
 
+  // Collaboration flows: faint when nothing is selected; with a selection, that node's flows
+  // stand out with what passes along them, and the rest fade.
+  const flowEdges: Edge[] = useMemo(() => {
+    if (!showFlows) return [];
+    const focus = selectedNodeId && view.nodes.some((n) => n.id === selectedNodeId);
+    return view.flows.map((flow) => {
+      const active = focus && (flow.source === selectedNodeId || flow.target === selectedNodeId);
+      const opacity = focus ? (active ? 1 : 0.08) : 0.5;
+      // Rolled-up flows can carry many items; keep the label short (the role panel has the rest).
+      const items = flow.items.map((item) => pickText(item, lang));
+      const label = !active
+        ? undefined
+        : items.length > 2
+          ? `${items[0]} ${t("toolbar.flowMore", { count: items.length - 1 })}`
+          : items.join(" · ");
+      return {
+        id: `flow:${flow.id}`,
+        source: flow.source,
+        target: flow.target,
+        type: "default",
+        style: {
+          stroke: FLOW_COLOR,
+          strokeWidth: active ? 2 : 1.25,
+          strokeDasharray: flow.rolledUp ? "2 4" : "6 4",
+          opacity,
+        },
+        markerEnd: { type: MarkerType.ArrowClosed, color: FLOW_COLOR, width: 16, height: 16 },
+        ...(label
+          ? {
+              label,
+              labelStyle: { fill: "#1e1b4b", fontSize: 11, fontWeight: 500 },
+              labelBgStyle: { fill: "#eef2ff", stroke: "#c7d2fe" },
+              labelBgPadding: [6, 3] as [number, number],
+              labelBgBorderRadius: 4,
+            }
+          : {}),
+      } satisfies Edge;
+    });
+  }, [showFlows, view, selectedNodeId, lang, t]);
+
   return (
     <ReactFlow<FlowNode>
       nodes={nodes}
-      edges={edges}
+      edges={showFlows ? [...edges, ...flowEdges] : edges}
       nodeTypes={nodeTypes}
       onNodeClick={(_, node) => {
         if (node.type === "role") selectRole(node.data.roleId, node.id);
@@ -117,6 +161,13 @@ export function OrgChart() {
       maxZoom={1.5}
     >
       <Background gap={24} color="#e2e8f0" />
+      {showFlows ? (
+        <Panel position="top-left">
+          <p className="rounded-md bg-white/90 px-2.5 py-1 text-xs text-indigo-800 shadow-sm ring-1 ring-indigo-100">
+            {view.flows.length ? t("toolbar.flowsHint") : t("toolbar.flowsNone")}
+          </p>
+        </Panel>
+      ) : null}
       <Controls showInteractive={false} />
       <MiniMap<FlowNode>
         pannable
