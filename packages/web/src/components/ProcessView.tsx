@@ -7,8 +7,9 @@ import {
   phaseHeadcounts,
   pickText,
   type RoleFit,
+  rolesForOrg,
 } from "@gamedev-org-kit/core";
-import type { Org, Phase, PhaseRole } from "@gamedev-org-kit/schema";
+import type { Org, Phase, PhaseRole, Role } from "@gamedev-org-kit/schema";
 import type { TFunction } from "i18next";
 import { useMemo } from "react";
 import { orgs, processes, rolesById } from "../data";
@@ -28,36 +29,46 @@ const coverageStyle: Record<Coverage, { chip: string; dot: string; text: string 
   missing: { chip: "border-rose-300 bg-rose-50", dot: "bg-rose-500", text: "text-rose-700" },
 };
 
-const roleName = (id: string, lang: Lang) => pickText(rolesById.get(id)?.name, lang) || id;
+type Roles = ReadonlyMap<string, Role>;
+
+const roleName = (id: string, lang: Lang, roles: Roles = rolesById) =>
+  pickText(roles.get(id)?.name, lang) || id;
 
 /** Node names as shown in the chart (label override first), capped for tooltips. */
-function nodeNames(refs: NodeRef[], lang: Lang, t: TFunction, limit = 4): string {
-  const names = [...new Set(refs.map((r) => pickText(r.label, lang) || roleName(r.roleId, lang)))];
+function nodeNames(refs: NodeRef[], lang: Lang, t: TFunction, roles: Roles, limit = 4): string {
+  const names = [
+    ...new Set(refs.map((r) => pickText(r.label, lang) || roleName(r.roleId, lang, roles))),
+  ];
   const shown = names.slice(0, limit).join(", ");
   return names.length > limit
     ? `${shown} ${t("process.fit.more", { count: names.length - limit })}`
     : shown;
 }
 
-function fitDescription(fit: RoleFit, lang: Lang, t: TFunction): string {
+function fitDescription(fit: RoleFit, lang: Lang, t: TFunction, roles: Roles): string {
   if (fit.status === "covered") {
-    const held = t("process.fit.heldBy", { names: nodeNames(fit.holders, lang, t) });
+    const held = t("process.fit.heldBy", { names: nodeNames(fit.holders, lang, t, roles) });
     return fit.optionalOnly ? `${held} (${t("process.fit.optionalOnly")})` : held;
   }
   if (fit.status === "shared") {
-    return t("process.fit.sharedBy", { names: nodeNames(fit.teammates, lang, t) });
+    return t("process.fit.sharedBy", { names: nodeNames(fit.teammates, lang, t, roles) });
   }
   return t("process.fit.nobody");
 }
 
-function RoleChip({ role: id, involvement, fit }: PhaseRole & { fit: RoleFit | undefined }) {
+function RoleChip({
+  role: id,
+  involvement,
+  fit,
+  roles,
+}: PhaseRole & { fit: RoleFit | undefined; roles: Roles }) {
   const { t, lang } = useT();
   const selectRole = useView((s) => s.selectRole);
   const role = rolesById.get(id);
   const color = disciplineColor(role?.discipline);
   const title = [
     t(`process.involvement.${involvement}`),
-    fit ? `${t(`process.fit.${fit.status}`)} — ${fitDescription(fit, lang, t)}` : null,
+    fit ? `${t(`process.fit.${fit.status}`)} — ${fitDescription(fit, lang, t, roles)}` : null,
   ]
     .filter(Boolean)
     .join("\n");
@@ -108,10 +119,12 @@ function PhaseCard({
   phase,
   index,
   fit,
+  roles,
 }: {
   phase: Phase;
   index: number;
   fit: PhaseFit | undefined;
+  roles: Roles;
 }) {
   const { t, lang } = useT();
   const byInvolvement = (level: PhaseRole["involvement"]) =>
@@ -147,7 +160,7 @@ function PhaseCard({
                   {t(`process.involvement.${level}`)}
                 </span>
                 {byInvolvement(level).map((r) => (
-                  <RoleChip key={r.role} {...r} fit={fitOf(r.role)} />
+                  <RoleChip key={r.role} {...r} fit={fitOf(r.role)} roles={roles} />
                 ))}
               </div>
             ) : null,
@@ -281,9 +294,10 @@ export function ProcessView() {
   const docs = useDocs((s) => s.docs);
   const process = processes.find((p) => p.id === processId);
   const fitOrg = fitOrgId ? (docs[fitOrgId] ?? orgs.find((o) => o.id === fitOrgId)) : undefined;
+  const fitRoles = useMemo(() => rolesForOrg(fitOrg, rolesById), [fitOrg]);
   const fit = useMemo(
-    () => (process && fitOrg ? fitProcessToOrg(process, fitOrg, rolesById) : undefined),
-    [process, fitOrg],
+    () => (process && fitOrg ? fitProcessToOrg(process, fitOrg, fitRoles) : undefined),
+    [process, fitOrg, fitRoles],
   );
 
   return (
@@ -349,7 +363,7 @@ export function ProcessView() {
               {fitOrg && fit ? (
                 <>
                   <FitOverview org={fitOrg} fit={fit} />
-                  <PhaseHeadcountChart process={process} counts={phaseHeadcounts(fit, rolesById)} />
+                  <PhaseHeadcountChart process={process} counts={phaseHeadcounts(fit, fitRoles)} />
                 </>
               ) : (
                 <p className="text-xs text-slate-400">{t("process.fit.hint")}</p>
@@ -359,7 +373,7 @@ export function ProcessView() {
           <div className="flex items-stretch gap-3 overflow-x-auto px-6 py-6">
             {process.phases.map((phase, index) => (
               <div key={phase.id} className="flex items-stretch gap-3">
-                <PhaseCard phase={phase} index={index} fit={fit?.phases[index]} />
+                <PhaseCard phase={phase} index={index} fit={fit?.phases[index]} roles={fitRoles} />
                 {index < process.phases.length - 1 ? (
                   <span className="self-center text-xl text-slate-300" aria-hidden>
                     →

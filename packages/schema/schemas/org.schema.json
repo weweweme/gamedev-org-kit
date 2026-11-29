@@ -19,6 +19,11 @@
       "minItems": 1,
       "items": { "$ref": "#/$defs/node" }
     },
+    "customRoles": {
+      "description": "Roles defined only in this org chart, for positions the role library does not cover. Ids must not clash with library roles.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/customRole" }
+    },
     "variants": {
       "description": "Common alternative structures, expressed as parent changes on this tree.",
       "type": "array",
@@ -28,6 +33,22 @@
   },
   "additionalProperties": false,
   "$defs": {
+    "customRole": {
+      "type": "object",
+      "required": ["id", "name", "discipline"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/id" },
+        "name": { "$ref": "common.schema.json#/$defs/localizedText" },
+        "discipline": { "$ref": "role.schema.json#/properties/discipline" },
+        "isGroup": { "type": "boolean" },
+        "memberOf": {
+          "description": "Team role id (library or custom) this role belongs to.",
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "summary": { "$ref": "common.schema.json#/$defs/localizedText" }
+      },
+      "additionalProperties": false
+    },
     "node": {
       "type": "object",
       "required": ["id", "role", "level"],
@@ -37,7 +58,7 @@
           "$ref": "common.schema.json#/$defs/id"
         },
         "role": {
-          "description": "Role id from data/roles/.",
+          "description": "Role id from data/roles/ or this chart's customRoles.",
           "$ref": "common.schema.json#/$defs/id"
         },
         "label": {

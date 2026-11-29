@@ -1,14 +1,14 @@
 import { findNode, pickText, teamPath } from "@gamedev-org-kit/core";
 import { useCurrentOrg } from "../currentOrg";
-import { rolesById } from "../data";
 import { disciplineColor, disciplineLabel } from "../disciplines";
 import { useT } from "../i18n";
+import { isCustomRole, useRoles } from "../roles";
 import { useView } from "../store";
 
 function RoleLink({ id }: { id: string }) {
   const { lang } = useT();
   const selectRole = useView((s) => s.selectRole);
-  const role = rolesById.get(id);
+  const role = useRoles().get(id);
   return (
     <button
       type="button"
@@ -37,6 +37,7 @@ export function RolePanel() {
   const { t, lang } = useT();
   const { selectedRoleId, selectedNodeId, selectRole } = useView();
   const { org } = useCurrentOrg();
+  const rolesById = useRoles();
   const role = selectedRoleId ? rolesById.get(selectedRoleId) : undefined;
   if (!role) return null;
 
@@ -80,6 +81,11 @@ export function RolePanel() {
             {disciplineLabel(role.discipline)}
           </span>
           {role.isGroup ? <span className="text-xs text-slate-500">{t("common.team")}</span> : null}
+          {isCustomRole(org, role.id) ? (
+            <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800 ring-1 ring-amber-200">
+              {t("customRoles.badge")}
+            </span>
+          ) : null}
         </div>
 
         <p className="leading-relaxed">{pickText(role.summary, lang)}</p>

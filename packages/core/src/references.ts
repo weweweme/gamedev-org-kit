@@ -1,4 +1,5 @@
 import type { Org, OrgNode, Process, Role } from "@gamedev-org-kit/schema";
+import { customRoleToRole } from "./custom-roles";
 
 /**
  * Cross-file checks that JSON Schema cannot express:
@@ -62,12 +63,39 @@ export function checkReferences({ roles, orgs, processes }: DataSet): ReferenceI
   }
 
   for (const org of orgs) {
+    // The chart's custom roles extend the library for this chart only.
+    const orgRoles = new Map(roleById);
+    for (const custom of org.customRoles ?? []) {
+      const at = `org:${org.id}/customRoles/${custom.id}`;
+      if (roleById.has(custom.id))
+        report(at, `custom role id "${custom.id}" clashes with a library role`);
+      else if (orgRoles.has(custom.id)) report(at, `duplicate custom role id "${custom.id}"`);
+      else orgRoles.set(custom.id, customRoleToRole(custom));
+    }
+    for (const custom of org.customRoles ?? []) {
+      if (custom.memberOf === undefined || roleById.has(custom.id)) continue;
+      const at = `org:${org.id}/customRoles/${custom.id}`;
+      const parent = orgRoles.get(custom.memberOf);
+      if (!parent) report(at, `memberOf "${custom.memberOf}" does not exist`);
+      else if (!parent.isGroup) report(at, `memberOf "${custom.memberOf}" is not a team (isGroup)`);
+      const seen = new Set<string>([custom.id]);
+      let current: string | undefined = custom.memberOf;
+      while (current !== undefined) {
+        if (seen.has(current)) {
+          report(at, `memberOf forms a cycle via "${current}"`);
+          break;
+        }
+        seen.add(current);
+        current = orgRoles.get(current)?.memberOf;
+      }
+    }
+
     const nodeIds = new Set<string>();
     const visit = (node: OrgNode, path: string) => {
       const at = `org:${org.id}/${path}`;
       if (nodeIds.has(node.id)) report(at, `duplicate node id "${node.id}"`);
       nodeIds.add(node.id);
-      if (!roleExists(node.role)) report(at, `role "${node.role}" does not exist`);
+      if (!orgRoles.has(node.role)) report(at, `role "${node.role}" does not exist`);
       for (const child of node.children ?? []) visit(child, `${path}/${child.id}`);
     };
     for (const node of org.nodes) visit(node, node.id);

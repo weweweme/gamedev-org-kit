@@ -1,5 +1,15 @@
 export { SCHEMA_VERSION } from "@gamedev-org-kit/schema";
 export {
+  addCustomRole,
+  type CustomRolePatch,
+  customRoleToRole,
+  removeCustomRole,
+  rolesForOrg,
+  uniqueCustomRoleId,
+  updateCustomRole,
+  usedCustomRoleIds,
+} from "./custom-roles";
+export {
   addNode,
   allNodeIds,
   copyOrg,
