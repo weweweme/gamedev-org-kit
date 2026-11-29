@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/weweweme/gamedev-org-kit/schemas/org.schema.json",
+  "title": "Org chart",
+  "description": "An org chart template or a team's own org chart. Simple and detailed views come from the same tree via each node's level.",
+  "type": "object",
+  "required": ["schemaVersion", "id", "name", "nodes"],
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "name": { "$ref": "common.schema.json#/$defs/localizedText" },
+    "description": { "$ref": "common.schema.json#/$defs/localizedText" },
+    "scale": {
+      "description": "Rough team size the template targets.",
+      "enum": ["solo", "indie", "small", "mid", "large"]
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/node" }
+    },
+    "variants": {
+      "description": "Common alternative structures, expressed as parent changes on this tree.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/variant" }
+    },
+    "sources": { "$ref": "common.schema.json#/$defs/sources" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "node": {
+      "type": "object",
+      "required": ["id", "role", "level"],
+      "properties": {
+        "id": {
+          "description": "Unique within this org chart.",
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "role": {
+          "description": "Role id from data/roles/.",
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "label": {
+          "description": "Overrides the role name in this chart (e.g. '배경팀 (라이팅 겸임)').",
+          "$ref": "common.schema.json#/$defs/localizedText"
+        },
+        "level": {
+          "description": "simple: shown in both views. detailed: shown only in the detailed view.",
+          "enum": ["simple", "detailed"]
+        },
+        "optional": {
+          "description": "Exists only in some companies or project sizes.",
+          "type": "boolean",
+          "default": false
+        },
+        "headcount": {
+          "description": "Typical number of people, when meaningful.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "notes": { "$ref": "common.schema.json#/$defs/localizedText" },
+        "children": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/node" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "variant": {
+      "type": "object",
+      "required": ["id", "name", "parentOverrides"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/id" },
+        "name": { "$ref": "common.schema.json#/$defs/localizedText" },
+        "description": { "$ref": "common.schema.json#/$defs/localizedText" },
+        "parentOverrides": {
+          "description": "Map of node id to its new parent node id in this variant. null moves it to the top level.",
+          "type": "object",
+          "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
+          "additionalProperties": {
+            "oneOf": [{ "$ref": "common.schema.json#/$defs/id" }, { "type": "null" }]
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

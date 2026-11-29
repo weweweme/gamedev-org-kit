@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/weweweme/gamedev-org-kit/schemas/role.schema.json",
+  "title": "Role",
+  "description": "One job role in game development. One file per role in data/roles/.",
+  "type": "object",
+  "required": ["schemaVersion", "id", "name", "discipline", "summary"],
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "name": { "$ref": "common.schema.json#/$defs/localizedText" },
+    "aliases": {
+      "description": "Other names for the same role, any language (e.g. 'Prop Artist').",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "discipline": {
+      "description": "Top-level group the role belongs to.",
+      "enum": [
+        "leadership",
+        "design",
+        "programming",
+        "art",
+        "tech-art",
+        "audio",
+        "production",
+        "qa",
+        "live-ops",
+        "business",
+        "corporate"
+      ]
+    },
+    "isGroup": {
+      "description": "True for team/part entries used as org chart group nodes (e.g. art-team).",
+      "type": "boolean",
+      "default": false
+    },
+    "summary": { "$ref": "common.schema.json#/$defs/localizedText" },
+    "responsibilities": { "$ref": "common.schema.json#/$defs/localizedList" },
+    "collaborates": {
+      "description": "Roles this role works with directly, and what passes between them.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["role"],
+        "properties": {
+          "role": { "$ref": "common.schema.json#/$defs/id" },
+          "gives": { "$ref": "common.schema.json#/$defs/localizedText" },
+          "receives": { "$ref": "common.schema.json#/$defs/localizedText" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "careerPaths": {
+      "description": "Roles people commonly move into from this one.",
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/$defs/id" },
+      "uniqueItems": true
+    },
+    "sources": { "$ref": "common.schema.json#/$defs/sources" }
+  },
+  "additionalProperties": false
+}

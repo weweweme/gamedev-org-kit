@@ -1,0 +1,44 @@
+schemaVersion: 1
+id: standard
+name:
+  ko: 일반적인 중형 개발사
+scale: mid
+nodes:
+  - id: pd
+    role: producer
+    level: simple
+    children:
+      - id: design
+        role: design-team
+        level: simple
+      - id: ad
+        role: art-director
+        level: simple
+        children:
+          - id: background
+            role: background-team
+            level: simple
+            children:
+              - id: prop-concept
+                role: prop-concept-artist
+                level: detailed
+              - id: prop-model
+                role: prop-modeler
+                level: detailed
+              - id: level-design
+                role: level-designer
+                level: detailed
+                notes:
+                  ko: 국내에서는 라이팅을 겸하는 경우가 많다
+              - id: procedural
+                role: procedural-modeler
+                level: detailed
+                optional: true
+variants:
+  - id: ad-separate
+    name:
+      ko: AD 분리형
+    description:
+      ko: AD가 아트를, PD가 나머지를 총괄하며 서로 간섭하지 않는다
+    parentOverrides:
+      ad: null

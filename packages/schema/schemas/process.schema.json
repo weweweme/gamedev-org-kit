@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/weweweme/gamedev-org-kit/schemas/process.schema.json",
+  "title": "Process model",
+  "description": "A game production process model: ordered phases, the roles involved, deliverables, and gates.",
+  "type": "object",
+  "required": ["schemaVersion", "id", "name", "summary", "style", "phases"],
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "name": { "$ref": "common.schema.json#/$defs/localizedText" },
+    "summary": { "$ref": "common.schema.json#/$defs/localizedText" },
+    "style": {
+      "description": "sequential: phases run once in order. iterative: phases repeat in cycles. flow: continuous pull of work. hybrid: mix.",
+      "enum": ["sequential", "iterative", "flow", "hybrid"]
+    },
+    "bestFor": { "$ref": "common.schema.json#/$defs/localizedList" },
+    "tradeoffs": { "$ref": "common.schema.json#/$defs/localizedList" },
+    "phases": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/phase" }
+    },
+    "sources": { "$ref": "common.schema.json#/$defs/sources" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "phase": {
+      "type": "object",
+      "required": ["id", "name", "goal"],
+      "properties": {
+        "id": {
+          "description": "Unique within this process.",
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "name": { "$ref": "common.schema.json#/$defs/localizedText" },
+        "goal": { "$ref": "common.schema.json#/$defs/localizedText" },
+        "repeats": {
+          "description": "True when this phase runs as a loop (sprints, milestones, live updates).",
+          "type": "boolean",
+          "default": false
+        },
+        "typicalDuration": {
+          "description": "Free-form hint such as '2-4 weeks per sprint'.",
+          "$ref": "common.schema.json#/$defs/localizedText"
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["role", "involvement"],
+            "properties": {
+              "role": { "$ref": "common.schema.json#/$defs/id" },
+              "involvement": {
+                "description": "lead: owns the phase. core: works on it full time. support: joins as needed.",
+                "enum": ["lead", "core", "support"]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "deliverables": { "$ref": "common.schema.json#/$defs/localizedList" },
+        "gate": {
+          "description": "What must be true to move to the next phase.",
+          "type": "object",
+          "required": ["criteria"],
+          "properties": {
+            "criteria": { "$ref": "common.schema.json#/$defs/localizedList" },
+            "decidedBy": {
+              "type": "array",
+              "items": { "$ref": "common.schema.json#/$defs/id" }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/weweweme/gamedev-org-kit/schemas/common.schema.json",
+  "title": "Common definitions",
+  "$defs": {
+    "schemaVersion": {
+      "description": "Data format version. Bump with a migration when the format changes.",
+      "const": 1
+    },
+    "id": {
+      "description": "Stable kebab-case identifier, unique within its kind. Never reuse a removed id.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "localizedText": {
+      "description": "Text keyed by language code. At least one language; ko or en recommended.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[a-z]{2}(-[A-Z]{2})?$" },
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "localizedList": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/localizedText" }
+    },
+    "source": {
+      "description": "Where the content came from. Required for content adapted from talks, videos, articles.",
+      "type": "object",
+      "required": ["title"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "format": "uri" },
+        "note": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "sources": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/source" }
+    }
+  }
+}
