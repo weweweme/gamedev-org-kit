@@ -1,0 +1,64 @@
+schemaVersion: 1
+id: indie-puzzle
+name:
+  ko: 소규모 인디 퍼즐 게임 (3~4명)
+  en: Small indie puzzle game (3-4 people)
+genre:
+  ko: 인디 퍼즐
+  en: Indie puzzle
+description:
+  ko: 대표가 기획을 맡고, 프로그래머와 2D 아티스트가 함께 만드는 작은 팀. 퍼즐 레벨은 기획과 프로그래머가 나눠 만들고, 사운드와 출시 마케팅은 외주나 퍼블리셔에 맡기는 경우가 많다.
+  en: A tiny team where the founder designs the game and a programmer and a 2D artist build it with them. Puzzle levels are split between design and programming, and audio and launch marketing often go to contractors or a publisher.
+scale: indie
+
+nodes:
+  - id: founder
+    role: producer
+    level: simple
+    headcount: 1
+    label:
+      ko: 대표 / 게임 디자이너
+      en: Founder / Game Designer
+    notes:
+      ko: 핵심 규칙과 퍼즐 레벨 설계를 직접 맡는다
+      en: Designs the core rules and puzzle levels directly
+    children:
+      - id: programmer
+        role: client-programmer
+        level: simple
+        headcount: 1
+        notes:
+          ko: 레벨 에디터 같은 내부 툴도 만들어 레벨 제작을 돕는다
+          en: Also builds internal tools such as a level editor
+      - id: artist
+        role: character-illustrator
+        level: simple
+        headcount: 1
+        label:
+          ko: 2D 아티스트 (UI 겸)
+          en: 2D Artist (also UI)
+      - id: level-design
+        role: level-designer
+        level: simple
+        optional: true
+        headcount: 1
+        label:
+          ko: 퍼즐 레벨 디자이너
+          en: Puzzle Level Designer
+        notes:
+          ko: 레벨 수가 많아지면 따로 둔다
+          en: Hired once the number of levels grows
+      - id: sound
+        role: sound-designer
+        level: detailed
+        optional: true
+        label:
+          ko: 사운드 (외주)
+          en: Audio (contractor)
+      - id: marketing
+        role: marketer
+        level: detailed
+        optional: true
+        label:
+          ko: 출시 마케팅 (퍼블리셔)
+          en: Launch marketing (publisher)

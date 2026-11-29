@@ -54,6 +54,8 @@ export const ko = {
   doc: {
     chartPicker: "조직도 선택",
     templates: "템플릿",
+    sizeTemplates: "규모별 템플릿",
+    genreTemplates: "장르별 템플릿",
     myCharts: "내 조직도",
     mode: "모드",
     view: "보기",

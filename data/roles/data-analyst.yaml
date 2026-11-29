@@ -1,0 +1,33 @@
+schemaVersion: 1
+id: data-analyst
+name:
+  ko: 데이터 분석가
+  en: Data Analyst
+aliases:
+  - 데이터 사이언티스트
+  - Game Analyst
+discipline: business
+memberOf: business-team
+summary:
+  ko: 플레이·결제 데이터를 분석해 밸런스, 이벤트, 매출에 관한 판단 근거를 만든다.
+  en: Analyzes play and purchase data to back decisions on balance, events, and revenue.
+responsibilities:
+  - ko: 지표 정의와 대시보드 관리
+    en: Define metrics and maintain dashboards
+  - ko: 업데이트·이벤트 전후 성과 분석
+    en: Measure results before and after updates and events
+  - ko: 이탈·결제 패턴 분석
+    en: Analyze churn and spending patterns
+collaborates:
+  - role: bm-designer
+    gives:
+      ko: 상품별 매출과 결제 전환 분석
+      en: Revenue and conversion analysis per offer
+  - role: system-designer
+    gives:
+      ko: 밸런스 판단에 쓸 플레이 데이터
+      en: Play data for balance decisions
+  - role: server-programmer
+    receives:
+      ko: 로그 데이터
+      en: Log data

@@ -1,0 +1,29 @@
+schemaVersion: 1
+id: marketer
+name:
+  ko: 마케터
+  en: Marketer
+aliases:
+  - UA 마케터
+  - 퍼포먼스 마케터
+discipline: business
+memberOf: business-team
+summary:
+  ko: 출시와 업데이트에 맞춰 광고·프로모션을 기획하고 유저 유입을 늘린다.
+  en: Plans ads and promotions around launches and updates to bring in players.
+responsibilities:
+  - ko: 출시·업데이트 마케팅 계획
+    en: Plan marketing for launches and updates
+  - ko: 광고 집행과 유입 성과 분석
+    en: Run ads and measure acquisition
+  - ko: 협업·제휴 프로모션 진행
+    en: Run collaborations and partner promotions
+collaborates:
+  - role: business-manager
+    receives:
+      ko: 출시 일정과 마케팅 예산
+      en: Launch schedule and marketing budget
+  - role: video-artist
+    receives:
+      ko: 광고·홍보 영상
+      en: Ad and promotional videos

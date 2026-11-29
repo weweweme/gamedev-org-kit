@@ -12,7 +12,7 @@ import {
 import type { Org, Phase, PhaseRole, Role } from "@gamedev-org-kit/schema";
 import type { TFunction } from "i18next";
 import { useMemo } from "react";
-import { orgs, processes, rolesById } from "../data";
+import { genreTemplates, orgs, processes, rolesById, sizeTemplates } from "../data";
 import { disciplineColor } from "../disciplines";
 import { useDocs } from "../docStore";
 import { type Lang, useT } from "../i18n";
@@ -227,8 +227,15 @@ function OrgFitPicker({
         className="rounded-md border border-slate-300 bg-white px-2 py-1 text-sm text-slate-800"
       >
         <option value="">{t("process.fit.none")}</option>
-        <optgroup label={t("process.fit.templates")}>
-          {orgs.map((o) => (
+        <optgroup label={t("doc.sizeTemplates")}>
+          {sizeTemplates.map((o) => (
+            <option key={o.id} value={o.id}>
+              {pickText(o.name, lang)}
+            </option>
+          ))}
+        </optgroup>
+        <optgroup label={t("doc.genreTemplates")}>
+          {genreTemplates.map((o) => (
             <option key={o.id} value={o.id}>
               {pickText(o.name, lang)}
             </option>

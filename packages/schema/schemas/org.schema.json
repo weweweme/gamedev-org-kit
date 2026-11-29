@@ -10,6 +10,10 @@
     "id": { "$ref": "common.schema.json#/$defs/id" },
     "name": { "$ref": "common.schema.json#/$defs/localizedText" },
     "description": { "$ref": "common.schema.json#/$defs/localizedText" },
+    "genre": {
+      "description": "Genre this template is shaped for (e.g. mobile collectible RPG). Templates without it are general, by size.",
+      "$ref": "common.schema.json#/$defs/localizedText"
+    },
     "scale": {
       "description": "Rough team size the template targets.",
       "enum": ["solo", "indie", "small", "mid", "large"]

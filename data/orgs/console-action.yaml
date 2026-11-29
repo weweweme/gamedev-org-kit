@@ -1,0 +1,162 @@
+schemaVersion: 1
+id: console-action
+name:
+  ko: 콘솔 액션 어드벤처 (약 170명)
+  en: Console action-adventure (~170 people)
+genre:
+  ko: 콘솔 액션
+  en: Console action
+description:
+  ko: 출시 전 제작 기간이 긴 패키지형 액션 게임. 전투·애니메이션·시네마틱 비중이 크고 배경 제작 인원이 많다. 출시 후 운영 조직은 작고, 마케팅과 유통은 퍼블리셔가 맡는 경우가 많다. 인원은 대략적인 예시다.
+  en: A premium action game with a long production before launch. Combat, animation, and cinematics weigh heavily and environment art needs many people. The post-launch team is small, and marketing and distribution often sit with a publisher. Headcounts are rough examples.
+scale: large
+
+nodes:
+  - id: pd
+    role: producer
+    level: simple
+    headcount: 1
+    children:
+      - id: design
+        role: design-team
+        level: simple
+        children:
+          - id: combat-design
+            role: combat-designer
+            level: detailed
+            headcount: 8
+            notes:
+              ko: 적 AI·보스 패턴·조작감을 나눠 맡는다
+              en: Split across enemy AI, boss patterns, and controls feel
+          - { id: system-design, role: system-designer, level: detailed, headcount: 4 }
+          - id: mission-design
+            role: quest-designer
+            level: detailed
+            headcount: 4
+            label:
+              ko: 미션 기획자
+              en: Mission Designer
+          - { id: narrative, role: narrative-designer, level: detailed, headcount: 4 }
+
+      - id: programming
+        role: programming-team
+        level: simple
+        children:
+          - id: gameplay
+            role: client-programmer
+            level: detailed
+            headcount: 15
+            label:
+              ko: 게임플레이 프로그래머
+              en: Gameplay Programmer
+          - id: engine
+            role: engine-programmer
+            level: detailed
+            headcount: 8
+            notes:
+              ko: 렌더링·플랫폼별 최적화·인증 대응을 맡는다
+              en: Covers rendering, per-platform optimization, and certification
+          - id: online
+            role: server-programmer
+            level: detailed
+            headcount: 3
+            optional: true
+            notes:
+              ko: 온라인 기능이 있을 때만 둔다
+              en: Only when the game has online features
+
+      - id: ta
+        role: technical-artist
+        level: simple
+        headcount: 6
+
+      - id: ad
+        role: art-director
+        level: simple
+        headcount: 1
+        label:
+          ko: 아트팀 (AD)
+          en: Art Team (AD)
+        children:
+          - id: character
+            role: character-team
+            level: simple
+            children:
+              - { id: character-sheet, role: character-sheet-artist, level: detailed, headcount: 3 }
+              - { id: character-modeling, role: character-modeler, level: detailed, headcount: 8 }
+              - { id: monster-modeling, role: monster-modeler, level: detailed, headcount: 6 }
+              - { id: hard-surface, role: hard-surface-artist, level: detailed, headcount: 3 }
+          - id: background
+            role: background-team
+            level: simple
+            children:
+              - { id: mood-concept, role: mood-concept-artist, level: detailed, headcount: 3 }
+              - { id: prop-concept, role: prop-concept-artist, level: detailed, headcount: 3 }
+              - { id: prop-modeling, role: prop-modeler, level: detailed, headcount: 12 }
+              - { id: level-design, role: level-designer, level: detailed, headcount: 10 }
+              - { id: lighting, role: lighting-artist, level: detailed, headcount: 4 }
+          - id: direction
+            role: direction-team
+            level: simple
+            children:
+              - id: animation
+                role: animation-team
+                level: detailed
+                children:
+                  - { id: animator, role: animator, level: detailed, headcount: 14 }
+                  - { id: rigger, role: rigger, level: detailed, headcount: 3 }
+              - { id: vfx, role: vfx-artist, level: detailed, headcount: 6 }
+              - id: cinematic
+                role: video-artist
+                level: detailed
+                headcount: 6
+                label:
+                  ko: 시네마틱 아티스트
+                  en: Cinematic Artist
+          - id: ui
+            role: ui-team
+            level: simple
+            children:
+              - { id: ui-art, role: ui-artist, level: detailed, headcount: 4 }
+              - { id: ux, role: ux-designer, level: detailed, headcount: 2 }
+
+      - id: audio
+        role: audio-team
+        level: simple
+        children:
+          - { id: sound-design, role: sound-designer, level: detailed, headcount: 5 }
+          - id: composing
+            role: composer
+            level: detailed
+            headcount: 1
+            optional: true
+            notes:
+              ko: 외부 작곡가와 계약하는 경우가 많다
+              en: Often a contracted composer
+
+  - id: pm
+    role: pm-team
+    level: simple
+    children:
+      - { id: pm-lead, role: project-manager, level: detailed, headcount: 2 }
+      - { id: pm-programming, role: programming-pm, level: detailed, headcount: 1 }
+      - { id: pm-art, role: art-pm, level: detailed, headcount: 1 }
+
+  - id: qa
+    role: qa-team
+    level: simple
+    notes:
+      ko: 출시 직전에는 외주 QA로 인원을 크게 늘린다
+      en: Scaled up with outsourced QA right before launch
+    children:
+      - { id: qa-tester, role: qa-tester, level: detailed, headcount: 20 }
+
+  - id: business
+    role: business-team
+    level: simple
+    optional: true
+    notes:
+      ko: 퍼블리셔와 계약했다면 퍼블리셔 쪽 창구 역할이 중심이다
+      en: With a publisher, this is mostly the point of contact with them
+    children:
+      - { id: business-manager, role: business-manager, level: detailed, headcount: 2 }
