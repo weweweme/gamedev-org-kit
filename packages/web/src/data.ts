@@ -34,3 +34,39 @@ export const orgs: Org[] = parseAll<Org>(raw.orgs);
 export const processes: Process[] = parseAll<Process>(raw.processes);
 
 export const rolesById: ReadonlyMap<string, Role> = new Map(roles.map((role) => [role.id, role]));
+
+/**
+ * Display order for roles and teams: first appearance in the first org chart
+ * (design → programming → art → support), then discipline, then id.
+ */
+const orgOrder = new Map<string, number>();
+{
+  let index = 0;
+  const visit = (nodes: Org["nodes"]) => {
+    for (const node of nodes) {
+      if (!orgOrder.has(node.role)) orgOrder.set(node.role, index++);
+      visit(node.children ?? []);
+    }
+  };
+  visit(orgs[0]?.nodes ?? []);
+
+  // A team that the chart shows through another node (e.g. art-team as the AD node)
+  // takes the earliest position among its members.
+  const inChart = [...orgOrder.entries()].sort((a, b) => a[1] - b[1]);
+  for (const [roleId, order] of inChart) {
+    const seen = new Set<string>([roleId]);
+    let parent = rolesById.get(roleId)?.memberOf;
+    while (parent !== undefined && !seen.has(parent)) {
+      seen.add(parent);
+      const current = orgOrder.get(parent);
+      if (current === undefined || order < current) orgOrder.set(parent, order);
+      parent = rolesById.get(parent)?.memberOf;
+    }
+  }
+}
+
+export const compareRoles = (a: Role, b: Role): number =>
+  (orgOrder.get(a.id) ?? Number.MAX_SAFE_INTEGER) -
+    (orgOrder.get(b.id) ?? Number.MAX_SAFE_INTEGER) ||
+  a.discipline.localeCompare(b.discipline) ||
+  a.id.localeCompare(b.id);
