@@ -1,0 +1,76 @@
+schemaVersion: 1
+id: scrum
+name:
+  ko: 스크럼
+  en: Scrum
+summary:
+  ko: 2~4주 단위 스프린트로 기능을 나눠 만들고, 스프린트마다 동작하는 결과를 시연하며 우선순위를 조정한다.
+style: iterative
+bestFor:
+  - ko: 요구사항이 자주 바뀌는 프리프로덕션과 라이브 운영
+  - ko: 기능 단위로 반복 개발하는 소규모 팀
+tradeoffs:
+  - ko: 대량의 아트 리소스 양산처럼 흐름이 긴 작업은 스프린트 단위로 쪼개기 어렵다
+  - ko: 백로그 우선순위를 정할 책임자(제품 책임자)가 분명해야 한다
+
+phases:
+  - id: backlog-setup
+    name:
+      ko: 백로그 구성
+      en: Backlog setup
+    goal:
+      ko: 만들 기능을 목록(백로그)으로 정리하고 우선순위를 매긴다
+    roles:
+      - { role: producer, involvement: lead }
+      - { role: system-designer, involvement: core }
+      - { role: project-manager, involvement: core }
+      - { role: business-manager, involvement: support }
+    deliverables:
+      - ko: 우선순위가 매겨진 제품 백로그
+    gate:
+      criteria:
+        - ko: 첫 스프린트에 넣을 항목이 구체적으로 정의됨
+      decidedBy: [producer]
+
+  - id: sprint
+    name:
+      ko: 스프린트
+      en: Sprint
+    goal:
+      ko: 계획 → 개발 → 시연 → 회고를 한 주기로, 동작하는 결과를 만든다
+    repeats: true
+    typicalDuration:
+      ko: 스프린트당 2~4주
+    roles:
+      - { role: project-manager, involvement: lead }
+      - { role: producer, involvement: core }
+      - { role: system-designer, involvement: core }
+      - { role: client-programmer, involvement: core }
+      - { role: server-programmer, involvement: core }
+      - { role: ui-artist, involvement: core }
+      - { role: qa-tester, involvement: core }
+    deliverables:
+      - ko: 스프린트 시연 빌드
+      - ko: 회고 결과와 다음 스프린트 개선점
+    gate:
+      criteria:
+        - ko: 스프린트 목표의 완료 기준 충족
+      decidedBy: [producer]
+
+  - id: release
+    name:
+      ko: 릴리스
+      en: Release
+    goal:
+      ko: 쌓인 스프린트 결과를 묶어 출시하거나 업데이트로 배포한다
+    roles:
+      - { role: producer, involvement: lead }
+      - { role: qa-tester, involvement: core }
+      - { role: live-ops-manager, involvement: core }
+      - { role: business-manager, involvement: support }
+    deliverables:
+      - ko: 릴리스 빌드와 패치 노트
+    gate:
+      criteria:
+        - ko: 출시 기준 품질 충족
+      decidedBy: [producer, business-manager]

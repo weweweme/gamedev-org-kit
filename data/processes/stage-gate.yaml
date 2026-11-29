@@ -1,0 +1,155 @@
+schemaVersion: 1
+id: stage-gate
+name:
+  ko: 스테이지 게이트
+  en: Stage-gate
+summary:
+  ko: 컨셉부터 출시까지 단계를 나누고, 단계마다 통과 심사(게이트)를 거쳐 다음 단계로 간다. 게임 업계의 일반적인 큰 틀이다.
+style: sequential
+bestFor:
+  - ko: 퍼블리셔·투자자와 단계별 승인을 받아야 하는 프로젝트
+  - ko: 중대형 프로젝트의 전체 로드맵
+tradeoffs:
+  - ko: 단계 안의 실제 작업 방식은 따로 정해야 한다 (보통 마일스톤이나 스크럼과 함께 쓴다)
+  - ko: 게이트 심사가 형식적이면 문제 있는 프로젝트가 늦게 걸러진다
+
+phases:
+  - id: concept
+    name:
+      ko: 컨셉
+      en: Concept
+    goal:
+      ko: 장르, 타깃, 핵심 재미, 비즈니스 모델 방향을 정한다
+    roles:
+      - { role: producer, involvement: lead }
+      - { role: system-designer, involvement: core }
+      - { role: art-director, involvement: core }
+      - { role: mood-concept-artist, involvement: core }
+      - { role: business-manager, involvement: core }
+    deliverables:
+      - ko: 컨셉 문서와 경쟁작 분석
+      - ko: 비주얼 방향을 보여 주는 무드 컨셉
+    gate:
+      criteria:
+        - ko: 핵심 재미와 타깃이 한 문장으로 정리됨
+        - ko: 사업성 검토 통과
+      decidedBy: [producer, business-manager]
+
+  - id: pre-production
+    name:
+      ko: 프리프로덕션
+      en: Pre-production
+    goal:
+      ko: 프로토타입과 버티컬 슬라이스로 재미와 제작 방식을 검증한다
+    typicalDuration:
+      ko: 3~6개월
+    roles:
+      - { role: producer, involvement: lead }
+      - { role: combat-designer, involvement: core }
+      - { role: client-programmer, involvement: core }
+      - { role: engine-programmer, involvement: core }
+      - { role: technical-artist, involvement: core }
+      - { role: character-modeler, involvement: core }
+      - { role: animator, involvement: core }
+      - { role: project-manager, involvement: support }
+    deliverables:
+      - ko: 플레이 가능한 프로토타입
+      - ko: 버티컬 슬라이스 빌드
+      - ko: 아트 파이프라인과 본 제작 일정 추정
+    gate:
+      criteria:
+        - ko: 플레이테스트에서 핵심 재미 확인
+        - ko: 본 제작 비용과 기간이 예산 안
+      decidedBy: [producer, art-director]
+
+  - id: production
+    name:
+      ko: 프로덕션
+      en: Production
+    goal:
+      ko: 검증된 방식으로 콘텐츠를 양산한다
+    typicalDuration:
+      ko: 1~3년
+    roles:
+      - { role: project-manager, involvement: lead }
+      - { role: system-designer, involvement: core }
+      - { role: quest-designer, involvement: core }
+      - { role: client-programmer, involvement: core }
+      - { role: server-programmer, involvement: core }
+      - { role: character-modeler, involvement: core }
+      - { role: prop-modeler, involvement: core }
+      - { role: level-designer, involvement: core }
+      - { role: ui-artist, involvement: core }
+      - { role: qa-tester, involvement: support }
+    deliverables:
+      - ko: 기능과 콘텐츠가 모두 들어간 빌드
+    gate:
+      criteria:
+        - ko: 출시 범위 기능 구현 완료 (feature complete)
+      decidedBy: [producer]
+
+  - id: alpha
+    name:
+      ko: 알파
+      en: Alpha
+    goal:
+      ko: 전체 기능을 연결해 처음부터 끝까지 플레이할 수 있게 만든다
+    roles:
+      - { role: producer, involvement: lead }
+      - { role: qa-tester, involvement: core }
+      - { role: client-programmer, involvement: core }
+      - { role: system-designer, involvement: core }
+    deliverables:
+      - ko: 처음부터 끝까지 플레이 가능한 빌드
+      - ko: 밸런스와 버그 목록
+    gate:
+      criteria:
+        - ko: 모든 주요 흐름이 끊김 없이 진행됨
+      decidedBy: [producer]
+
+  - id: beta
+    name:
+      ko: 베타
+      en: Beta
+    goal:
+      ko: 버그 수정과 최적화, 외부 테스트로 품질을 안정시킨다
+    roles:
+      - { role: qa-tester, involvement: lead }
+      - { role: client-programmer, involvement: core }
+      - { role: server-programmer, involvement: core }
+      - { role: technical-artist, involvement: core }
+      - { role: live-ops-manager, involvement: core }
+      - { role: business-manager, involvement: support }
+    deliverables:
+      - ko: 출시 후보 빌드
+      - ko: 외부 테스트 결과
+    gate:
+      criteria:
+        - ko: 치명적 버그 0건, 성능 목표 충족
+      decidedBy: [producer, business-manager]
+
+  - id: launch
+    name:
+      ko: 출시
+      en: Launch
+    goal:
+      ko: 게임을 출시하고 운영 체계를 가동한다
+    roles:
+      - { role: business-manager, involvement: lead }
+      - { role: live-ops-manager, involvement: core }
+      - { role: video-artist, involvement: support }
+    deliverables:
+      - ko: 출시 빌드, 홍보 영상, 공지와 CS 체계
+
+  - id: live
+    name:
+      ko: 라이브
+      en: Live operations
+    goal:
+      ko: 유저 반응을 반영한 업데이트를 반복한다
+    repeats: true
+    roles:
+      - { role: live-ops-manager, involvement: lead }
+      - { role: producer, involvement: core }
+      - { role: system-designer, involvement: core }
+      - { role: qa-tester, involvement: core }

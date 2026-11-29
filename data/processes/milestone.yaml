@@ -1,0 +1,130 @@
+schemaVersion: 1
+id: milestone
+name:
+  ko: 마일스톤 기반
+  en: Milestone-driven
+summary:
+  ko: 특정 목표 시점(마일스톤)을 정하고, 그 목표에 필요한 리소스와 기능을 역산해 계획한다. 마일스톤마다 빌드로 결과를 검증한다.
+style: iterative
+bestFor:
+  - ko: 국내 중대형 개발사의 일반적인 진행 방식
+  - ko: 퍼블리셔·경영진과 목표 시점을 약속해야 하는 프로젝트
+tradeoffs:
+  - ko: 계획대로 진행되지 않거나 예상 못 한 문제가 생기면 마감 직전에 업무가 몰린다
+  - ko: PM이 각 파트 작업 기간을 정확히 알아야 일정이 현실적으로 잡힌다
+
+phases:
+  - id: milestone-planning
+    name:
+      ko: 마일스톤 계획
+      en: Milestone planning
+    goal:
+      ko: 다음 마일스톤에서 검증할 목표를 정하고, 필요한 리소스와 기능을 역산해 일정을 짠다
+    roles:
+      - { role: producer, involvement: lead }
+      - { role: project-manager, involvement: core }
+      - { role: art-pm, involvement: core }
+      - { role: programming-pm, involvement: core }
+      - { role: business-manager, involvement: support }
+    deliverables:
+      - ko: 마일스톤 목표 (예 "스테이지 1로 핵심 재미 검증")
+      - ko: 파트별 작업 목록과 일정
+    gate:
+      criteria:
+        - ko: 각 파트가 일정에 합의
+      decidedBy: [producer]
+
+  - id: vertical-slice
+    name:
+      ko: 버티컬 슬라이스
+      en: Vertical slice
+    goal:
+      ko: 스테이지 하나를 완성도 있게 만들어 게임의 핵심 재미를 검증한다
+    typicalDuration:
+      ko: 2~4개월
+    roles:
+      - { role: producer, involvement: lead }
+      - { role: combat-designer, involvement: core }
+      - { role: client-programmer, involvement: core }
+      - { role: character-modeler, involvement: core }
+      - { role: animator, involvement: core }
+      - { role: vfx-artist, involvement: core }
+      - { role: level-designer, involvement: core }
+      - { role: technical-artist, involvement: core }
+      - { role: project-manager, involvement: support }
+      - { role: qa-tester, involvement: support }
+    deliverables:
+      - ko: 플레이 가능한 스테이지 빌드 (보스, 캐릭터, 이펙트, 애니메이션 포함)
+      - ko: 확정된 아트 파이프라인 (원화 → 모델 → 리깅 → 애니메이션 → 엔진)
+    gate:
+      criteria:
+        - ko: 내부 플레이테스트에서 핵심 재미 확인
+        - ko: 본 제작 단가와 기간을 추정할 수 있음
+      decidedBy: [producer, art-director]
+
+  - id: production-milestone
+    name:
+      ko: 프로덕션 마일스톤
+      en: Production milestone
+    goal:
+      ko: 마일스톤마다 목표 콘텐츠를 만들고 빌드로 묶어 QA로 검증한다
+    repeats: true
+    typicalDuration:
+      ko: 마일스톤당 4~8주
+    roles:
+      - { role: project-manager, involvement: lead }
+      - { role: system-designer, involvement: core }
+      - { role: client-programmer, involvement: core }
+      - { role: server-programmer, involvement: core }
+      - { role: character-modeler, involvement: core }
+      - { role: prop-modeler, involvement: core }
+      - { role: level-designer, involvement: core }
+      - { role: qa-tester, involvement: core }
+      - { role: producer, involvement: support }
+    deliverables:
+      - ko: 마일스톤 빌드
+      - ko: QA 버그 리포트와 수정 내역
+    gate:
+      criteria:
+        - ko: 마일스톤 목표 콘텐츠 완성
+        - ko: 치명적 버그 없음
+      decidedBy: [producer]
+
+  - id: launch-prep
+    name:
+      ko: 출시 준비
+      en: Launch preparation
+    goal:
+      ko: 반복 테스트로 품질을 안정시키고, 운영 체계를 갖춘다
+    roles:
+      - { role: qa-tester, involvement: lead }
+      - { role: client-programmer, involvement: core }
+      - { role: server-programmer, involvement: core }
+      - { role: live-ops-manager, involvement: core }
+      - { role: business-manager, involvement: core }
+      - { role: video-artist, involvement: support }
+    deliverables:
+      - ko: 출시 후보 빌드
+      - ko: 공지·CS 운영 계획, 직원 플레이 가이드라인
+      - ko: 홍보 영상
+    gate:
+      criteria:
+        - ko: 출시 기준 품질 충족
+      decidedBy: [producer, business-manager]
+
+  - id: live-update
+    name:
+      ko: 라이브 업데이트
+      en: Live updates
+    goal:
+      ko: 운영팀이 모은 유저 동향과 이슈를 반영해 업데이트를 반복한다
+    repeats: true
+    roles:
+      - { role: live-ops-manager, involvement: lead }
+      - { role: producer, involvement: core }
+      - { role: system-designer, involvement: core }
+      - { role: qa-tester, involvement: core }
+
+sources:
+  - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)
+    note: 마일스톤 계획, 스테이지 1 검증 예시, 마감 직전 업무 집중은 영상 내용. 출시 준비와 라이브 단계는 일반적인 흐름으로 보완했다
