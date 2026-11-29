@@ -14,11 +14,18 @@ export const EXPORT_HIDE = "export-hide";
 
 const keep = (node: HTMLElement) => !node.classList?.contains(EXPORT_HIDE);
 
-function download(dataUrl: string, fileName: string) {
+/** Downloads via a Blob URL: large SVG data URLs are slow, and some browsers drop the name. */
+async function download(dataUrl: string, fileName: string) {
+  const blob = await (await fetch(dataUrl)).blob();
+  const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.download = fileName;
-  link.href = dataUrl;
+  link.href = url;
+  // Attached to the document so every browser honors the download name.
+  document.body.append(link);
   link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 /** Safe file name from a chart or process name. */
@@ -54,7 +61,7 @@ export async function exportOrgChart(bounds: Rect, format: ImageFormat, name: st
     format === "png"
       ? await toPng(viewport, { ...options, pixelRatio: 2 })
       : await toSvg(viewport, options);
-  download(dataUrl, `${fileBase(name)}.${format}`);
+  await download(dataUrl, `${fileBase(name)}.${format}`);
 }
 
 /**
@@ -77,7 +84,7 @@ export async function exportElement(element: HTMLElement, format: ImageFormat, n
       format === "png"
         ? await toPng(element, { ...options, pixelRatio: 2 })
         : await toSvg(element, options);
-    download(dataUrl, `${fileBase(name)}.${format}`);
+    await download(dataUrl, `${fileBase(name)}.${format}`);
   } finally {
     element.classList.remove("exporting");
   }

@@ -27,7 +27,7 @@ function download(files: Record<string, string>, zipName: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-const describe = (warning: ContributionWarning): string => {
+const describeWarning = (warning: ContributionWarning): string => {
   switch (warning.kind) {
     case "peopleRemoved":
       return i18n.t("contribute.warn.peopleRemoved", { count: warning.count });
@@ -82,12 +82,12 @@ export function exportOrgContribution(org: Org) {
   const { org: chart, roles, warnings } = prepareContribution(org, rolesById);
   const files: Record<string, string> = { [`data/orgs/${chart.id}.yaml`]: yaml(chart) };
   for (const role of roles) files[`data/roles/${role.id}.yaml`] = yaml(role);
-  finish(files, chart.id, [i18n.t("contribute.warn.renameFile"), ...warnings.map(describe)]);
+  finish(files, chart.id, [i18n.t("contribute.warn.renameFile"), ...warnings.map(describeWarning)]);
 }
 
 export function exportProcessContribution(process: Process) {
   const warnings = [i18n.t("contribute.warn.renameFile")];
-  if (!process.sources?.length) warnings.push(describe({ kind: "noSources" }));
+  if (!process.sources?.length) warnings.push(describeWarning({ kind: "noSources" }));
   finish({ [`data/processes/${process.id}.yaml`]: yaml(process) }, process.id, warnings);
 }
 
