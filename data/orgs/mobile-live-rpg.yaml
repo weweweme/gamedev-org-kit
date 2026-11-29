@@ -7,9 +7,14 @@ genre:
   ko: 모바일 수집형 RPG
   en: Mobile collectible RPG
 description:
-  ko: 출시 후 정기 업데이트와 이벤트로 운영하는 수집형 RPG. 캐릭터 일러스트와 시나리오가 핵심 콘텐츠라 그 인원이 많고, 운영·사업 쪽에 데이터 분석과 커뮤니티 관리가 붙는다. 인원은 대략적인 예시다.
-  en: A collectible RPG run after launch with regular updates and events. Character art and story are the core content, so those teams are large, and live ops and business add data analysis and community management. Headcounts are rough examples.
+  ko: 출시 후 정기 업데이트와 이벤트로 운영하는 수집형 RPG. 캐릭터 일러스트와 시나리오가 핵심 콘텐츠라 그 인원이 많고, 운영·사업 쪽에 데이터 분석과 커뮤니티 관리가 붙는다. 인원은 미드코어·AA 프로젝트의 흔한 범위(20~80명) 위쪽을 잡은 대략적인 예시다.
+  en: A collectible RPG run after launch with regular updates and events. Character art and story are the core content, so those teams are large, and live ops and business add data analysis and community management. Headcounts are rough examples near the top of the common mid-core/AA range (20-80 people).
 scale: mid
+
+sources:
+  - title: Game development team structure, average team sizes and production statistics (Kevuru Games)
+    url: https://kevurugames.com/blog/game-development-team-structure-average-team-sizes-and-production-statistics/
+    note: 게임 유형별 팀 규모 범위
 
 nodes:
   - id: pd

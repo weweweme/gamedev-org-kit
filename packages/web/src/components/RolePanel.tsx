@@ -4,6 +4,7 @@ import { disciplineColor, disciplineLabel } from "../disciplines";
 import { useT } from "../i18n";
 import { isCustomRole, useRoles } from "../roles";
 import { useView } from "../store";
+import { SourceList } from "./SourceList";
 
 function RoleLink({ id }: { id: string }) {
   const { lang } = useT();
@@ -179,20 +180,7 @@ export function RolePanel() {
 
         {role.sources?.length ? (
           <Section title={t("panel.sources")}>
-            <ul className="space-y-1 text-xs text-slate-500">
-              {role.sources.map((source) => (
-                <li key={source.title}>
-                  {source.url ? (
-                    <a href={source.url} className="underline" target="_blank" rel="noreferrer">
-                      {source.title}
-                    </a>
-                  ) : (
-                    source.title
-                  )}
-                  {source.note ? ` — ${source.note}` : ""}
-                </li>
-              ))}
-            </ul>
+            <SourceList sources={role.sources} />
           </Section>
         ) : null}
       </div>

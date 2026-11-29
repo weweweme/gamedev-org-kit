@@ -20,6 +20,14 @@ tradeoffs:
   - ko: 앱 마켓 심사 기간을 일정에 미리 넣어야 한다
     en: Store review time must be built into the schedule
 
+sources:
+  - title: Genshin Impact's 6-week update schedule (Screen Rant)
+    url: https://screenrant.com/genshin-impact-update-schedule-six-weeks-better-five/
+    note: 5주 주기를 시도했다가 6주 주기로 돌아온 사례
+  - title: "Kanban Strategy Playbook: A 90-Day Roadmap to Optimise Workflow for Your LiveOps Team (Game Production Alchemist)"
+    url: https://gameproductionalchemist.substack.com/p/kanban-strategy-playbook-a-90-day
+    note: 라이브 운영 팀이 기능·콘텐츠·이벤트와 긴급 버그를 함께 다루는 상황
+
 phases:
   - id: update-planning
     name:
@@ -109,8 +117,8 @@ phases:
       en: Ship the update, watch player response and metrics, and feed them into the next plan
     repeats: true
     typicalDuration:
-      ko: 업데이트 주기마다 (2~6주)
-      en: Every update cycle (2-6 weeks)
+      ko: 업데이트 주기마다 (2~6주. 예를 들어 원신은 6주)
+      en: Every update cycle (2-6 weeks; Genshin Impact uses 6)
     roles:
       - { role: live-ops-manager, involvement: lead }
       - { role: community-manager, involvement: core }

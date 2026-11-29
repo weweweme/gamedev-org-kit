@@ -4,7 +4,7 @@ name:
   ko: 칸반
   en: Kanban
 summary:
-  ko: 고정된 주기 없이 작업을 보드 위에서 흘려보내는 방식. 단계마다 동시에 진행하는 작업 수(WIP)를 제한해 병목을 드러내고, 끝난 것부터 바로 내보낸다.
+  ko: 고정된 주기 없이 작업을 보드 위에서 흘려보내는 방식. 단계마다 동시에 진행하는 작업 수(WIP)를 팀이 실제로 처리할 수 있는 만큼으로 제한해 병목을 드러내고, 끝난 것부터 바로 내보낸다.
   en: Work flows across a board without fixed iterations. Each stage limits work in progress (WIP) to expose bottlenecks, and finished items ship as soon as they are done.
 style: flow
 bestFor:
@@ -12,11 +12,20 @@ bestFor:
     en: Teams with a steady stream of small, unpredictable work such as bug fixes and live requests
   - ko: 아트 리소스 양산처럼 같은 종류의 작업이 이어지는 파이프라인
     en: Pipelines of similar work in sequence, such as mass art production
+  - ko: 우선순위가 자주 바뀌는 라이브 운영 팀
+    en: Live ops teams whose priorities shift often
 tradeoffs:
   - ko: 큰 목표나 마감이 따로 없으면 방향이 흐려지기 쉬워 마일스톤과 섞어 쓰는 경우가 많다
     en: Without bigger goals or deadlines direction can blur, so it is often combined with milestones
   - ko: WIP 제한을 지키지 않으면 단순한 할 일 목록이 된다
     en: Without respecting WIP limits it becomes a plain to-do list
+
+sources:
+  - title: "Kanban Strategy Playbook: A 90-Day Roadmap to Optimise Workflow for Your LiveOps Team (Game Production Alchemist)"
+    url: https://gameproductionalchemist.substack.com/p/kanban-strategy-playbook-a-90-day
+  - title: "Capabilities: Work in process limits (DORA)"
+    url: https://dora.dev/capabilities/wip-limits/
+    note: WIP 제한을 팀 처리 능력에 맞추는 원칙
 
 phases:
   - id: intake

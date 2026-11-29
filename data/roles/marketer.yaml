@@ -5,7 +5,9 @@ name:
   en: Marketer
 aliases:
   - UA 마케터
+  - UA 매니저
   - 퍼포먼스 마케터
+  - User Acquisition Manager
 discipline: business
 memberOf: business-team
 summary:
@@ -14,8 +16,12 @@ summary:
 responsibilities:
   - ko: 출시·업데이트 마케팅 계획
     en: Plan marketing for launches and updates
-  - ko: 광고 집행과 유입 성과 분석
-    en: Run ads and measure acquisition
+  - ko: 광고 집행과 유입 성과(ROAS·LTV) 분석
+    en: Run ads and measure acquisition (ROAS, LTV)
+  - ko: 광고 소재(크리에이티브) 기획과 앱 스토어 최적화(ASO)
+    en: Plan ad creatives and app store optimization (ASO)
+  - ko: 소프트 런칭부터 글로벌 출시까지 단계별 유입 계획
+    en: Plan acquisition from soft launch through global launch
   - ko: 협업·제휴 프로모션 진행
     en: Run collaborations and partner promotions
 collaborates:
@@ -27,3 +33,13 @@ collaborates:
     receives:
       ko: 광고·홍보 영상
       en: Ad and promotional videos
+  - role: data-analyst
+    receives:
+      ko: 유입 경로별 잔존율·LTV 분석
+      en: Retention and LTV analysis by acquisition channel
+sources:
+  - title: Senior User Acquisition Specialist (Miniclip 채용 공고)
+    url: https://miniclip.com/careers/vacancies/_/1182
+    note: 소프트 런칭~글로벌 출시 UA, 트래킹 도구, 장르별 KPI. 공고는 마감 후 사라질 수 있다
+  - title: "Product marketing vs user acquisition: Rovio VP on the difference (Singular)"
+    url: https://www.singular.net/podcast/product-marketing-vs-user-acquisition/

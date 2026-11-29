@@ -16,6 +16,8 @@ responsibilities:
     en: Answer tickets and handle refunds and restorations
   - ko: 반복 문의와 버그 제보 분류
     en: Sort recurring questions and bug reports
+  - ko: 응대 품질 지표(첫 응대 해결률, 고객 만족도) 관리
+    en: Track support quality metrics (first contact resolution, satisfaction)
 collaborates:
   - role: live-ops-manager
     gives:
@@ -25,3 +27,9 @@ collaborates:
     gives:
       ko: 재현이 필요한 버그 제보
       en: Bug reports that need reproducing
+sources:
+  - title: Player support (TELUS Digital glossary)
+    url: https://www.telusdigital.com/glossary/player-support
+    note: 결제·접속 기술 지원과 게임 내 지원 구분, 응대 품질 지표, 외주 협력
+  - title: A Guide on Outsourcing Player Support (Keywords Studios)
+    url: https://www.keywordsstudios.com/en/about-us/news-events/news/a-guide-on-outsourcing-player-support/

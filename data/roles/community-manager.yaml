@@ -17,6 +17,8 @@ responsibilities:
     en: Prepare developer notes and community content
   - ko: 커뮤니티 여론 요약 보고
     en: Report summaries of community sentiment
+  - ko: 작은 스튜디오에서는 SNS 마케팅까지 함께 맡는다
+    en: In small studios, also handles social media marketing
 collaborates:
   - role: live-ops-manager
     gives:
@@ -26,3 +28,9 @@ collaborates:
     receives:
       ko: 이벤트·프로모션 일정
       en: Event and promotion schedules
+sources:
+  - title: What a video game community manager does and how you can become one (Hitmarker)
+    url: https://hitmarker.net/what-a-video-game-community-manager-does-how-to-become-one
+  - title: "Careers in games: community manager (PocketGamer.biz)"
+    url: https://www.pocketgamer.biz/careers-in-games-community-manager/
+    note: 마케팅의 팔이자 개발팀의 귀라는 역할 설명

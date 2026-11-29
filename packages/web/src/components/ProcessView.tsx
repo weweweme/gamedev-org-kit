@@ -24,6 +24,7 @@ import { NoticeBanner } from "./NoticeBanner";
 import { PhaseEditor, ProcessHeaderEditor } from "./PhaseEditor";
 import { PhaseHeadcountChart } from "./PhaseHeadcountChart";
 import { ProcessDocBar } from "./ProcessDocBar";
+import { SourceList } from "./SourceList";
 
 const coverageStyle: Record<Coverage, { chip: string; dot: string; text: string }> = {
   covered: {
@@ -408,6 +409,16 @@ export function ProcessView() {
                   </div>
                 ) : null}
               </div>
+              {!editing && process.sources?.length ? (
+                <details className="max-w-3xl text-xs text-slate-500">
+                  <summary className="cursor-pointer select-none hover:text-slate-800">
+                    {t("panel.sources")}
+                  </summary>
+                  <div className="mt-1">
+                    <SourceList sources={process.sources} />
+                  </div>
+                </details>
+              ) : null}
               <div className="space-y-3 pt-3">
                 {fitOrg && fit ? (
                   <>
