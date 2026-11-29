@@ -7,7 +7,7 @@ export const NODE_HEIGHT = 56;
 const elk = new ELK();
 
 export const ROOT_ID = "__root__";
-const ROOT_WIDTH = 160;
+export const ROOT_WIDTH = 160;
 
 /**
  * Layered left-to-right layout. A synthetic root joins every top-level node
