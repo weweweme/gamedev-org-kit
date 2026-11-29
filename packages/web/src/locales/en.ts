@@ -157,6 +157,22 @@ export const en: Translation = {
     cannotDelete: "Roles used in the chart cannot be deleted",
     createFromPicker: "Create '{{name}}' as a new role",
   },
+  people: {
+    title: "People",
+    assigned: "{{assigned}}/{{count}} people",
+    totalAssigned: "{{assigned}}/{{count}} total",
+    open: "{{count}} open",
+    name: "Name",
+    titleLabel: "Title",
+    titlePlaceholder: "Title (optional)",
+    remove: "Remove {{name}}",
+    add: "Add",
+    addLabel: "Name of person to add",
+    addPlaceholder: "Type a name, press Enter",
+    privacy:
+      "Names are stored in this browser and in chart files you save. Remove them before publishing a file.",
+    inPosition: "People in this position",
+  },
   picker: {
     placeholder: "Search and pick a role",
     label: "Search a role to add",

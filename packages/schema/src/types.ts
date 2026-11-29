@@ -48,6 +48,12 @@ export interface Role {
 
 export type OrgScale = "solo" | "indie" | "small" | "mid" | "large";
 
+/** Someone actually in a position on the user's team. */
+export interface Person {
+  name: string;
+  title?: string;
+}
+
 export interface OrgNode {
   id: string;
   role: string;
@@ -55,6 +61,7 @@ export interface OrgNode {
   level: "simple" | "detailed";
   optional?: boolean;
   headcount?: number;
+  people?: Person[];
   notes?: LocalizedText;
   children?: OrgNode[];
 }

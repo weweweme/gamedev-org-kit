@@ -42,7 +42,9 @@ export function RolePanel() {
   if (!role) return null;
 
   const chain = teamPath(role, rolesById);
-  const notes = org && selectedNodeId ? findNode(org, selectedNodeId)?.node.notes : undefined;
+  const selectedNode = org && selectedNodeId ? findNode(org, selectedNodeId)?.node : undefined;
+  const notes = selectedNode?.notes;
+  const people = selectedNode?.people ?? [];
   const members = [...rolesById.values()].filter((r) => r.memberOf === role.id);
   const incoming = [...rolesById.values()].filter((r) => r.careerPaths?.includes(role.id));
 
@@ -94,6 +96,22 @@ export function RolePanel() {
           <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-amber-900">
             {pickText(notes, lang)}
           </p>
+        ) : null}
+
+        {people.length ? (
+          <Section title={t("people.inPosition")}>
+            <ul className="space-y-1">
+              {people.map((person, index) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: same names can repeat; list is read-only
+                <li key={index} className="flex items-baseline gap-2">
+                  <span className="font-medium text-slate-800">{person.name}</span>
+                  {person.title ? (
+                    <span className="text-xs text-slate-500">{person.title}</span>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </Section>
         ) : null}
 
         {role.responsibilities?.length ? (

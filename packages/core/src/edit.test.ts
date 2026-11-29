@@ -132,6 +132,21 @@ describe("updateNode", () => {
     node = findNode(org, "ta")?.node;
     expect(node).toEqual({ id: "ta", role: "technical-artist", level: "detailed" });
   });
+
+  it("assigns people, drops empty titles, and clears them with an empty list", () => {
+    let org = updateNode(base, "ta", {
+      people: [
+        { name: "김하나", title: "리드" },
+        { name: "Alex", title: "" },
+      ],
+    });
+    expect(findNode(org, "ta")?.node.people).toEqual([
+      { name: "김하나", title: "리드" },
+      { name: "Alex" },
+    ]);
+    org = updateNode(org, "ta", { people: [] });
+    expect(findNode(org, "ta")?.node.people).toBeUndefined();
+  });
 });
 
 describe("helpers", () => {

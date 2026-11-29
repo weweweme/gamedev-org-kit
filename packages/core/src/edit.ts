@@ -1,4 +1,4 @@
-import type { LocalizedText, Org, OrgNode } from "@gamedev-org-kit/schema";
+import type { LocalizedText, Org, OrgNode, Person } from "@gamedev-org-kit/schema";
 
 /**
  * Pure editing operations on an org chart. Every function returns a new Org and
@@ -19,6 +19,7 @@ export interface NodePatch {
   level?: OrgNode["level"];
   optional?: boolean;
   headcount?: number | null;
+  people?: Person[] | null;
   notes?: LocalizedText | null;
 }
 
@@ -197,6 +198,15 @@ export function updateNode(org: Org, nodeId: string, patch: NodePatch): Org {
   if (patch.notes !== undefined) {
     if (patch.notes === null || Object.keys(patch.notes).length === 0) delete node.notes;
     else node.notes = patch.notes;
+  }
+  if (patch.people !== undefined) {
+    // Names are kept as typed (the editor tidies them on blur); an empty title is dropped,
+    // and an empty list removes the field.
+    const people = (patch.people ?? []).map(({ name, title }) =>
+      title ? { name, title } : { name },
+    );
+    if (people.length) node.people = people;
+    else delete node.people;
   }
   if (patch.headcount !== undefined) {
     if (patch.headcount === null) delete node.headcount;

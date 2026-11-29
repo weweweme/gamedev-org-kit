@@ -33,6 +33,19 @@
   },
   "additionalProperties": false,
   "$defs": {
+    "person": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "title": {
+          "description": "Job title or level, free text (e.g. 'Lead', 'Senior').",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
     "customRole": {
       "type": "object",
       "required": ["id", "name", "discipline"],
@@ -78,6 +91,11 @@
           "description": "Typical number of people, when meaningful.",
           "type": "integer",
           "minimum": 0
+        },
+        "people": {
+          "description": "People actually in this position on your team. Stored in the chart file, so leave it out of files you publish.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/person" }
         },
         "notes": { "$ref": "common.schema.json#/$defs/localizedText" },
         "children": {

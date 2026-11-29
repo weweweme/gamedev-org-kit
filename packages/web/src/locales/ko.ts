@@ -155,6 +155,22 @@ export const ko = {
     cannotDelete: "조직도에서 쓰고 있는 역할은 지울 수 없어요",
     createFromPicker: "'{{name}}' 새 역할로 만들기",
   },
+  people: {
+    title: "사람",
+    assigned: "{{assigned}}/{{count}}명",
+    totalAssigned: "총 {{assigned}}/{{count}}명",
+    open: "빈자리 {{count}}",
+    name: "이름",
+    titleLabel: "직급·직책",
+    titlePlaceholder: "직급·직책 (선택)",
+    remove: "{{name}} 빼기",
+    add: "추가",
+    addLabel: "추가할 사람 이름",
+    addPlaceholder: "이름 입력 후 Enter",
+    privacy:
+      "이름은 이 브라우저와 저장한 조직도 파일에 들어가요. 파일을 공개하기 전에는 지워 주세요.",
+    inPosition: "이 자리의 사람",
+  },
   picker: {
     placeholder: "역할 검색 후 선택",
     label: "추가할 역할 검색",

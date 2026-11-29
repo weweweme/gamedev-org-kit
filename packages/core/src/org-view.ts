@@ -1,4 +1,11 @@
-import type { Discipline, LocalizedText, Org, OrgNode, Role } from "@gamedev-org-kit/schema";
+import type {
+  Discipline,
+  LocalizedText,
+  Org,
+  OrgNode,
+  Person,
+  Role,
+} from "@gamedev-org-kit/schema";
 
 /**
  * Turns an org chart tree into a flat list of visible nodes and parent→child edges
@@ -36,6 +43,10 @@ export interface OrgViewNode {
   headcount: number | undefined;
   /** Sum of headcount over this node and all its descendants (hidden ones included); 0 when none is set. */
   totalHeadcount: number;
+  /** People assigned to this position. */
+  people: Person[];
+  /** People assigned over this node and all its descendants (hidden ones included). */
+  totalPeople: number;
 }
 
 export interface OrgViewEdge {
@@ -141,13 +152,20 @@ export function buildOrgView(
     if (parent === null) continue;
     allChildrenOf.set(parent, [...(allChildrenOf.get(parent) ?? []), id]);
   }
-  const totalHeadcount = (id: string, seen = new Set<string>()): number => {
+  const subtreeSum = (
+    id: string,
+    value: (node: OrgNode) => number,
+    seen = new Set<string>(),
+  ): number => {
     if (seen.has(id)) return 0;
     seen.add(id);
-    let total = flat.get(id)?.node.headcount ?? 0;
-    for (const child of allChildrenOf.get(id) ?? []) total += totalHeadcount(child, seen);
+    const node = flat.get(id)?.node;
+    let total = node ? value(node) : 0;
+    for (const child of allChildrenOf.get(id) ?? []) total += subtreeSum(child, value, seen);
     return total;
   };
+  const totalHeadcount = (id: string) => subtreeSum(id, (node) => node.headcount ?? 0);
+  const totalPeople = (id: string) => subtreeSum(id, (node) => node.people?.length ?? 0);
 
   // A node is hidden when any ancestor in the visible tree is collapsed.
   const hasCollapsedAncestor = (id: string): boolean => {
@@ -193,6 +211,8 @@ export function buildOrgView(
       collapsed: collapsed.has(id) && (childCount.get(id) ?? 0) > 0,
       headcount: node.headcount,
       totalHeadcount: totalHeadcount(id),
+      people: node.people ?? [],
+      totalPeople: totalPeople(id),
     };
   });
 
