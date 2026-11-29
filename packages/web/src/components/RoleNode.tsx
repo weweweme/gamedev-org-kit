@@ -50,7 +50,7 @@ export function RoleNode({ id, data }: NodeProps<RoleFlowNode>) {
         <span className="truncate text-xs text-slate-500">
           {disciplineLabel(data.discipline)}
           {data.optional ? ` · ${t("common.optional")}` : ""}
-          {data.childCount > 0 && data.totalHeadcount > 0
+          {data.totalHeadcount > (data.headcount ?? 0)
             ? ` · ${t("common.totalPeople", { count: data.totalHeadcount })}`
             : data.headcount !== undefined
               ? ` · ${t("common.people", { count: data.headcount })}`
