@@ -11,6 +11,8 @@ import { useCurrentOrg, useEditing } from "./currentOrg";
 import { redo, undo } from "./docStore";
 import { saveOrg } from "./files";
 import { languages, setLang, useT } from "./i18n";
+import { redoProcess, undoProcess, useCurrentProcess, useEditingProcess } from "./processDocStore";
+import { saveProcess } from "./processFiles";
 import { type Tab, useView } from "./store";
 
 const tabs: Tab[] = ["org", "library", "process"];
@@ -19,20 +21,29 @@ export function App() {
   const { t, lang } = useT();
   const { tab, setTab, selectedRoleId } = useView();
   const { org, editable } = useCurrentOrg();
-  const editing = useEditing() && tab === "org";
+  const editingOrg = useEditing() && tab === "org";
+  const { process, editable: processEditable } = useCurrentProcess();
+  const editingProcess = useEditingProcess() && tab === "process";
+  const editing = editingOrg || editingProcess;
 
-  // Ctrl+S saves the current chart to a file (own charts only).
+  // Ctrl+S saves the current chart or process to a file (own documents only).
   useEffect(() => {
-    if (!editable || !org || tab !== "org") return;
+    const target =
+      tab === "org" && editable && org
+        ? (saveAs: boolean) => saveOrg(org, { saveAs })
+        : tab === "process" && processEditable && process
+          ? (saveAs: boolean) => saveProcess(process, { saveAs })
+          : undefined;
+    if (!target) return;
     const onKey = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
         event.preventDefault();
-        void saveOrg(org, { saveAs: event.shiftKey });
+        void target(event.shiftKey);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [editable, org, tab]);
+  }, [editable, org, tab, processEditable, process]);
 
   // Undo/redo shortcuts while editing; text fields keep their own native undo.
   useEffect(() => {
@@ -44,15 +55,17 @@ export function App() {
       const key = event.key.toLowerCase();
       if (key === "z" && !event.shiftKey) {
         event.preventDefault();
-        undo();
+        if (editingProcess) undoProcess();
+        else undo();
       } else if ((key === "z" && event.shiftKey) || key === "y") {
         event.preventDefault();
-        redo();
+        if (editingProcess) redoProcess();
+        else redo();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [editing]);
+  }, [editing, editingProcess]);
 
   return (
     <div className="flex h-screen flex-col bg-white text-slate-900">
@@ -119,7 +132,7 @@ export function App() {
             <ProcessView />
           )}
         </div>
-        {editing && org ? (
+        {editingOrg && org ? (
           <div className="absolute inset-0 z-10 md:static md:inset-auto">
             <EditorPanel org={org} />
           </div>

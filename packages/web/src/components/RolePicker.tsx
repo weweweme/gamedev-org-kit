@@ -28,17 +28,23 @@ export function RolePicker({
   onPick,
   onCancel,
   onCreate,
+  libraryOnly = false,
 }: {
   onPick: (roleId: string) => void;
   onCancel: () => void;
   onCreate?: (name: string) => void;
+  /** Hide the current chart's custom roles (e.g. when editing a process). */
+  libraryOnly?: boolean;
 }) {
   const { t, lang } = useT();
   const [query, setQuery] = useState("");
   const allRoles = useRoles();
   const candidates = useMemo(
-    () => [...[...allRoles.values()].filter((r) => !rolesById.has(r.id)), ...sortedRoles],
-    [allRoles],
+    () =>
+      libraryOnly
+        ? sortedRoles
+        : [...[...allRoles.values()].filter((r) => !rolesById.has(r.id)), ...sortedRoles],
+    [allRoles, libraryOnly],
   );
   const matches = useMemo(
     () =>
