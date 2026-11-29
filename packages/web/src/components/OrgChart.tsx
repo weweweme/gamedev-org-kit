@@ -11,6 +11,7 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { useCurrentOrg } from "../currentOrg";
 import { disciplineColor } from "../disciplines";
+import { useT } from "../i18n";
 import { layoutOrg, ROOT_ID } from "../layout";
 import { useView } from "../store";
 import { useOrgViews } from "../useOrgView";
@@ -24,6 +25,7 @@ const nodeTypes: NodeTypes = { role: RoleNode, root: RootNode };
 const edgeStyle = { stroke: "#cbd5e1", strokeWidth: 1.5 };
 
 export function OrgChart() {
+  const { lang } = useT();
   const { query, selectedNodeId, selectRole } = useView();
   const { org } = useCurrentOrg();
   const { fitView } = useReactFlow();
@@ -64,7 +66,7 @@ export function OrgChart() {
       id: ROOT_ID,
       type: "root",
       position: positions.get(ROOT_ID) ?? { x: 0, y: 0 },
-      data: { label: pickText(org?.name, "ko") || "Studio" },
+      data: { label: pickText(org?.name, lang) || "Studio" },
       draggable: false,
       selectable: false,
     };
@@ -84,7 +86,7 @@ export function OrgChart() {
         connectable: false,
       }));
     return [root, ...roleNodes];
-  }, [view, positions, selectedNodeId, org, query, matchSet]);
+  }, [view, positions, selectedNodeId, org, query, matchSet, lang]);
 
   const edges: Edge[] = useMemo(
     () => [

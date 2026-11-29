@@ -1,6 +1,7 @@
 import { type OrgViewNode, pickText } from "@gamedev-org-kit/core";
 import { Handle, type Node, type NodeProps, Position } from "@xyflow/react";
 import { disciplineColor, disciplineLabel } from "../disciplines";
+import { useT } from "../i18n";
 import { NODE_HEIGHT, NODE_WIDTH } from "../layout";
 import { useView } from "../store";
 
@@ -13,6 +14,7 @@ export type RoleNodeData = { [K in keyof OrgViewNode]: OrgViewNode[K] } & {
 export type RoleFlowNode = Node<RoleNodeData, "role">;
 
 export function RoleNode({ id, data }: NodeProps<RoleFlowNode>) {
+  const { t, lang } = useT();
   const toggleCollapsed = useView((s) => s.toggleCollapsed);
   const color = disciplineColor(data.discipline);
   const highlighted = data.selected || data.search === "match";
@@ -43,15 +45,15 @@ export function RoleNode({ id, data }: NodeProps<RoleFlowNode>) {
         <span
           className={`truncate text-sm ${data.isGroup ? "font-semibold text-slate-900" : "text-slate-800"}`}
         >
-          {pickText(data.label, "ko")}
+          {pickText(data.label, lang)}
         </span>
         <span className="truncate text-xs text-slate-500">
           {disciplineLabel(data.discipline)}
-          {data.optional ? " · 선택" : ""}
+          {data.optional ? ` · ${t("common.optional")}` : ""}
           {data.childCount > 0 && data.totalHeadcount > 0
-            ? ` · 총 ${data.totalHeadcount}명`
+            ? ` · ${t("common.totalPeople", { count: data.totalHeadcount })}`
             : data.headcount !== undefined
-              ? ` · ${data.headcount}명`
+              ? ` · ${t("common.people", { count: data.headcount })}`
               : ""}
         </span>
       </span>
@@ -68,8 +70,12 @@ export function RoleNode({ id, data }: NodeProps<RoleFlowNode>) {
               ? "border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200"
               : "border-slate-100 text-slate-400 hover:bg-slate-50 hover:text-slate-700",
           ].join(" ")}
-          aria-label={data.collapsed ? "펼치기" : "접기"}
-          title={data.collapsed ? `펼치기 (${data.descendantCount}개)` : "접기"}
+          aria-label={data.collapsed ? t("node.expand") : t("node.collapse")}
+          title={
+            data.collapsed
+              ? t("node.expandCount", { count: data.descendantCount })
+              : t("node.collapse")
+          }
         >
           {data.collapsed ? `+${data.descendantCount}` : "−"}
         </button>

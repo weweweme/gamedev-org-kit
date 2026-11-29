@@ -10,6 +10,7 @@ import type { Discipline, Role } from "@gamedev-org-kit/schema";
 import { useMemo } from "react";
 import { compareRoles, roles, rolesById } from "../data";
 import { disciplineColor, disciplineLabel, disciplines } from "../disciplines";
+import { useT } from "../i18n";
 import { NO_TEAM, useView } from "../store";
 
 const sortedRoles = [...roles].sort(compareRoles);
@@ -24,6 +25,7 @@ function flattenTeams(nodes: TeamTreeNode[]): Role[] {
 const teamOrder = flattenTeams(teamTree);
 
 function TeamItem({ node, depth }: { node: TeamTreeNode; depth: number }) {
+  const { lang } = useT();
   const { libraryTeamId, setLibraryTeam } = useView();
   const active = libraryTeamId === node.team.id;
   return (
@@ -41,7 +43,7 @@ function TeamItem({ node, depth }: { node: TeamTreeNode; depth: number }) {
           className="h-2 w-2 shrink-0 rounded-full"
           style={{ backgroundColor: disciplineColor(node.team.discipline) }}
         />
-        <span className="flex-1 truncate">{pickText(node.team.name, "ko")}</span>
+        <span className="flex-1 truncate">{pickText(node.team.name, lang)}</span>
         <span className={`text-xs ${active ? "text-slate-300" : "text-slate-400"}`}>
           {node.totalMemberCount}
         </span>
@@ -58,10 +60,11 @@ function TeamItem({ node, depth }: { node: TeamTreeNode; depth: number }) {
 }
 
 function RoleCard({ role }: { role: Role }) {
+  const { t, lang } = useT();
   const { selectedRoleId, selectRole } = useView();
   const color = disciplineColor(role.discipline);
   const selected = selectedRoleId === role.id;
-  const next = (role.careerPaths ?? []).map((id) => pickText(rolesById.get(id)?.name, "ko"));
+  const next = (role.careerPaths ?? []).map((id) => pickText(rolesById.get(id)?.name, lang));
 
   return (
     <button
@@ -81,26 +84,31 @@ function RoleCard({ role }: { role: Role }) {
       <div className="min-w-0">
         <div className="flex items-baseline gap-2">
           <h3 className="truncate text-base font-semibold text-slate-900">
-            {pickText(role.name, "ko")}
+            {pickText(role.name, lang)}
           </h3>
           <span className="shrink-0 text-xs font-medium" style={{ color }}>
             {disciplineLabel(role.discipline)}
           </span>
         </div>
-        <p className="truncate text-xs text-slate-500">{role.name.en}</p>
+        <p className="truncate text-xs text-slate-500">{role.name[lang === "ko" ? "en" : "ko"]}</p>
       </div>
       <p className="line-clamp-2 text-sm leading-relaxed text-slate-600">
-        {pickText(role.summary, "ko")}
+        {pickText(role.summary, lang)}
       </p>
       <div className="mt-auto flex flex-wrap gap-x-3 gap-y-1 pt-1 text-xs text-slate-500">
-        {role.collaborates?.length ? <span>협업 {role.collaborates.length}</span> : null}
-        {next.length ? <span className="truncate">다음 직무 → {next.join(", ")}</span> : null}
+        {role.collaborates?.length ? (
+          <span>{t("library.collaborations", { count: role.collaborates.length })}</span>
+        ) : null}
+        {next.length ? (
+          <span className="truncate">{t("library.nextRoles", { names: next.join(", ") })}</span>
+        ) : null}
       </div>
     </button>
   );
 }
 
 export function RoleLibrary() {
+  const { t, lang } = useT();
   const {
     libraryQuery,
     libraryTeamId,
@@ -163,10 +171,12 @@ export function RoleLibrary() {
               : "text-slate-700 hover:bg-slate-100",
           ].join(" ")}
         >
-          <span>전체 역할</span>
+          <span>{t("library.allRoles")}</span>
           <span className="text-xs opacity-70">{individualRoles.length}</span>
         </button>
-        <h2 className="mt-4 mb-1 px-2 text-xs font-semibold text-slate-500">팀</h2>
+        <h2 className="mt-4 mb-1 px-2 text-xs font-semibold text-slate-500">
+          {t("library.teams")}
+        </h2>
         <ul className="space-y-0.5">
           {teamTree.map((node) => (
             <TeamItem key={node.team.id} node={node} depth={0} />
@@ -184,7 +194,7 @@ export function RoleLibrary() {
                 ].join(" ")}
               >
                 <span className="h-2 w-2 shrink-0 rounded-full bg-slate-300" />
-                <span className="flex-1 truncate">소속 팀 없음</span>
+                <span className="flex-1 truncate">{t("library.noTeam")}</span>
                 <span className="text-xs opacity-70">{noTeamCount}</span>
               </button>
             </li>
@@ -199,18 +209,20 @@ export function RoleLibrary() {
               type="search"
               value={libraryQuery}
               onChange={(e) => setLibraryQuery(e.target.value)}
-              placeholder="이름, 영문명, 별칭, 설명으로 검색"
-              aria-label="역할 라이브러리 검색"
+              placeholder={t("library.searchPlaceholder")}
+              aria-label={t("library.searchLabel")}
               className="w-72 rounded-md border border-slate-200 px-3 py-1.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none"
             />
-            <span className="text-sm text-slate-500">{filtered.length}개 역할</span>
+            <span className="text-sm text-slate-500">
+              {t("library.roleCount", { count: filtered.length })}
+            </span>
             {hasFilters ? (
               <button
                 type="button"
                 onClick={clearLibraryFilters}
                 className="text-sm text-slate-600 underline hover:text-slate-900"
               >
-                필터 초기화
+                {t("library.clearFilters")}
               </button>
             ) : null}
           </div>
@@ -246,7 +258,7 @@ export function RoleLibrary() {
                         style={{ backgroundColor: disciplines[d].color }}
                       />
                     ) : null}
-                    {disciplines[d].label}
+                    {disciplineLabel(d)}
                     <span className={active ? "text-white/80" : "text-slate-400"}>
                       {disciplineCounts.get(d)}
                     </span>
@@ -258,13 +270,13 @@ export function RoleLibrary() {
 
         <div className="flex-1 space-y-8 overflow-y-auto bg-slate-50 px-6 py-6">
           {sections.length === 0 ? (
-            <p className="py-16 text-center text-sm text-slate-500">조건에 맞는 역할이 없어요.</p>
+            <p className="py-16 text-center text-sm text-slate-500">{t("library.empty")}</p>
           ) : (
             sections.map(({ id, team, roles: sectionRoles }) => (
               <section key={id} className="space-y-3">
                 <header className="flex items-baseline gap-2">
                   {id === NO_TEAM ? (
-                    <h2 className="text-sm font-semibold text-slate-700">소속 팀 없음</h2>
+                    <h2 className="text-sm font-semibold text-slate-700">{t("library.noTeam")}</h2>
                   ) : (
                     <button
                       type="button"
@@ -272,7 +284,7 @@ export function RoleLibrary() {
                       className="text-sm font-semibold text-slate-700 hover:underline"
                     >
                       {[...teamPath(team, rolesById), team]
-                        .map((t) => pickText(t.name, "ko"))
+                        .map((t) => pickText(t.name, lang))
                         .join(" › ")}
                     </button>
                   )}

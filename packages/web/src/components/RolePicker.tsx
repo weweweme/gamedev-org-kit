@@ -2,6 +2,7 @@ import { pickText, roleMatches } from "@gamedev-org-kit/core";
 import { useMemo, useState } from "react";
 import { compareRoles, roles } from "../data";
 import { disciplineColor, disciplineLabel } from "../disciplines";
+import { useT } from "../i18n";
 
 const sortedRoles = [...roles].sort(compareRoles);
 
@@ -24,6 +25,7 @@ export function RolePicker({
   onPick: (roleId: string) => void;
   onCancel: () => void;
 }) {
+  const { t, lang } = useT();
   const [query, setQuery] = useState("");
   const matches = useMemo(
     () =>
@@ -48,8 +50,8 @@ export function RolePicker({
             if (e.key === "Escape") onCancel();
             if (e.key === "Enter" && matches[0]) onPick(matches[0].id);
           }}
-          placeholder="역할 검색 후 선택"
-          aria-label="추가할 역할 검색"
+          placeholder={t("picker.placeholder")}
+          aria-label={t("picker.label")}
           className="min-w-0 flex-1 rounded-md border border-slate-200 px-2.5 py-1.5 text-sm focus:border-slate-400 focus:outline-none"
         />
         <button
@@ -57,7 +59,7 @@ export function RolePicker({
           onClick={onCancel}
           className="rounded-md px-2 py-1 text-sm text-slate-500 hover:bg-slate-100"
         >
-          취소
+          {t("common.cancel")}
         </button>
       </div>
       <ul className="max-h-64 overflow-y-auto">
@@ -73,16 +75,16 @@ export function RolePicker({
                 style={{ backgroundColor: disciplineColor(role.discipline) }}
               />
               <span className={`flex-1 truncate ${role.isGroup ? "font-semibold" : ""}`}>
-                {pickText(role.name, "ko")}
+                {pickText(role.name, lang)}
               </span>
               <span className="shrink-0 text-xs text-slate-400">
-                {role.isGroup ? "팀" : disciplineLabel(role.discipline)}
+                {role.isGroup ? t("common.team") : disciplineLabel(role.discipline)}
               </span>
             </button>
           </li>
         ))}
         {matches.length === 0 ? (
-          <li className="px-2 py-3 text-sm text-slate-500">일치하는 역할이 없어요.</li>
+          <li className="px-2 py-3 text-sm text-slate-500">{t("picker.empty")}</li>
         ) : null}
       </ul>
     </div>

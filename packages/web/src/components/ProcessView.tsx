@@ -2,22 +2,11 @@ import { pickText } from "@gamedev-org-kit/core";
 import type { Phase, PhaseRole } from "@gamedev-org-kit/schema";
 import { processes, rolesById } from "../data";
 import { disciplineColor } from "../disciplines";
+import { useT } from "../i18n";
 import { useView } from "../store";
 
-const styleLabel = {
-  sequential: "순차형",
-  iterative: "반복형",
-  flow: "흐름형",
-  hybrid: "혼합형",
-} as const;
-
-const involvementLabel: Record<PhaseRole["involvement"], string> = {
-  lead: "주도",
-  core: "전담",
-  support: "지원",
-};
-
 function RoleChip({ role: id, involvement }: PhaseRole) {
+  const { t, lang } = useT();
   const selectRole = useView((s) => s.selectRole);
   const role = rolesById.get(id);
   const color = disciplineColor(role?.discipline);
@@ -31,15 +20,16 @@ function RoleChip({ role: id, involvement }: PhaseRole) {
         involvement === "support" ? "border-dashed text-slate-500" : "text-slate-700",
       ].join(" ")}
       style={{ borderColor: involvement === "lead" ? color : undefined }}
-      title={involvementLabel[involvement]}
+      title={t(`process.involvement.${involvement}`)}
     >
       <span className="h-2 w-2 rounded-full" style={{ backgroundColor: color }} />
-      {pickText(role?.name, "ko") || id}
+      {pickText(role?.name, lang) || id}
     </button>
   );
 }
 
 function PhaseCard({ phase, index }: { phase: Phase; index: number }) {
+  const { t, lang } = useT();
   const byInvolvement = (level: PhaseRole["involvement"]) =>
     (phase.roles ?? []).filter((r) => r.involvement === level);
 
@@ -52,13 +42,13 @@ function PhaseCard({ phase, index }: { phase: Phase; index: number }) {
           </span>
           {phase.repeats ? (
             <span className="rounded-full bg-indigo-50 px-2 py-0.5 font-medium text-indigo-700">
-              ↻ 반복
+              {t("process.repeats")}
             </span>
           ) : null}
-          {phase.typicalDuration ? <span>{pickText(phase.typicalDuration, "ko")}</span> : null}
+          {phase.typicalDuration ? <span>{pickText(phase.typicalDuration, lang)}</span> : null}
         </div>
-        <h3 className="text-base font-semibold text-slate-900">{pickText(phase.name, "ko")}</h3>
-        <p className="text-sm leading-relaxed text-slate-600">{pickText(phase.goal, "ko")}</p>
+        <h3 className="text-base font-semibold text-slate-900">{pickText(phase.name, lang)}</h3>
+        <p className="text-sm leading-relaxed text-slate-600">{pickText(phase.goal, lang)}</p>
       </header>
 
       {phase.roles?.length ? (
@@ -66,7 +56,9 @@ function PhaseCard({ phase, index }: { phase: Phase; index: number }) {
           {(["lead", "core", "support"] as const).map((level) =>
             byInvolvement(level).length ? (
               <div key={level} className="flex flex-wrap items-center gap-1.5">
-                <span className="w-8 text-xs text-slate-400">{involvementLabel[level]}</span>
+                <span className="w-14 shrink-0 text-xs text-slate-400">
+                  {t(`process.involvement.${level}`)}
+                </span>
                 {byInvolvement(level).map((r) => (
                   <RoleChip key={r.role} {...r} />
                 ))}
@@ -78,10 +70,10 @@ function PhaseCard({ phase, index }: { phase: Phase; index: number }) {
 
       {phase.deliverables?.length ? (
         <div className="space-y-1">
-          <h4 className="text-xs font-semibold text-slate-500">산출물</h4>
+          <h4 className="text-xs font-semibold text-slate-500">{t("process.deliverables")}</h4>
           <ul className="list-disc space-y-0.5 pl-5 text-sm text-slate-700">
             {phase.deliverables.map((d) => (
-              <li key={pickText(d, "ko")}>{pickText(d, "ko")}</li>
+              <li key={pickText(d, lang)}>{pickText(d, lang)}</li>
             ))}
           </ul>
         </div>
@@ -90,14 +82,18 @@ function PhaseCard({ phase, index }: { phase: Phase; index: number }) {
       {phase.gate ? (
         <div className="mt-auto space-y-1 rounded-lg bg-emerald-50 px-3 py-2">
           <h4 className="text-xs font-semibold text-emerald-800">
-            게이트
+            {t("process.gate")}
             {phase.gate.decidedBy?.length
-              ? ` · ${phase.gate.decidedBy.map((id) => pickText(rolesById.get(id)?.name, "ko")).join(", ")} 결정`
+              ? t("process.decidedBy", {
+                  names: phase.gate.decidedBy
+                    .map((id) => pickText(rolesById.get(id)?.name, lang))
+                    .join(", "),
+                })
               : ""}
           </h4>
           <ul className="space-y-0.5 text-sm text-emerald-900">
             {phase.gate.criteria.map((c) => (
-              <li key={pickText(c, "ko")}>✓ {pickText(c, "ko")}</li>
+              <li key={pickText(c, lang)}>✓ {pickText(c, lang)}</li>
             ))}
           </ul>
         </div>
@@ -107,6 +103,7 @@ function PhaseCard({ phase, index }: { phase: Phase; index: number }) {
 }
 
 export function ProcessView() {
+  const { t, lang } = useT();
   const { processId, setProcess } = useView();
   const process = processes.find((p) => p.id === processId);
 
@@ -125,7 +122,7 @@ export function ProcessView() {
                 : "bg-slate-100 text-slate-700 hover:bg-slate-200",
             ].join(" ")}
           >
-            {pickText(p.name, "ko")}
+            {pickText(p.name, lang)}
           </button>
         ))}
       </div>
@@ -135,32 +132,32 @@ export function ProcessView() {
           <div className="space-y-2 px-6 pt-6">
             <div className="flex items-center gap-2">
               <h2 className="text-xl font-semibold text-slate-900">
-                {pickText(process.name, "ko")}
+                {pickText(process.name, lang)}
               </h2>
               <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs text-slate-700">
-                {styleLabel[process.style]}
+                {t(`process.style.${process.style}`)}
               </span>
             </div>
             <p className="max-w-3xl text-sm leading-relaxed text-slate-600">
-              {pickText(process.summary, "ko")}
+              {pickText(process.summary, lang)}
             </p>
             <div className="grid max-w-3xl gap-4 pt-2 text-sm md:grid-cols-2">
               {process.bestFor?.length ? (
                 <div>
-                  <h3 className="text-xs font-semibold text-slate-500">잘 맞는 경우</h3>
+                  <h3 className="text-xs font-semibold text-slate-500">{t("process.bestFor")}</h3>
                   <ul className="list-disc pl-5 text-slate-700">
                     {process.bestFor.map((t) => (
-                      <li key={pickText(t, "ko")}>{pickText(t, "ko")}</li>
+                      <li key={pickText(t, lang)}>{pickText(t, lang)}</li>
                     ))}
                   </ul>
                 </div>
               ) : null}
               {process.tradeoffs?.length ? (
                 <div>
-                  <h3 className="text-xs font-semibold text-slate-500">주의할 점</h3>
+                  <h3 className="text-xs font-semibold text-slate-500">{t("process.tradeoffs")}</h3>
                   <ul className="list-disc pl-5 text-slate-700">
                     {process.tradeoffs.map((t) => (
-                      <li key={pickText(t, "ko")}>{pickText(t, "ko")}</li>
+                      <li key={pickText(t, lang)}>{pickText(t, lang)}</li>
                     ))}
                   </ul>
                 </div>
