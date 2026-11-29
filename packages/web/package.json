@@ -16,6 +16,7 @@
     "@gamedev-org-kit/core": "workspace:*",
     "@gamedev-org-kit/schema": "workspace:*",
     "@xyflow/react": "^13.0.3",
+    "browser-fs-access": "^0.39.0",
     "elkjs": "^0.12.2",
     "idb": "^8.0.4",
     "react": "^19.3.1",

@@ -16,6 +16,14 @@ export {
   updateNode,
 } from "./edit";
 export {
+  checkOrg,
+  ORG_SCHEMA_URL,
+  type OrgCheck,
+  type ParseResult,
+  parseOrgYaml,
+  serializeOrg,
+} from "./org-file";
+export {
   buildOrgView,
   type DetailLevel,
   type OrgView,

@@ -267,7 +267,8 @@ function DocEditor({ org }: { org: Org }) {
       </Field>
       <p className="text-sm leading-relaxed text-slate-600">
         노드를 클릭하면 역할, 표시 이름, 수준, 인원 수를 고치거나 하위 노드를 추가할 수 있어요. 변경
-        사항은 이 브라우저에 자동 저장돼요.
+        사항은 이 브라우저에 자동 저장되지만, 다른 기기에서 열거나 오래 보관하려면 저장(Ctrl+S)으로
+        YAML 파일을 남겨 두세요.
       </p>
       <button
         type="button"

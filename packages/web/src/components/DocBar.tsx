@@ -2,6 +2,7 @@ import { copyOrg, createBlankOrg, pickText } from "@gamedev-org-kit/core";
 import { useCurrentOrg } from "../currentOrg";
 import { orgs } from "../data";
 import { redo, undo, uniqueDocId, useCanRedo, useCanUndo, useDocs } from "../docStore";
+import { openOrgFile, saveOrg, useHasUnsavedChanges } from "../files";
 import { useView } from "../store";
 
 const buttonClass =
@@ -16,6 +17,7 @@ export function DocBar() {
   const { org, editable } = useCurrentOrg();
   const canUndo = useCanUndo();
   const canRedo = useCanRedo();
+  const unsaved = useHasUnsavedChanges(orgId);
 
   const takenIds = [...orgs.map((o) => o.id), ...Object.keys(docs)];
 
@@ -129,6 +131,44 @@ export function DocBar() {
       ) : null}
 
       <div className="ml-auto flex items-center gap-2">
+        {editable && unsaved ? (
+          <span
+            className="text-xs text-amber-700"
+            title="자동 저장된 초안은 이 브라우저에만 있어요"
+          >
+            파일로 저장 안 됨
+          </span>
+        ) : null}
+        {org && editable ? (
+          <>
+            <button
+              type="button"
+              onClick={() => void saveOrg(org)}
+              className="rounded-md bg-slate-900 px-2.5 py-1 font-medium text-white hover:bg-slate-700"
+              title="Ctrl+S"
+            >
+              저장
+            </button>
+            <button
+              type="button"
+              onClick={() => void saveOrg(org, { saveAs: true })}
+              className={buttonClass}
+            >
+              다른 이름으로 저장
+            </button>
+          </>
+        ) : org ? (
+          <button
+            type="button"
+            onClick={() => void saveOrg(org, { saveAs: true })}
+            className={buttonClass}
+          >
+            YAML 내보내기
+          </button>
+        ) : null}
+        <button type="button" onClick={() => void openOrgFile()} className={buttonClass}>
+          열기
+        </button>
         <button type="button" onClick={startBlank} className={buttonClass}>
           새 빈 조직도
         </button>

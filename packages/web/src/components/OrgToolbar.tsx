@@ -4,6 +4,7 @@ import { disciplines } from "../disciplines";
 import { useView } from "../store";
 import { useOrgViews } from "../useOrgView";
 import { DocBar } from "./DocBar";
+import { NoticeBanner } from "./NoticeBanner";
 
 export function OrgToolbar() {
   const { detail, variantId, query, setDetail, setVariant, setQuery, setCollapsed } = useView();
@@ -30,6 +31,7 @@ export function OrgToolbar() {
   return (
     <div className="flex flex-col gap-2 border-b border-slate-200 bg-white px-6 py-3 text-sm">
       <DocBar />
+      <NoticeBanner />
       <div className="flex flex-wrap items-center gap-3">
         <fieldset className="inline-flex rounded-lg bg-slate-100 p-0.5">
           <legend className="sr-only">보기 수준</legend>

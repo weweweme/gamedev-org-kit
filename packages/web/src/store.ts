@@ -6,6 +6,12 @@ import { orgs, processes } from "./data";
 export type Tab = "org" | "library" | "process";
 export type Mode = "view" | "edit";
 
+export interface Notice {
+  kind: "success" | "warning" | "error";
+  title: string;
+  details?: string[];
+}
+
 /** Library team filter: a team role id, NO_TEAM for roles without memberOf, or undefined for all. */
 export const NO_TEAM = "__none__";
 
@@ -25,6 +31,8 @@ interface ViewState {
   collapsed: ReadonlySet<string>;
   /** Org chart search text. */
   query: string;
+  /** Message shown under the toolbar (file results, validation problems). */
+  notice: Notice | undefined;
   /** Role library filters. */
   libraryQuery: string;
   libraryTeamId: string | undefined;
@@ -40,6 +48,7 @@ interface ViewState {
   toggleCollapsed: (nodeId: string) => void;
   setCollapsed: (nodeIds: Iterable<string>) => void;
   setQuery: (query: string) => void;
+  setNotice: (notice: Notice | undefined) => void;
   setLibraryQuery: (query: string) => void;
   setLibraryTeam: (teamId: string | undefined) => void;
   toggleLibraryDiscipline: (discipline: Discipline) => void;
@@ -57,6 +66,7 @@ export const useView = create<ViewState>((set) => ({
   selectedNodeId: undefined,
   collapsed: new Set(),
   query: "",
+  notice: undefined,
   libraryQuery: "",
   libraryTeamId: undefined,
   libraryDisciplines: new Set(),
@@ -85,6 +95,7 @@ export const useView = create<ViewState>((set) => ({
     }),
   setCollapsed: (nodeIds) => set({ collapsed: new Set(nodeIds) }),
   setQuery: (query) => set({ query }),
+  setNotice: (notice) => set({ notice }),
   setLibraryQuery: (libraryQuery) => set({ libraryQuery }),
   setLibraryTeam: (libraryTeamId) => set({ libraryTeamId }),
   toggleLibraryDiscipline: (discipline) =>
