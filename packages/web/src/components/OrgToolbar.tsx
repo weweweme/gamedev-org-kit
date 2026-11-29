@@ -1,13 +1,13 @@
 import { pickText } from "@gamedev-org-kit/core";
-import { orgs } from "../data";
+import { useCurrentOrg } from "../currentOrg";
 import { disciplines } from "../disciplines";
 import { useView } from "../store";
 import { useOrgViews } from "../useOrgView";
+import { DocBar } from "./DocBar";
 
 export function OrgToolbar() {
-  const { orgId, detail, variantId, query, setDetail, setVariant, setQuery, setCollapsed } =
-    useView();
-  const org = orgs.find((o) => o.id === orgId);
+  const { detail, variantId, query, setDetail, setVariant, setQuery, setCollapsed } = useView();
+  const { org } = useCurrentOrg();
   const { full, matchIds, detailedOnlyMatchCount } = useOrgViews();
 
   // "팀 단위": fold every node whose children are all individual roles (leaves),
@@ -29,6 +29,7 @@ export function OrgToolbar() {
 
   return (
     <div className="flex flex-col gap-2 border-b border-slate-200 bg-white px-6 py-3 text-sm">
+      <DocBar />
       <div className="flex flex-wrap items-center gap-3">
         <fieldset className="inline-flex rounded-lg bg-slate-100 p-0.5">
           <legend className="sr-only">보기 수준</legend>
