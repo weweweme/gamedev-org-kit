@@ -1,4 +1,4 @@
-import { buildOrgView, pickText } from "@gamedev-org-kit/core";
+import { pickText } from "@gamedev-org-kit/core";
 import {
   Background,
   Controls,
@@ -9,10 +9,11 @@ import {
   useReactFlow,
 } from "@xyflow/react";
 import { useEffect, useMemo, useState } from "react";
-import { orgs, rolesById } from "../data";
+import { orgs } from "../data";
 import { disciplineColor } from "../disciplines";
 import { layoutOrg, ROOT_ID } from "../layout";
 import { useView } from "../store";
+import { useOrgViews } from "../useOrgView";
 import { type RoleFlowNode, RoleNode } from "./RoleNode";
 import { type RootFlowNode, RootNode } from "./RootNode";
 
@@ -23,28 +24,39 @@ const nodeTypes: NodeTypes = { role: RoleNode, root: RootNode };
 const edgeStyle = { stroke: "#cbd5e1", strokeWidth: 1.5 };
 
 export function OrgChart() {
-  const { orgId, detail, variantId, selectedNodeId, selectRole } = useView();
+  const { orgId, query, selectedNodeId, selectRole } = useView();
   const org = orgs.find((o) => o.id === orgId);
   const { fitView } = useReactFlow();
-
-  const view = useMemo(
-    () => (org ? buildOrgView(org, rolesById, { detail, variantId }) : { nodes: [], edges: [] }),
-    [org, detail, variantId],
-  );
+  const { view, matchIds } = useOrgViews();
 
   const [positions, setPositions] = useState<Map<string, { x: number; y: number }>>(new Map());
 
   useEffect(() => {
     let cancelled = false;
     layoutOrg(view).then((next) => {
-      if (cancelled) return;
-      setPositions(next);
-      requestAnimationFrame(() => fitView({ padding: 0.08, maxZoom: 1, duration: 300 }));
+      if (!cancelled) setPositions(next);
     });
     return () => {
       cancelled = true;
     };
-  }, [view, fitView]);
+  }, [view]);
+
+  // Fit to search matches when there are any, else to the whole chart.
+  const matchKey = matchIds.join(",");
+  useEffect(() => {
+    if (positions.size === 0) return;
+    const ids = matchKey ? matchKey.split(",") : [];
+    const frame = requestAnimationFrame(() => {
+      if (ids.length > 0) {
+        fitView({ nodes: ids.map((id) => ({ id })), padding: 0.4, maxZoom: 1, duration: 300 });
+      } else {
+        fitView({ padding: 0.08, maxZoom: 1, duration: 300 });
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [positions, matchKey, fitView]);
+
+  const matchSet = useMemo(() => new Set(matchIds), [matchIds]);
 
   const nodes: FlowNode[] = useMemo(() => {
     if (positions.size === 0) return [];
@@ -56,18 +68,23 @@ export function OrgChart() {
       draggable: false,
       selectable: false,
     };
+    const searching = query.trim().length > 0;
     const roleNodes: RoleFlowNode[] = view.nodes
       .filter((node) => positions.has(node.id))
       .map((node) => ({
         id: node.id,
         type: "role",
         position: positions.get(node.id) ?? { x: 0, y: 0 },
-        data: { ...node, selected: node.id === selectedNodeId },
+        data: {
+          ...node,
+          selected: node.id === selectedNodeId,
+          search: searching ? (matchSet.has(node.id) ? "match" : "dim") : undefined,
+        },
         draggable: false,
         connectable: false,
       }));
     return [root, ...roleNodes];
-  }, [view, positions, selectedNodeId, org]);
+  }, [view, positions, selectedNodeId, org, query, matchSet]);
 
   const edges: Edge[] = useMemo(
     () => [

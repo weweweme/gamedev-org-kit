@@ -1,74 +1,16 @@
 import { pickText } from "@gamedev-org-kit/core";
 import { ReactFlowProvider } from "@xyflow/react";
 import { OrgChart } from "./components/OrgChart";
+import { OrgToolbar } from "./components/OrgToolbar";
 import { ProcessView } from "./components/ProcessView";
 import { RolePanel } from "./components/RolePanel";
 import { orgs } from "./data";
-import { disciplines } from "./disciplines";
 import { type Tab, useView } from "./store";
 
 const tabs: { id: Tab; label: string }[] = [
   { id: "org", label: "조직도" },
   { id: "process", label: "개발 프로세스" },
 ];
-
-function OrgToolbar() {
-  const { orgId, detail, variantId, setDetail, setVariant } = useView();
-  const org = orgs.find((o) => o.id === orgId);
-  return (
-    <div className="flex flex-wrap items-center gap-3 border-b border-slate-200 bg-white px-6 py-3 text-sm">
-      <fieldset className="inline-flex rounded-lg bg-slate-100 p-0.5">
-        <legend className="sr-only">보기 수준</legend>
-        {(["simple", "detailed"] as const).map((level) => (
-          <button
-            key={level}
-            type="button"
-            onClick={() => setDetail(level)}
-            className={[
-              "rounded-md px-3 py-1",
-              detail === level ? "bg-white font-medium text-slate-900 shadow-sm" : "text-slate-600",
-            ].join(" ")}
-          >
-            {level === "simple" ? "간편" : "세부"}
-          </button>
-        ))}
-      </fieldset>
-
-      {org?.variants?.length ? (
-        <label className="flex items-center gap-2 text-slate-600">
-          구조
-          <select
-            value={variantId ?? ""}
-            onChange={(e) => setVariant(e.target.value || undefined)}
-            className="rounded-md border border-slate-200 bg-white px-2 py-1 text-slate-800"
-          >
-            <option value="">기본</option>
-            {org.variants.map((v) => (
-              <option key={v.id} value={v.id}>
-                {pickText(v.name, "ko")}
-              </option>
-            ))}
-          </select>
-        </label>
-      ) : null}
-
-      {variantId ? (
-        <span className="text-xs text-slate-500">
-          {pickText(org?.variants?.find((v) => v.id === variantId)?.description, "ko")}
-        </span>
-      ) : null}
-
-      <div className="ml-auto hidden flex-wrap gap-x-3 gap-y-1 lg:flex">
-        {Object.entries(disciplines).map(([id, d]) => (
-          <span key={id} className="inline-flex items-center gap-1 text-xs text-slate-500">
-            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: d.color }} />
-            {d.label}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 export function App() {
   const { tab, setTab, selectedRoleId } = useView();
