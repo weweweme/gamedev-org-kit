@@ -143,6 +143,10 @@ export const ko = {
   },
   editor: {
     editNode: "노드 편집",
+    dragHint:
+      "노드를 끌어 다른 노드 위에 놓으면 그 아래로 옮겨진다. 회사 노드에 놓으면 최상위가 된다.",
+    moved: "{{node}}을(를) {{parent}} 아래로 옮겼다. Ctrl+Z로 되돌릴 수 있다.",
+    movedTop: "{{node}}을(를) 최상위로 옮겼다. Ctrl+Z로 되돌릴 수 있다.",
     editChart: "조직도 편집",
     deselect: "선택 해제",
     role: "역할",
