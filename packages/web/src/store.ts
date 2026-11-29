@@ -23,6 +23,8 @@ interface ViewState {
   detail: DetailLevel;
   variantId: string | undefined;
   processId: string;
+  /** Org chart applied to the process view to find gaps (template or user doc id). */
+  fitOrgId: string | undefined;
   /** Role shown in the side panel. */
   selectedRoleId: string | undefined;
   /** Org node that was clicked, for node-specific notes. */
@@ -44,6 +46,7 @@ interface ViewState {
   setDetail: (detail: DetailLevel) => void;
   setVariant: (variantId: string | undefined) => void;
   setProcess: (processId: string) => void;
+  setFitOrg: (orgId: string | undefined) => void;
   selectRole: (roleId: string | undefined, nodeId?: string) => void;
   toggleCollapsed: (nodeId: string) => void;
   setCollapsed: (nodeIds: Iterable<string>) => void;
@@ -62,6 +65,7 @@ export const useView = create<ViewState>((set) => ({
   detail: "simple",
   variantId: undefined,
   processId: processes.find((p) => p.id === "milestone")?.id ?? processes[0]?.id ?? "",
+  fitOrgId: undefined,
   selectedRoleId: undefined,
   selectedNodeId: undefined,
   collapsed: new Set(),
@@ -85,6 +89,7 @@ export const useView = create<ViewState>((set) => ({
   setDetail: (detail) => set({ detail }),
   setVariant: (variantId) => set({ variantId }),
   setProcess: (processId) => set({ processId }),
+  setFitOrg: (fitOrgId) => set({ fitOrgId }),
   selectRole: (selectedRoleId, selectedNodeId) => set({ selectedRoleId, selectedNodeId }),
   toggleCollapsed: (nodeId) =>
     set(({ collapsed }) => {
