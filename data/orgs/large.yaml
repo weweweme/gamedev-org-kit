@@ -57,7 +57,12 @@ nodes:
             level: simple
             children:
               - { id: character-sheet, role: character-sheet-artist, level: detailed, headcount: 3 }
-              - { id: character-illustration, role: character-illustrator, level: detailed, headcount: 2 }
+              - {
+                  id: character-illustration,
+                  role: character-illustrator,
+                  level: detailed,
+                  headcount: 2,
+                }
               - id: character-body
                 role: character-modeler
                 level: detailed
