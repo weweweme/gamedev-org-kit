@@ -5,6 +5,7 @@ import { redo, undo, uniqueDocId, useCanRedo, useCanUndo, useDocs } from "../doc
 import { openOrgFile, saveOrg, useHasUnsavedChanges } from "../files";
 import { useT } from "../i18n";
 import { useView } from "../store";
+import { ShareButton } from "./ShareButton";
 
 const buttonClass =
   "rounded-md border border-slate-200 px-2.5 py-1 text-slate-700 hover:bg-slate-100 disabled:opacity-40";
@@ -140,6 +141,7 @@ export function DocBar() {
         ) : null}
         {org && editable ? (
           <>
+            <ShareButton org={org} />
             <button
               type="button"
               onClick={() => void saveOrg(org)}

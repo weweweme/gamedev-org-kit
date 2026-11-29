@@ -171,6 +171,22 @@ export const ko = {
       "이름은 이 브라우저와 저장한 조직도 파일에 들어가요. 파일을 공개하기 전에는 지워 주세요.",
     inPosition: "이 자리의 사람",
   },
+  share: {
+    button: "공유 링크",
+    explain:
+      "조직도 전체가 링크 안에 들어가요. 서버에 올라가지 않고, 링크를 연 사람의 '내 조직도'에 사본으로 추가돼요.",
+    includePeople: "사람 이름 포함",
+    includePeopleHint: "기본은 빼고 공유해요. 링크를 받은 누구나 이름을 볼 수 있어요.",
+    urlLabel: "공유 링크",
+    length: "링크 길이 {{count}}자",
+    tooLong: "일부 메신저에서 잘릴 수 있어요. 이럴 땐 YAML 파일로 보내 주세요.",
+    copy: "링크 복사",
+    copied: "복사했어요",
+    broken: "공유 링크를 열 수 없어요. 링크가 잘렸거나 손상됐을 수 있어요.",
+    imported: "공유받은 '{{name}}'을(를) 내 조직도에 추가했어요. 필요 없으면 삭제하면 돼요.",
+    alreadyHave: "공유받은 '{{name}}'은(는) 이미 내 조직도에 있어서 그걸 열었어요.",
+    importedWithUnknownRoles: "공유받은 '{{name}}'을(를) 추가했지만 알 수 없는 역할이 있어요",
+  },
   picker: {
     placeholder: "역할 검색 후 선택",
     label: "추가할 역할 검색",

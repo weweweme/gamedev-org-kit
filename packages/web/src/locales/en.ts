@@ -173,6 +173,22 @@ export const en: Translation = {
       "Names are stored in this browser and in chart files you save. Remove them before publishing a file.",
     inPosition: "People in this position",
   },
+  share: {
+    button: "Share link",
+    explain:
+      "The whole chart goes inside the link. Nothing is uploaded; whoever opens it gets a copy in My charts.",
+    includePeople: "Include people's names",
+    includePeopleHint: "Left out by default. Anyone with the link can see the names.",
+    urlLabel: "Share link",
+    length: "{{count}} characters",
+    tooLong: "Some chat apps may cut it. Send the YAML file instead.",
+    copy: "Copy link",
+    copied: "Copied",
+    broken: "Couldn't open the share link. It may be cut off or damaged.",
+    imported: "Added the shared chart '{{name}}' to My charts. Delete it if you don't need it.",
+    alreadyHave: "You already have the shared chart '{{name}}', so it was opened.",
+    importedWithUnknownRoles: "Added the shared chart '{{name}}', but it uses unknown roles",
+  },
   picker: {
     placeholder: "Search and pick a role",
     label: "Search a role to add",
