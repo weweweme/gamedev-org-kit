@@ -137,6 +137,9 @@ export const ko = {
       title: "단계별 투입 인원",
       note: "단계에 필요한 역할을 맡은 노드의 인원을 더했다. 겸임과 빈자리는 인원에 넣지 않는다.",
       estimated: "인원이 적히지 않은 노드는 1명으로 셌다.",
+      optional: "선택·외주",
+      plusOptional: "+ 선택 {{count}}",
+      optionalNote: "선택 노드(외주·나중에 뽑을 자리)는 빗금으로 따로 보여 준다.",
     },
   },
   customRoles: {

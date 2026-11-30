@@ -23,6 +23,12 @@ test("a solo chart covers roles through extra hats", async ({ page }) => {
   await page.getByLabel("적용할 조직도").selectOption("solo");
   await expect(page.getByText("1인 개발 (1명 + 외주) 기준 점검")).toBeVisible();
   await expect(page.locator('[title*="1인 개발자 (함께 맡음)"]').first()).toBeVisible();
+  // The solo dev is the whole core team in every phase; contractors are counted apart.
+  const chart = page.locator("section", { hasText: "단계별 투입 인원" });
+  const release = chart.getByRole("listitem").filter({ hasText: "출시 준비" });
+  await expect(release).toContainText("1명");
+  await expect(release).toContainText("+ 선택");
+  await expect(chart.getByTestId("optional-segment").first()).toBeVisible();
 });
 
 test("edits a copy of a process and keeps it after reload", async ({ page }) => {

@@ -160,17 +160,22 @@ describe("phaseHeadcounts", () => {
   const [slice, empty] = phaseHeadcounts(fitProcessToOrg(process, org, rolesById), rolesById);
 
   it("sums people on holder nodes, counting nodes without headcount as one", () => {
-    // producer 1 (estimated) + system designer 3 + qa 1 (estimated); shared/missing add nobody
-    expect(slice).toMatchObject({ total: 5, estimatedNodes: 2 });
+    // producer 1 (estimated) + system designer 3; shared/missing add nobody
+    expect(slice).toMatchObject({ total: 4, estimatedNodes: 2 });
+  });
+
+  it("counts optional nodes apart from the core team", () => {
+    // qa 1 (estimated) sits on an optional node
+    expect(slice?.optional).toBe(1);
   });
 
   it("splits by involvement and discipline", () => {
-    expect(slice?.byInvolvement).toEqual({ lead: 1, core: 3, support: 1 });
-    expect(slice?.byDiscipline).toEqual({ leadership: 1, design: 3, qa: 1 });
+    expect(slice?.byInvolvement).toEqual({ lead: 1, core: 3, support: 0 });
+    expect(slice?.byDiscipline).toEqual({ leadership: 1, design: 3 });
   });
 
   it("returns zero for phases without roles", () => {
-    expect(empty).toMatchObject({ total: 0, estimatedNodes: 0 });
+    expect(empty).toMatchObject({ total: 0, optional: 0, estimatedNodes: 0 });
   });
 });
 
