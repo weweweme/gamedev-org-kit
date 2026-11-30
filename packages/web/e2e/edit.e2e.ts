@@ -15,6 +15,9 @@ test("adds a child node from the role picker and undoes it", async ({ page }) =>
   await expect(node(page, "이펙터")).toBeVisible();
   await page.getByRole("button", { name: "실행 취소" }).click();
   await expect(node(page, "이펙터")).toHaveCount(0);
+  // Nothing older to undo: the copy itself stays.
+  await expect(page.getByRole("button", { name: "실행 취소" })).toBeDisabled();
+  await expect(node(page, "대표 / PD")).toBeVisible();
 });
 
 test("creates a custom role from a typed name", async ({ page }) => {

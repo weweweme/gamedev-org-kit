@@ -51,3 +51,15 @@ export async function goToProcessTab(page: Page) {
   await page.getByRole("button", { name: "개발 프로세스" }).click();
   await expect(page.getByRole("button", { name: "마일스톤 기반" })).toBeVisible();
 }
+
+/**
+ * Removes the File System Access API so browser-fs-access falls back to a file input
+ * (open) and a download link (save), which Playwright can drive. Call before page.goto.
+ */
+export async function useLegacyFilePickers(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as Record<string, unknown>;
+    delete w.showOpenFilePicker;
+    delete w.showSaveFilePicker;
+  });
+}
