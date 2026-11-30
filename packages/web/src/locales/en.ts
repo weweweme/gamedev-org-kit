@@ -139,6 +139,10 @@ export const en: Translation = {
       title: "People per phase",
       note: "Sums the people on nodes holding the roles each phase needs. Shared roles and gaps add nobody.",
       estimated: "Nodes without a headcount count as one person.",
+      optional: "Optional / contract",
+      plusOptional: "+ {{count}} optional",
+      optionalNote:
+        "Optional nodes (contractors, later hires) are shown hatched and counted apart.",
     },
   },
   customRoles: {

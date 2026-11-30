@@ -13,6 +13,12 @@ const LEVEL_COLOR: Record<Involvement, string> = {
   support: "#a5b4fc",
 };
 
+/** Optional nodes (contractors, later hires): hatched outline, so the core team reads first. */
+const OPTIONAL_STYLE = {
+  backgroundImage: "repeating-linear-gradient(135deg, #c7d2fe 0 2px, transparent 2px 5px)",
+  border: "1px dashed #818cf8",
+};
+
 export function PhaseHeadcountChart({
   process,
   counts,
@@ -22,8 +28,9 @@ export function PhaseHeadcountChart({
 }) {
   const { t, lang } = useT();
   const [hovered, setHovered] = useState<string>();
-  const max = Math.max(1, ...counts.map((c) => c.total));
+  const max = Math.max(1, ...counts.map((c) => c.total + c.optional));
   const estimated = counts.some((c) => c.estimatedNodes > 0);
+  const anyOptional = counts.some((c) => c.optional > 0);
 
   return (
     <section className="max-w-5xl space-y-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
@@ -39,6 +46,12 @@ export function PhaseHeadcountChart({
               {t(`process.involvement.${level}`)}
             </span>
           ))}
+          {anyOptional ? (
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-sm" style={OPTIONAL_STYLE} />
+              {t("process.headcount.optional")}
+            </span>
+          ) : null}
         </div>
       </div>
 
@@ -59,7 +72,7 @@ export function PhaseHeadcountChart({
               <span className="w-40 shrink-0 truncate text-xs text-slate-600">
                 {index + 1}. {pickText(phase.name, lang)}
               </span>
-              <div className="flex h-4 flex-1 items-center">
+              <div className="flex h-4 flex-1 items-center gap-[2px]">
                 <div
                   className="flex h-full gap-[2px]"
                   style={{ width: `${(count.total / max) * 100}%` }}
@@ -77,12 +90,27 @@ export function PhaseHeadcountChart({
                     ) : null,
                   )}
                 </div>
+                {count.optional ? (
+                  <span
+                    className="h-full rounded"
+                    data-testid="optional-segment"
+                    style={{ ...OPTIONAL_STYLE, width: `${(count.optional / max) * 100}%` }}
+                  />
+                ) : null}
               </div>
-              <span className="w-20 shrink-0 whitespace-nowrap text-right text-xs font-medium tabular-nums text-slate-800">
-                {t("common.people", { count: count.total })}
+              <span className="w-28 shrink-0 whitespace-nowrap text-right text-xs tabular-nums">
+                <span className="font-medium text-slate-800">
+                  {t("common.people", { count: count.total })}
+                </span>
+                {count.optional ? (
+                  <span className="text-slate-500">
+                    {" "}
+                    {t("process.headcount.plusOptional", { count: count.optional })}
+                  </span>
+                ) : null}
               </span>
 
-              {hovered === phase.id && count.total > 0 ? (
+              {hovered === phase.id && count.total + count.optional > 0 ? (
                 <div className="pointer-events-none absolute top-full left-44 z-10 mt-1 w-64 space-y-2 rounded-lg border border-slate-200 bg-white p-3 text-xs shadow-lg">
                   <div className="font-semibold text-slate-800">
                     {pickText(phase.name, lang)} · {t("common.totalPeople", { count: count.total })}
@@ -102,6 +130,17 @@ export function PhaseHeadcountChart({
                         </span>
                       </li>
                     ))}
+                    {count.optional ? (
+                      <li className="flex items-center justify-between text-slate-600">
+                        <span className="inline-flex items-center gap-1.5">
+                          <span className="h-2 w-2 rounded-sm" style={OPTIONAL_STYLE} />
+                          {t("process.headcount.optional")}
+                        </span>
+                        <span className="tabular-nums text-slate-800">
+                          {t("common.people", { count: count.optional })}
+                        </span>
+                      </li>
+                    ) : null}
                   </ul>
                   <ul className="space-y-0.5 border-t border-slate-100 pt-2">
                     {disciplines.map(([discipline, people]) => (
@@ -132,6 +171,7 @@ export function PhaseHeadcountChart({
       <p className="text-xs text-slate-400">
         {t("process.headcount.note")}
         {estimated ? ` ${t("process.headcount.estimated")}` : ""}
+        {anyOptional ? ` ${t("process.headcount.optionalNote")}` : ""}
       </p>
     </section>
   );

@@ -153,10 +153,13 @@ export type Involvement = PhaseRole["involvement"];
 
 export interface PhaseHeadcount {
   phaseId: string;
-  /** People on nodes that hold a role the phase needs. */
+  /** People on required (non-optional) nodes that hold a role the phase needs. */
   total: number;
+  /** People on optional nodes (contractors, later hires) that hold a needed role. */
+  optional: number;
+  /** Required people only, by the role's involvement. */
   byInvolvement: Record<Involvement, number>;
-  /** People per discipline of the required role. */
+  /** Required people only, by discipline of the required role. */
   byDiscipline: Partial<Record<Role["discipline"], number>>;
   /** Holder nodes without a headcount, counted as one person each. */
   estimatedNodes: number;
@@ -166,6 +169,7 @@ export interface PhaseHeadcount {
  * How many people each phase pulls in, from a process fit.
  * Only holders of covered roles count: shared roles reuse people already on the team,
  * and gaps have nobody. A holder without a headcount counts as one person.
+ * Optional nodes (contractors, positions filled later) are counted apart from the core team.
  */
 export function phaseHeadcounts(
   fit: ProcessFit,
@@ -175,6 +179,7 @@ export function phaseHeadcounts(
     const result: PhaseHeadcount = {
       phaseId: phase.phaseId,
       total: 0,
+      optional: 0,
       byInvolvement: { lead: 0, core: 0, support: 0 },
       byDiscipline: {},
       estimatedNodes: 0,
@@ -188,6 +193,10 @@ export function phaseHeadcounts(
         seen.add(holder.nodeId);
         const people = holder.headcount ?? 1;
         if (holder.headcount === undefined) result.estimatedNodes++;
+        if (holder.optional) {
+          result.optional += people;
+          continue;
+        }
         result.total += people;
         result.byInvolvement[roleFit.involvement] += people;
         if (discipline) {
