@@ -102,6 +102,7 @@ pnpm lint       # Biome
 pnpm typecheck
 pnpm test       # Vitest
 pnpm build
+pnpm --filter @gamedev-org-kit/web e2e   # Playwright 화면 테스트 (빌드 후 미리보기에서 실행)
 ```
 
 ### 구조
@@ -124,7 +125,8 @@ pnpm build
 
 - 무엇을 왜 바꿨는지, 어떻게 확인했는지 적는다.
 - **화면이 바뀌면 스크린샷을 첨부한다.**
-- `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`가 통과해야 한다.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`와 화면 테스트(e2e)가 통과해야 한다. CI가 모두 돌린다.
+- 화면 동작을 바꾸면 `packages/web/e2e/`의 테스트도 함께 고친다. 처음 실행할 때는 `pnpm --filter @gamedev-org-kit/web exec playwright install chromium`으로 브라우저를 받는다.
 - 기술 스택이나 구조를 바꾸는 결정은 `docs/decisions`에 ADR을 추가한다.
 
 ## 라이선스

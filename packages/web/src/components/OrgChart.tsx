@@ -16,7 +16,7 @@ import { disciplineColor } from "../disciplines";
 import { useDocs } from "../docStore";
 import { exportOrgChart } from "../exportImage";
 import { useT } from "../i18n";
-import { layoutOrg, ROOT_ID } from "../layout";
+import { layoutOrg, NODE_HEIGHT, NODE_WIDTH, ROOT_ID, ROOT_WIDTH } from "../layout";
 import { useView } from "../store";
 import { useOrgViews } from "../useOrgView";
 import { ExportMenu } from "./ExportMenu";
@@ -46,8 +46,7 @@ export function OrgChart() {
   const { org } = useCurrentOrg();
   const editing = useEditing();
   const applyEdit = useDocs((s) => s.apply);
-  const { fitView, getIntersectingNodes, screenToFlowPosition, getNodes, getNodesBounds } =
-    useReactFlow();
+  const { fitView, getNodes, getNodesBounds } = useReactFlow();
   const [drag, setDrag] = useState<DragState>();
   const { view, matchIds } = useOrgViews();
 
@@ -130,23 +129,27 @@ export function OrgChart() {
       targetId: undefined,
     });
   };
-  const updateDrag = (
-    event: MouseEvent | TouchEvent,
-    nodeId: string,
-    position: { x: number; y: number },
-  ) => {
-    const point = "touches" in event ? event.touches[0] : event;
-    if (!point) return;
-    const at = screenToFlowPosition({ x: point.clientX, y: point.clientY });
+  // The drop target is the card under the dragged card's center, hit-tested against the
+  // laid-out positions we render (not the pointer event), so it matches what is on screen.
+  const updateDrag = (nodeId: string, position: { x: number; y: number }) => {
+    const cx = position.x + NODE_WIDTH / 2;
+    const cy = position.y + NODE_HEIGHT / 2;
+    let targetId: string | undefined;
+    for (const [id, at] of positions) {
+      const width = id === ROOT_ID ? ROOT_WIDTH : NODE_WIDTH;
+      const hit = cx >= at.x && cx <= at.x + width && cy >= at.y && cy <= at.y + NODE_HEIGHT;
+      if (hit && id !== nodeId) {
+        targetId = id;
+        if (id !== ROOT_ID) break; // a role card wins over the studio node
+      }
+    }
     setDrag((current) => {
       if (!current || current.nodeId !== nodeId) return current;
-      const under = getIntersectingNodes({ x: at.x, y: at.y, width: 1, height: 1 }).find(
-        (n) => n.id !== nodeId,
-      );
-      const targetId = under && !current.blocked.has(under.id) ? under.id : undefined;
-      return { ...current, position, targetId };
+      const allowed = targetId && !current.blocked.has(targetId) ? targetId : undefined;
+      return { ...current, position, targetId: allowed };
     });
   };
+
   const finishDrag = () => {
     const done = drag;
     setDrag(undefined);
@@ -237,7 +240,7 @@ export function OrgChart() {
       nodeTypes={nodeTypes}
       nodeDragThreshold={4}
       onNodeDragStart={(_, node) => startDrag(node.id, node.position)}
-      onNodeDrag={(event, node) => updateDrag(event, node.id, node.position)}
+      onNodeDrag={(_, node) => updateDrag(node.id, node.position)}
       onNodeDragStop={finishDrag}
       onNodeClick={(_, node) => {
         if (node.type === "role") selectRole(node.data.roleId, node.id);

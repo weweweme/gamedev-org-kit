@@ -39,3 +39,29 @@ jobs:
         env:
           BASE_REF: origin/${{ github.base_ref }}
         run: node packages/core/scripts/data-summary.mjs "$BASE_REF" >> "$GITHUB_STEP_SUMMARY"
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @gamedev-org-kit/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @gamedev-org-kit/web e2e
+
+      - name: Upload report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            packages/web/playwright-report
+            packages/web/test-results
+          retention-days: 7
