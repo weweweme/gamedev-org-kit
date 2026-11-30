@@ -19,6 +19,8 @@ export interface NodeRef {
   optional: boolean;
   /** People on this node, as written in the chart (undefined when not set). */
   headcount: number | undefined;
+  /** True when this node holds the role through alsoCovers (as an extra hat). */
+  extraHat?: boolean;
 }
 
 export interface RoleFit {
@@ -47,10 +49,11 @@ export interface ProcessFit {
   sharedRoles: string[];
 }
 
-function collectNodes(org: Org): NodeRef[] {
+function collectNodes(org: Org, coversOf: Map<string, string[]>): NodeRef[] {
   const refs: NodeRef[] = [];
   const walk = (nodes: OrgNode[]) => {
     for (const node of nodes) {
+      if (node.alsoCovers?.length) coversOf.set(node.id, node.alsoCovers);
       refs.push({
         nodeId: node.id,
         roleId: node.role,
@@ -70,19 +73,33 @@ export function fitProcessToOrg(
   org: Org,
   rolesById: ReadonlyMap<string, Role>,
 ): ProcessFit {
-  const nodes = collectNodes(org);
+  const coversOf = new Map<string, string[]>();
+  const nodes = collectNodes(org, coversOf);
 
+  // A node holds its own role and every role in alsoCovers (as an extra hat).
   const byRole = new Map<string, NodeRef[]>();
-  for (const ref of nodes) byRole.set(ref.roleId, [...(byRole.get(ref.roleId) ?? []), ref]);
+  const hold = (roleId: string, ref: NodeRef) =>
+    byRole.set(roleId, [...(byRole.get(roleId) ?? []), ref]);
+  for (const ref of nodes) {
+    hold(ref.roleId, ref);
+    for (const covered of coversOf.get(ref.nodeId) ?? []) hold(covered, { ...ref, extraHat: true });
+  }
 
-  // Nodes per team: a node belongs to the team of its role (memberOf), and a team node to itself.
+  // Nodes per team: a node belongs to the team of each role it holds (memberOf), and a team node
+  // to itself. A node joins each team once, even when several of its hats fall in that team.
   const byTeam = new Map<string, NodeRef[]>();
-  const addToTeam = (team: string, ref: NodeRef) =>
-    byTeam.set(team, [...(byTeam.get(team) ?? []), ref]);
+  const addToTeam = (team: string, ref: NodeRef) => {
+    const members = byTeam.get(team) ?? [];
+    if (!members.some((m) => m.nodeId === ref.nodeId)) byTeam.set(team, [...members, ref]);
+  };
   for (const ref of nodes) {
     const role = rolesById.get(ref.roleId);
     if (role?.memberOf) addToTeam(role.memberOf, ref);
     if (role?.isGroup) addToTeam(role.id, ref);
+    for (const covered of coversOf.get(ref.nodeId) ?? []) {
+      const team = rolesById.get(covered)?.memberOf;
+      if (team) addToTeam(team, { ...ref, extraHat: true });
+    }
   }
 
   const fitRole = ({ role: roleId, involvement }: PhaseRole): RoleFit => {

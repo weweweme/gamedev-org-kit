@@ -158,6 +158,17 @@ export const ko = {
     cannotDelete: "조직도에서 쓰고 있는 역할은 지울 수 없어요",
     createFromPicker: "'{{name}}' 새 역할로 만들기",
   },
+  hats: {
+    label: "함께 맡는 역할",
+    inPosition: "이 자리가 함께 맡는 역할",
+    hint: "1인 개발이나 소규모 팀처럼 한 사람이 여러 역할을 맡을 때 추가한다. 인원은 늘지 않는다.",
+    add: "+ 역할 추가",
+    remove: "{{name}} 빼기",
+    count: "역할 +{{count}}",
+    count_one: "역할 +{{count}}",
+    short: "함께 맡음",
+    tooltip: "함께 맡는 역할: {{roles}}",
+  },
   people: {
     title: "사람",
     assigned: "{{assigned}}/{{count}}명",
@@ -312,6 +323,9 @@ export const ko = {
       '"{{name}}"와 같은 id({{id}})의 프로세스가 이미 있어요.\n확인: 덮어쓰기 / 취소: 사본으로 열기',
     ref: {
       roleMissing: '역할 "{{id}}"이(가) 역할 라이브러리에도, 이 조직도의 커스텀 역할에도 없어요',
+      hatMissing:
+        '함께 맡는 역할 "{{id}}"이(가) 역할 라이브러리에도, 이 조직도의 커스텀 역할에도 없어요',
+      hatOwnRole: '함께 맡는 역할에 이 자리의 역할 "{{id}}"이(가) 또 들어 있어요',
       customClash: '커스텀 역할 id "{{id}}"가 라이브러리 역할과 겹쳐요',
       customDuplicate: '커스텀 역할 id "{{id}}"가 두 번 이상 쓰였어요',
       memberMissing: '소속 팀 "{{id}}"이(가) 없어요',

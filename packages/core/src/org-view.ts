@@ -45,6 +45,8 @@ export interface OrgViewNode {
   totalHeadcount: number;
   /** People assigned to this position. */
   people: Person[];
+  /** Other roles this position also covers (several hats). */
+  alsoCovers: string[];
   /** People assigned over this node and all its descendants (hidden ones included). */
   totalPeople: number;
 }
@@ -212,6 +214,7 @@ export function buildOrgView(
       headcount: node.headcount,
       totalHeadcount: totalHeadcount(id),
       people: node.people ?? [],
+      alsoCovers: node.alsoCovers ?? [],
       totalPeople: totalPeople(id),
     };
   });

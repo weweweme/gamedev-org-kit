@@ -52,6 +52,8 @@ export const useHasUnsavedChanges = (orgId: string) =>
 const referenceMessages: [RegExp, string][] = [
   [/^role "(.+)" does not exist$/, "files.ref.roleMissing"],
   [/^duplicate node id "(.+)"$/, "files.ref.duplicateNode"],
+  [/^alsoCovers role "(.+)" does not exist$/, "files.ref.hatMissing"],
+  [/^alsoCovers repeats the node's own role "(.+)"$/, "files.ref.hatOwnRole"],
   [/^node "(.+)" does not exist$/, "files.ref.variantNodeMissing"],
   [/^parent "(.+)" does not exist$/, "files.ref.variantParentMissing"],
   [/^node "(.+)" cannot be its own parent$/, "files.ref.ownParent"],

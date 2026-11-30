@@ -3,6 +3,7 @@ import { Handle, type Node, type NodeProps, Position } from "@xyflow/react";
 import { disciplineColor, disciplineLabel } from "../disciplines";
 import { useT } from "../i18n";
 import { NODE_HEIGHT, NODE_WIDTH } from "../layout";
+import { useRoles } from "../roles";
 import { useView } from "../store";
 
 // Mapped type so the data satisfies React Flow's Record<string, unknown> constraint.
@@ -57,7 +58,14 @@ export function RoleNode({ id, data }: NodeProps<RoleFlowNode>) {
       : t(staff.kind === "total" ? "common.totalPeople" : "common.people", {
           count: staff.assigned || staff.headcount || 0,
         });
+  const rolesById = useRoles();
   const names = data.people.map((p) => (p.title ? `${p.name} (${p.title})` : p.name)).join(", ");
+  const hats = data.alsoCovers
+    .map((roleId) => pickText(rolesById.get(roleId)?.name, lang) || roleId)
+    .join(", ");
+  const tooltip = [names, hats ? t("hats.tooltip", { roles: hats }) : ""]
+    .filter(Boolean)
+    .join("\n");
 
   return (
     <div
@@ -71,7 +79,7 @@ export function RoleNode({ id, data }: NodeProps<RoleFlowNode>) {
           : "",
         data.drag === "dragging" ? "opacity-70 shadow-lg" : "",
       ].join(" ")}
-      title={names || undefined}
+      title={tooltip || undefined}
       style={{
         width: NODE_WIDTH,
         height: NODE_HEIGHT,
@@ -95,6 +103,7 @@ export function RoleNode({ id, data }: NodeProps<RoleFlowNode>) {
         <span className="truncate text-xs text-slate-500">
           {disciplineLabel(data.discipline)}
           {data.optional ? ` · ${t("common.optional")}` : ""}
+          {data.alsoCovers.length ? ` · ${t("hats.count", { count: data.alsoCovers.length })}` : ""}
           {staffText ? (
             <>
               {" · "}

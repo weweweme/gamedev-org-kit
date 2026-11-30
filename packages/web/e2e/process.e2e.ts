@@ -19,6 +19,12 @@ test("a fully staffed chart reports no gaps", async ({ page }) => {
   await expect(page.getByText("모든 단계의 역할이 채워져 있다.")).toBeVisible();
 });
 
+test("a solo chart covers roles through extra hats", async ({ page }) => {
+  await page.getByLabel("적용할 조직도").selectOption("solo");
+  await expect(page.getByText("1인 개발 (1명 + 외주) 기준 점검")).toBeVisible();
+  await expect(page.locator('[title*="1인 개발자 (함께 맡음)"]').first()).toBeVisible();
+});
+
 test("edits a copy of a process and keeps it after reload", async ({ page }) => {
   await page.getByRole("button", { name: "이 프로세스로 시작" }).click();
   const name = page.getByLabel("프로세스 이름");

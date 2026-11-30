@@ -121,6 +121,41 @@ describe("fitProcessToOrg", () => {
   });
 });
 
+describe("alsoCovers (several hats)", () => {
+  const solo: Org = {
+    schemaVersion: 1,
+    id: "solo",
+    name: { ko: "solo" },
+    nodes: [
+      {
+        id: "me",
+        role: "producer",
+        level: "simple",
+        headcount: 1,
+        alsoCovers: ["system-designer", "technical-artist", "vfx-artist"],
+      },
+    ],
+  };
+  const fit = fitProcessToOrg(process, solo, rolesById);
+  const slice = fit.phases[0];
+  const of = (id: string) => slice?.roles.find((r) => r.roleId === id);
+
+  it("counts covered roles, marking the extra hats", () => {
+    expect(of("producer")).toMatchObject({ status: "covered" });
+    expect(of("producer")?.holders[0]?.extraHat).toBeUndefined();
+    expect(of("technical-artist")).toMatchObject({ status: "covered" });
+    expect(of("technical-artist")?.holders[0]).toMatchObject({ nodeId: "me", extraHat: true });
+    // The system-designer hat puts the solo dev in the design team, so combat design is shared.
+    expect(of("combat-designer")?.status).toBe("shared");
+    expect(of("qa-tester")?.status).toBe("missing");
+  });
+
+  it("counts the one person once per phase", () => {
+    const [counts] = phaseHeadcounts(fit, rolesById);
+    expect(counts?.total).toBe(1);
+  });
+});
+
 describe("phaseHeadcounts", () => {
   const [slice, empty] = phaseHeadcounts(fitProcessToOrg(process, org, rolesById), rolesById);
 

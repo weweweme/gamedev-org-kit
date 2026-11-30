@@ -28,6 +28,7 @@ export function NodeEditor({ org, nodeId }: { org: Org; nodeId: string }) {
   const apply = useDocs((s) => s.apply);
   const { selectRole, collapsed, setCollapsed } = useView();
   const [picking, setPicking] = useState(false);
+  const [pickingHat, setPickingHat] = useState(false);
   const [error, setError] = useState<string>();
   const rolesById = useRoles();
 
@@ -140,6 +141,66 @@ export function NodeEditor({ org, nodeId }: { org: Org; nodeId: string }) {
         headcount={node.headcount}
         onChange={(people) => edit((o) => updateNode(o, nodeId, { people }))}
       />
+
+      <Field label={t("hats.label")}>
+        <div className="space-y-2">
+          {node.alsoCovers?.length ? (
+            <ul className="flex flex-wrap gap-1.5" aria-label={t("hats.label")}>
+              {node.alsoCovers.map((id) => {
+                const hat = rolesById.get(id);
+                return (
+                  <li
+                    key={id}
+                    className="flex items-center gap-1 rounded-full border border-slate-200 bg-white py-0.5 pr-1 pl-2 text-xs text-slate-700"
+                  >
+                    <span
+                      className="h-2 w-2 rounded-full"
+                      style={{ backgroundColor: disciplineColor(hat?.discipline) }}
+                    />
+                    {pickText(hat?.name, lang) || id}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        edit((o) =>
+                          updateNode(o, nodeId, {
+                            alsoCovers: (node.alsoCovers ?? []).filter((other) => other !== id),
+                          }),
+                        )
+                      }
+                      className="rounded-full px-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                      aria-label={t("hats.remove", { name: pickText(hat?.name, lang) || id })}
+                    >
+                      ✕
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="text-xs text-slate-500">{t("hats.hint")}</p>
+          )}
+          {pickingHat ? (
+            <RolePicker
+              exclude={new Set([node.role, ...(node.alsoCovers ?? [])])}
+              onCancel={() => setPickingHat(false)}
+              onPick={(roleId) => {
+                edit((o) =>
+                  updateNode(o, nodeId, { alsoCovers: [...(node.alsoCovers ?? []), roleId] }),
+                );
+                setPickingHat(false);
+              }}
+            />
+          ) : (
+            <button
+              type="button"
+              onClick={() => setPickingHat(true)}
+              className="rounded-md border border-dashed border-slate-300 px-2.5 py-1 text-xs text-slate-600 hover:bg-slate-100"
+            >
+              {t("hats.add")}
+            </button>
+          )}
+        </div>
+      </Field>
 
       <label className="flex items-center gap-2 text-sm text-slate-700">
         <input

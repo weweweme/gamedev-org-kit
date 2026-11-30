@@ -19,6 +19,7 @@ export interface NodePatch {
   level?: OrgNode["level"];
   optional?: boolean;
   headcount?: number | null;
+  alsoCovers?: string[] | null;
   people?: Person[] | null;
   notes?: LocalizedText | null;
 }
@@ -198,6 +199,12 @@ export function updateNode(org: Org, nodeId: string, patch: NodePatch): Org {
   if (patch.notes !== undefined) {
     if (patch.notes === null || Object.keys(patch.notes).length === 0) delete node.notes;
     else node.notes = patch.notes;
+  }
+  if (patch.alsoCovers !== undefined) {
+    // Unique, never the node's own role; an empty list removes the field.
+    const covers = [...new Set(patch.alsoCovers ?? [])].filter((id) => id !== node.role);
+    if (covers.length) node.alsoCovers = covers;
+    else delete node.alsoCovers;
   }
   if (patch.people !== undefined) {
     // Names are kept as typed (the editor tidies them on blur); an empty title is dropped,

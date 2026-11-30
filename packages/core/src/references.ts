@@ -96,6 +96,11 @@ export function checkReferences({ roles, orgs, processes }: DataSet): ReferenceI
       if (nodeIds.has(node.id)) report(at, `duplicate node id "${node.id}"`);
       nodeIds.add(node.id);
       if (!orgRoles.has(node.role)) report(at, `role "${node.role}" does not exist`);
+      for (const covered of node.alsoCovers ?? []) {
+        if (!orgRoles.has(covered)) report(at, `alsoCovers role "${covered}" does not exist`);
+        else if (covered === node.role)
+          report(at, `alsoCovers repeats the node's own role "${covered}"`);
+      }
       for (const child of node.children ?? []) visit(child, `${path}/${child.id}`);
     };
     for (const node of org.nodes) visit(node, node.id);

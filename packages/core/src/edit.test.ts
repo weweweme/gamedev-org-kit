@@ -133,6 +133,15 @@ describe("updateNode", () => {
     expect(node).toEqual({ id: "ta", role: "technical-artist", level: "detailed" });
   });
 
+  it("sets alsoCovers without duplicates or the node's own role", () => {
+    let org = updateNode(base, "ta", {
+      alsoCovers: ["vfx-artist", "technical-artist", "vfx-artist", "rigger"],
+    });
+    expect(findNode(org, "ta")?.node.alsoCovers).toEqual(["vfx-artist", "rigger"]);
+    org = updateNode(org, "ta", { alsoCovers: [] });
+    expect(findNode(org, "ta")?.node.alsoCovers).toBeUndefined();
+  });
+
   it("assigns people, drops empty titles, and clears them with an empty list", () => {
     let org = updateNode(base, "ta", {
       people: [

@@ -87,6 +87,7 @@ export function prepareContribution(
     nodes.map((node) => ({
       ...node,
       role: rename(node.role),
+      ...(node.alsoCovers ? { alsoCovers: node.alsoCovers.map(rename) } : {}),
       ...(node.children ? { children: renameNodes(node.children) } : {}),
     }));
   const { customRoles: _custom, ...rest } = next;

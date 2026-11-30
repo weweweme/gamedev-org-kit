@@ -29,12 +29,15 @@ export function RolePicker({
   onCancel,
   onCreate,
   libraryOnly = false,
+  exclude,
 }: {
   onPick: (roleId: string) => void;
   onCancel: () => void;
   onCreate?: (name: string) => void;
   /** Hide the current chart's custom roles (e.g. when editing a process). */
   libraryOnly?: boolean;
+  /** Role ids to leave out (e.g. roles a node already holds). */
+  exclude?: ReadonlySet<string>;
 }) {
   const { t, lang } = useT();
   const [query, setQuery] = useState("");
@@ -49,11 +52,11 @@ export function RolePicker({
   const matches = useMemo(
     () =>
       candidates
-        .filter((role) => roleMatches(role, query))
+        .filter((role) => !exclude?.has(role.id) && roleMatches(role, query))
         .map((role, order) => ({ role, order, rank: rank(role, query) }))
         .sort((a, b) => a.rank - b.rank || a.order - b.order)
         .map(({ role }) => role),
-    [query, candidates],
+    [query, candidates, exclude],
   );
   const name = query.trim();
   const exact = matches.some((role) =>

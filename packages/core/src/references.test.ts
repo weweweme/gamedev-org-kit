@@ -53,6 +53,7 @@ describe("checkReferences", () => {
         [
           { id: "x", role: "missing-role", level: "simple" },
           { id: "x", role: "modeler", level: "simple" },
+          { id: "y", role: "artist", level: "simple", alsoCovers: ["artist", "ghost-hat"] },
         ],
         [{ id: "v", name: { ko: "v" }, parentOverrides: { nope: "x", x: "x" } }],
       ),
@@ -69,6 +70,8 @@ describe("checkReferences", () => {
         'duplicate node id "x"',
         'node "nope" does not exist',
         'node "x" cannot be its own parent',
+        'alsoCovers repeats the node\'s own role "artist"',
+        'alsoCovers role "ghost-hat" does not exist',
       ]),
     );
   });
