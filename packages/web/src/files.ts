@@ -14,7 +14,7 @@ import type { Org, SchemaIssue } from "@gamedev-org-kit/schema";
 import { fileOpen, fileSave } from "browser-fs-access";
 import { create } from "zustand";
 import { orgs, roles } from "./data";
-import { uniqueDocId, useDocs } from "./docStore";
+import { clearHistory, uniqueDocId, useDocs } from "./docStore";
 import i18n from "./i18n";
 import { useView } from "./store";
 
@@ -168,6 +168,7 @@ export async function openOrgFile(): Promise<void> {
   }
 
   put(org);
+  clearHistory();
   useSaved.getState().markSaved(org);
   setOrg(org.id);
   setMode("view");
@@ -228,6 +229,7 @@ export async function importSharedFromLocation(): Promise<void> {
       org = { ...org, id: uniqueDocId(org.id, [...orgs.map((o) => o.id), ...Object.keys(docs)]) };
     }
     put(org);
+    clearHistory();
   }
   setTab("org");
   setOrg(org.id);

@@ -6,7 +6,7 @@ import { processes, roles } from "./data";
 import { uniqueDocId } from "./docStore";
 import { describeIssues, isAbort, uiLocale } from "./files";
 import i18n from "./i18n";
-import { useProcessDocs } from "./processDocStore";
+import { clearProcessHistory, useProcessDocs } from "./processDocStore";
 import { useView } from "./store";
 
 /** Saving and opening process models as YAML files, like files.ts for org charts. */
@@ -107,6 +107,7 @@ export async function openProcessFile(): Promise<void> {
     handles.set(process.id, file.handle);
   }
   put(process);
+  clearProcessHistory();
   useSavedProcesses.getState().markSaved(process);
   setProcess(process.id);
   setProcessMode("view");

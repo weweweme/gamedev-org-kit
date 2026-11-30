@@ -2,7 +2,15 @@ import { copyOrg, createBlankOrg, pickText } from "@gamedev-org-kit/core";
 import { contributeTitle, exportOrgContribution } from "../contribute";
 import { useCurrentOrg } from "../currentOrg";
 import { defaultOrg, genreTemplates, orgs, sizeTemplates } from "../data";
-import { redo, undo, uniqueDocId, useCanRedo, useCanUndo, useDocs } from "../docStore";
+import {
+  clearHistory,
+  redo,
+  undo,
+  uniqueDocId,
+  useCanRedo,
+  useCanUndo,
+  useDocs,
+} from "../docStore";
 import { openOrgFile, saveOrg, useHasUnsavedChanges } from "../files";
 import { useT } from "../i18n";
 import { useView } from "../store";
@@ -29,6 +37,8 @@ export function DocBar() {
     if (!org) return;
     const id = uniqueDocId("my-team", takenIds);
     put(copyOrg(org, id, { [lang]: t("doc.copyName", { name: pickText(org.name, lang) }) }));
+    // Undo starts from the new chart; undoing past its creation would make it vanish.
+    clearHistory();
     setOrg(id);
     setMode("edit");
   };
@@ -36,6 +46,7 @@ export function DocBar() {
   const startBlank = () => {
     const id = uniqueDocId("my-team", takenIds);
     put(createBlankOrg(id, { [lang]: t("doc.blankName") }));
+    clearHistory();
     setOrg(id);
     setMode("edit");
   };
