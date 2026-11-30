@@ -1,0 +1,86 @@
+schemaVersion: 1
+id: solo
+name:
+  ko: 1인 개발 (1명 + 외주)
+  en: Solo developer (1 person + contractors)
+description:
+  ko: 한 사람이 기획·프로그래밍·인게임 아트·출시 홍보까지 맡는 1인 개발. 혼자 하기 어렵거나 품질 차이가 크게 드러나는 일(캡슐·키 아트, 음악과 효과음, 트레일러, 현지화)은 계약으로 맡기는 경우가 많고, PR 에이전시나 퍼블리셔와 손잡기도 한다. 겸임 역할은 인원으로 세지 않는다.
+  en: One person handles design, programming, in-game art, and launch promotion. Work that is hard to do alone or where quality gaps show (capsule and key art, music and sound, trailers, localization) often goes to contractors, and some solo devs team up with a PR agency or publisher. Extra hats do not add to headcount.
+scale: solo
+
+sources:
+  - title: What should indie devs outsource (Bugnet)
+    url: https://bugnet.io/blog/what-should-indie-devs-outsource
+    note: 범위가 정해진 전문 작업(캡슐·키 아트, 음악·사운드, 트레일러 편집, 현지화, 포팅)을 외주로 돌리고, 반복해서 다듬는 핵심 작업은 직접 한다
+  - title: "Full Indie UK: You shouldn't attempt to do everything yourself (PocketGamer.biz)"
+    url: https://www.pocketgamer.biz/feature/53315/full-indie-uk-you-shouldnt-attempt-to-do-everything-yourself/
+    note: 1인 개발자는 여러 역할을 직접 맡지만, 자금이 있으면 아트와 음악을 계약으로 맡기고 PR 에이전시도 고용했다
+
+nodes:
+  - id: solo-dev
+    role: producer
+    level: simple
+    headcount: 1
+    label:
+      ko: 1인 개발자
+      en: Solo developer
+    alsoCovers:
+      - system-designer
+      - level-designer
+      - client-programmer
+      - character-illustrator
+      - ui-artist
+      - marketer
+      - community-manager
+    notes:
+      ko: 일정·예산 관리와 함께 기획, 구현, 인게임 아트, 스토어 페이지와 커뮤니티 운영까지 직접 맡는다
+      en: Handles schedule and budget along with design, implementation, in-game art, the store page, and community
+    children:
+      - id: key-art
+        role: character-illustrator
+        level: detailed
+        optional: true
+        label:
+          ko: 캡슐·키 아트 (외주)
+          en: Capsule and key art (contractor)
+        notes:
+          ko: 스토어 첫인상을 좌우해 품질 차이가 바로 드러나는 그림이라 따로 맡기는 경우가 많다
+          en: Sets the store first impression, so the quality gap shows; often commissioned
+      - id: music
+        role: composer
+        level: detailed
+        optional: true
+        label:
+          ko: 음악 (외주)
+          en: Music (contractor)
+      - id: sound
+        role: sound-designer
+        level: detailed
+        optional: true
+        label:
+          ko: 효과음 (외주)
+          en: Sound effects (contractor)
+      - id: trailer
+        role: video-artist
+        level: detailed
+        optional: true
+        label:
+          ko: 트레일러 편집 (외주)
+          en: Trailer editing (contractor)
+      - id: testers
+        role: qa-tester
+        level: detailed
+        optional: true
+        label:
+          ko: 베타 테스터 / 외부 QA
+          en: Beta testers / external QA
+        notes:
+          ko: 커뮤니티 베타나 단기 외부 QA로 빌드를 확인한다. 현지화와 포팅도 이런 식으로 따로 맡긴다
+          en: Builds are checked through a community beta or short external QA. Localization and porting are contracted the same way
+      - id: pr
+        role: marketer
+        level: detailed
+        optional: true
+        label:
+          ko: PR 에이전시 / 퍼블리셔
+          en: PR agency / publisher

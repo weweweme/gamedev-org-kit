@@ -17,6 +17,7 @@ export function nodeMatches(
     ...Object.values(role?.name ?? {}),
     ...(role?.aliases ?? []),
     ...node.people.map((person) => person.name),
+    ...node.alsoCovers.flatMap((id) => Object.values(rolesById.get(id)?.name ?? {})),
     node.roleId,
   ];
   return haystack.some((text) => normalize(text).includes(q));

@@ -46,6 +46,7 @@ export function RolePanel() {
   const selectedNode = org && selectedNodeId ? findNode(org, selectedNodeId)?.node : undefined;
   const notes = selectedNode?.notes;
   const people = selectedNode?.people ?? [];
+  const hats = selectedNode?.alsoCovers ?? [];
   const members = [...rolesById.values()].filter((r) => r.memberOf === role.id);
   const incoming = [...rolesById.values()].filter((r) => r.careerPaths?.includes(role.id));
 
@@ -112,6 +113,16 @@ export function RolePanel() {
                 </li>
               ))}
             </ul>
+          </Section>
+        ) : null}
+
+        {hats.length ? (
+          <Section title={t("hats.inPosition")}>
+            <div className="flex flex-wrap gap-1.5">
+              {hats.map((id) => (
+                <RoleLink key={id} id={id} />
+              ))}
+            </div>
           </Section>
         ) : null}
 

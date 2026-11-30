@@ -160,6 +160,17 @@ export const en: Translation = {
     cannotDelete: "Roles used in the chart cannot be deleted",
     createFromPicker: "Create '{{name}}' as a new role",
   },
+  hats: {
+    label: "Also covers",
+    inPosition: "Roles this position also covers",
+    hint: "For solo devs and small teams where one person wears several hats. Headcount stays the same.",
+    add: "+ Add role",
+    remove: "Remove {{name}}",
+    count: "+{{count}} roles",
+    count_one: "+{{count}} role",
+    short: "also",
+    tooltip: "Also covers: {{roles}}",
+  },
   people: {
     title: "People",
     assigned: "{{assigned}}/{{count}} people",
@@ -315,6 +326,9 @@ export const en: Translation = {
       'A process with the same id ({{id}}) as "{{name}}" already exists.\nOK: replace / Cancel: open as a copy',
     ref: {
       roleMissing: 'Role "{{id}}" is neither in the role library nor in this chart\'s custom roles',
+      hatMissing:
+        'Also-covered role "{{id}}" is neither in the role library nor in this chart\'s custom roles',
+      hatOwnRole: 'Also-covered roles repeat this position\'s own role "{{id}}"',
       customClash: 'Custom role id "{{id}}" clashes with a library role',
       customDuplicate: 'Custom role id "{{id}}" is used more than once',
       memberMissing: 'Team "{{id}}" does not exist',

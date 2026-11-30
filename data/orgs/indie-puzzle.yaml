@@ -24,6 +24,9 @@ nodes:
     label:
       ko: 대표 / 게임 디자이너
       en: Founder / Game Designer
+    alsoCovers:
+      - system-designer
+      - level-designer
     notes:
       ko: 핵심 규칙과 퍼즐 레벨 설계를 직접 맡는다
       en: Designs the core rules and puzzle levels directly
@@ -40,8 +43,10 @@ nodes:
         level: simple
         headcount: 1
         label:
-          ko: 2D 아티스트 (UI 겸)
-          en: 2D Artist (also UI)
+          ko: 2D 아티스트
+          en: 2D Artist
+        alsoCovers:
+          - ui-artist
       - id: level-design
         role: level-designer
         level: simple

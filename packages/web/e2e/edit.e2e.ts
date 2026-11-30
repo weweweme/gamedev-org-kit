@@ -37,6 +37,17 @@ test("assigns people and shows assigned/headcount", async ({ page }) => {
   await expect(node(page, "클라이언트 프로그래머")).toContainText("1/2명");
 });
 
+test("adds and removes a role the position also covers", async ({ page }) => {
+  await node(page, "대표 / PD").click({ force: true });
+  await page.getByRole("button", { name: "+ 역할 추가" }).click();
+  await page.getByLabel("추가할 역할 검색").fill("마케터");
+  await page.getByLabel("추가할 역할 검색").press("Enter");
+  await expect(node(page, "대표 / PD")).toContainText("역할 +1");
+  await expect(page.getByRole("list", { name: "함께 맡는 역할" })).toContainText("마케터");
+  await page.getByRole("button", { name: "마케터 빼기" }).click();
+  await expect(node(page, "대표 / PD")).not.toContainText("역할 +");
+});
+
 test("drags a node onto another to move it", async ({ page }) => {
   const source = node(page, "서버 프로그래머");
   const target = node(page, "기획팀");

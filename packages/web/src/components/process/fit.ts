@@ -19,16 +19,25 @@ export type Roles = ReadonlyMap<string, Role>;
 export const roleName = (id: string, lang: Lang, roles: Roles = rolesById) =>
   pickText(roles.get(id)?.name, lang) || id;
 
-/** Node names as shown in the chart (label override first), capped for tooltips. */
+/**
+ * Node names as shown in the chart (label override first), capped for tooltips.
+ * With markHats, a node that holds the role only through alsoCovers gets a "(also)" mark.
+ */
 export function nodeNames(
   refs: NodeRef[],
   lang: Lang,
   t: TFunction,
   roles: Roles,
   limit = 4,
+  markHats = false,
 ): string {
   const names = [
-    ...new Set(refs.map((r) => pickText(r.label, lang) || roleName(r.roleId, lang, roles))),
+    ...new Set(
+      refs.map((r) => {
+        const name = pickText(r.label, lang) || roleName(r.roleId, lang, roles);
+        return markHats && r.extraHat ? `${name} (${t("hats.short")})` : name;
+      }),
+    ),
   ];
   const shown = names.slice(0, limit).join(", ");
   return names.length > limit
@@ -38,7 +47,9 @@ export function nodeNames(
 
 export function fitDescription(fit: RoleFit, lang: Lang, t: TFunction, roles: Roles): string {
   if (fit.status === "covered") {
-    const held = t("process.fit.heldBy", { names: nodeNames(fit.holders, lang, t, roles) });
+    const held = t("process.fit.heldBy", {
+      names: nodeNames(fit.holders, lang, t, roles, 4, true),
+    });
     return fit.optionalOnly ? `${held} (${t("process.fit.optionalOnly")})` : held;
   }
   if (fit.status === "shared") {

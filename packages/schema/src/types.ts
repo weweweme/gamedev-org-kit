@@ -61,6 +61,8 @@ export interface OrgNode {
   level: "simple" | "detailed";
   optional?: boolean;
   headcount?: number;
+  /** Other roles this position also covers (several hats). */
+  alsoCovers?: string[];
   people?: Person[];
   notes?: LocalizedText;
   children?: OrgNode[];
