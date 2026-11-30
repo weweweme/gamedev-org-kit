@@ -1,9 +1,9 @@
 import { copyProcess, pickText } from "@gamedev-org-kit/core";
 import type { Process } from "@gamedev-org-kit/schema";
-import { contributeTitle, exportProcessContribution } from "../contribute";
-import { processes } from "../data";
-import { uniqueDocId } from "../docStore";
-import { useT } from "../i18n";
+import { contributeTitle, exportProcessContribution } from "../../contribute";
+import { processes } from "../../data";
+import { uniqueDocId } from "../../docStore";
+import { useT } from "../../i18n";
 import {
   clearProcessHistory,
   redoProcess,
@@ -12,9 +12,9 @@ import {
   useCanUndoProcess,
   useCurrentProcess,
   useProcessDocs,
-} from "../processDocStore";
-import { openProcessFile, saveProcess, useProcessHasUnsavedChanges } from "../processFiles";
-import { useView } from "../store";
+} from "../../processDocStore";
+import { openProcessFile, saveProcess, useProcessHasUnsavedChanges } from "../../processFiles";
+import { useView } from "../../store";
 
 const buttonClass =
   "rounded-md border border-slate-200 px-2.5 py-1 text-slate-700 hover:bg-slate-100 disabled:opacity-40";

@@ -1,8 +1,8 @@
 import { type Involvement, type PhaseHeadcount, pickText } from "@gamedev-org-kit/core";
 import type { Discipline, Process } from "@gamedev-org-kit/schema";
 import { useState } from "react";
-import { disciplineColor, disciplineLabel } from "../disciplines";
-import { useT } from "../i18n";
+import { disciplineColor, disciplineLabel } from "../../disciplines";
+import { useT } from "../../i18n";
 
 const LEVELS: Involvement[] = ["lead", "core", "support"];
 

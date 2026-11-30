@@ -1,10 +1,10 @@
 import { pickText } from "@gamedev-org-kit/core";
 import { ReactFlowProvider } from "@xyflow/react";
 import { useEffect } from "react";
-import { EditorPanel } from "./components/EditorPanel";
+import { EditorPanel } from "./components/editor/EditorPanel";
 import { OrgChart } from "./components/OrgChart";
 import { OrgToolbar } from "./components/OrgToolbar";
-import { ProcessView } from "./components/ProcessView";
+import { ProcessView } from "./components/process/ProcessView";
 import { RoleLibrary } from "./components/RoleLibrary";
 import { RolePanel } from "./components/RolePanel";
 import { useCurrentOrg, useEditing } from "./currentOrg";
