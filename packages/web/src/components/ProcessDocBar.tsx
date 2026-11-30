@@ -5,6 +5,7 @@ import { processes } from "../data";
 import { uniqueDocId } from "../docStore";
 import { useT } from "../i18n";
 import {
+  clearProcessHistory,
   redoProcess,
   undoProcess,
   useCanRedoProcess,
@@ -55,6 +56,8 @@ export function ProcessDocBar() {
           })
         : blank,
     );
+    // Undo starts from the new process; undoing past its creation would make it vanish.
+    clearProcessHistory();
     setProcess(id);
     setProcessMode("edit");
   };

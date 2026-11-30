@@ -69,7 +69,9 @@ function LinesField({
         onBlur={() => {
           if (draft === shown) return;
           const lines = draft.split("\n").map((line) => line.trim());
-          onCommit(lines.map((line, i) => withText(items?.[i], lang, line)));
+          // A cleared line removes the whole item, other languages included; otherwise the
+          // English text would linger and show up again as the line's fallback.
+          onCommit(lines.flatMap((line, i) => (line ? [withText(items?.[i], lang, line)] : [])));
         }}
         className={inputClass}
         aria-label={label}
