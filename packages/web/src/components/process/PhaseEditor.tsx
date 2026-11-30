@@ -5,132 +5,19 @@ import {
   removePhase,
   setPhaseRole,
   updatePhase,
-  updateProcess,
 } from "@gamedev-org-kit/core";
-import type { LocalizedText, Phase, PhaseRole, Process } from "@gamedev-org-kit/schema";
-import { type ReactNode, useEffect, useState } from "react";
-import { rolesById } from "../data";
-import { disciplineColor } from "../disciplines";
-import { type Lang, useT } from "../i18n";
-import { useProcessDocs } from "../processDocStore";
-import { RolePicker } from "./RolePicker";
+import type { Phase, PhaseRole, Process } from "@gamedev-org-kit/schema";
+import { useState } from "react";
+import { rolesById } from "../../data";
+import { disciplineColor } from "../../disciplines";
+import { useT } from "../../i18n";
+import { useProcessDocs } from "../../processDocStore";
+import { Field, inputClass, required, setText } from "../fields";
+import { RolePicker } from "../RolePicker";
 
-const inputClass =
-  "w-full rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-sm text-slate-800 focus:border-slate-400 focus:outline-none";
+import { LinesField } from "./LinesField";
+
 const LEVELS: PhaseRole["involvement"][] = ["lead", "core", "support"];
-
-/** Sets one language of a localized text, keeping the others. */
-const withText = (text: LocalizedText | undefined, lang: Lang, value: string): LocalizedText => {
-  const next: LocalizedText = { ...text };
-  if (value) next[lang] = value;
-  else delete next[lang];
-  return next;
-};
-
-/** Required text: never leaves the field without any language. */
-const required = (text: LocalizedText, lang: Lang, value: string): LocalizedText => {
-  const next = withText(text, lang, value);
-  return Object.keys(next).length ? next : { [lang]: value };
-};
-
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="space-y-1">
-      <span className="text-xs font-semibold text-slate-500">{label}</span>
-      {children}
-    </div>
-  );
-}
-
-/**
- * One item per line in the current language. Line i keeps item i's other languages.
- * Commits on blur so typing Enter does not drop the new empty line.
- */
-function LinesField({
-  label,
-  items,
-  lang,
-  onCommit,
-}: {
-  label: string;
-  items: LocalizedText[] | undefined;
-  lang: Lang;
-  onCommit: (items: LocalizedText[]) => void;
-}) {
-  const shown = (items ?? []).map((item) => pickText(item, lang)).join("\n");
-  const [draft, setDraft] = useState(shown);
-  useEffect(() => setDraft(shown), [shown]);
-  return (
-    <Field label={label}>
-      <textarea
-        value={draft}
-        rows={Math.max(2, draft.split("\n").length)}
-        onChange={(e) => setDraft(e.target.value)}
-        onBlur={() => {
-          if (draft === shown) return;
-          const lines = draft.split("\n").map((line) => line.trim());
-          // A cleared line removes the whole item, other languages included; otherwise the
-          // English text would linger and show up again as the line's fallback.
-          onCommit(lines.flatMap((line, i) => (line ? [withText(items?.[i], lang, line)] : [])));
-        }}
-        className={inputClass}
-        aria-label={label}
-      />
-    </Field>
-  );
-}
-
-export function ProcessHeaderEditor({ process }: { process: Process }) {
-  const { t, lang } = useT();
-  const apply = useProcessDocs((s) => s.apply);
-  const edit = (fn: (p: Process) => Process) => apply(process.id, fn);
-  return (
-    <div className="grid max-w-3xl gap-3 md:grid-cols-[1fr_12rem]">
-      <Field label={t("processEditor.name")}>
-        <input
-          type="text"
-          value={process.name[lang] ?? ""}
-          placeholder={pickText(process.name, lang)}
-          onChange={(e) =>
-            edit((p) => updateProcess(p, { name: required(p.name, lang, e.target.value) }))
-          }
-          className={inputClass}
-          aria-label={t("processEditor.name")}
-        />
-      </Field>
-      <Field label={t("processEditor.style")}>
-        <select
-          value={process.style}
-          onChange={(e) =>
-            edit((p) => updateProcess(p, { style: e.target.value as Process["style"] }))
-          }
-          className={inputClass}
-          aria-label={t("processEditor.style")}
-        >
-          {(["sequential", "iterative", "flow", "hybrid"] as const).map((style) => (
-            <option key={style} value={style}>
-              {t(`process.style.${style}`)}
-            </option>
-          ))}
-        </select>
-      </Field>
-      <div className="md:col-span-2">
-        <Field label={t("processEditor.summary")}>
-          <textarea
-            value={process.summary[lang] ?? ""}
-            rows={2}
-            placeholder={pickText(process.summary, lang)}
-            onChange={(e) =>
-              edit((p) => updateProcess(p, { summary: required(p.summary, lang, e.target.value) }))
-            }
-            className={inputClass}
-            aria-label={t("processEditor.summary")}
-          />
-        </Field>
-      </div>
-    </div>
-  );
-}
 
 export function PhaseEditor({
   process,
@@ -239,7 +126,7 @@ export function PhaseEditor({
             onChange={(e) =>
               edit((p) =>
                 updatePhase(p, phase.id, {
-                  typicalDuration: withText(phase.typicalDuration, lang, e.target.value),
+                  typicalDuration: setText(phase.typicalDuration, lang, e.target.value),
                 }),
               )
             }
