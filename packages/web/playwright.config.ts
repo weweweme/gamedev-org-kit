@@ -17,6 +17,8 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     locale: "ko-KR",
     viewport: { width: 1600, height: 1000 },
+    // The offline service worker is tested on its own (pwa.e2e.ts); elsewhere its toast would get in the way.
+    serviceWorkers: "block",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
