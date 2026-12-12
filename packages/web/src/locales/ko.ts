@@ -17,6 +17,13 @@ export const ko = {
     business: "사업",
     corporate: "경영지원",
   },
+  pwa: {
+    offlineReady: "이제 인터넷 없이도 열 수 있어요.",
+    needRefresh: "새 버전이 있어요. 작업 중인 내용은 브라우저에 저장돼 있어요.",
+    reload: "새로고침",
+    later: "나중에",
+    close: "닫기",
+  },
   common: {
     team: "팀",
     cancel: "취소",

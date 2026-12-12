@@ -7,6 +7,7 @@ import { OrgToolbar } from "./components/OrgToolbar";
 import { ProcessView } from "./components/process/ProcessView";
 import { RoleLibrary } from "./components/RoleLibrary";
 import { RolePanel } from "./components/RolePanel";
+import { UpdatePrompt } from "./components/UpdatePrompt";
 import { useCurrentOrg, useEditing } from "./currentOrg";
 import { redo, undo } from "./docStore";
 import { saveOrg } from "./files";
@@ -142,6 +143,7 @@ export function App() {
           </div>
         ) : null}
       </main>
+      <UpdatePrompt />
     </div>
   );
 }

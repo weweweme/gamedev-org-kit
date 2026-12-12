@@ -19,6 +19,13 @@ export const en: Translation = {
     business: "Business",
     corporate: "Corporate",
   },
+  pwa: {
+    offlineReady: "Ready to open without an internet connection.",
+    needRefresh: "A new version is available. Your work is saved in this browser.",
+    reload: "Reload",
+    later: "Later",
+    close: "Close",
+  },
   common: {
     team: "Team",
     cancel: "Cancel",
