@@ -118,7 +118,8 @@ export function draftPhases(
     if (isSprint(phase) && m > 0)
       return {
         phase: phase.id,
-        cycles: Math.max(1, Math.round((m * WEEKS_PER_MONTH) / SPRINT_WEEKS)),
+        // Round down so sprints never push launch past the months asked for.
+        cycles: Math.max(1, Math.floor((m * WEEKS_PER_MONTH) / SPRINT_WEEKS)),
         cycleWeeks: SPRINT_WEEKS,
       };
     return { phase: phase.id, months: m };

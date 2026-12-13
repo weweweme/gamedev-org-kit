@@ -99,6 +99,15 @@ export {
   stripPlanCosts,
 } from "./plan-report";
 export {
+  type PlanTask,
+  planTasks,
+  type TaskKind,
+  type TaskLabels,
+  tasksToIcs,
+  tasksToJiraCsv,
+  tasksToNotionCsv,
+} from "./plan-tasks";
+export {
   addPhase,
   copyProcess,
   importPhases,

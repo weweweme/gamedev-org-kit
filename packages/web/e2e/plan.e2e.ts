@@ -266,3 +266,39 @@ test("explains a rejected API key", async ({ page }) => {
   await page.getByRole("button", { name: "AI로 채우기" }).click();
   await expect(page.getByRole("alert")).toContainText("API 키가 맞지 않는다");
 });
+
+test("exports the plan as tasks for Notion and Jira, and as a calendar", async ({ page }) => {
+  await openApp(page);
+  await page.getByRole("button", { name: "계획", exact: true }).click();
+  await page.getByRole("radio", { name: "수십 명 (중형)" }).check({ force: true });
+  await expect(page.getByLabel("개발 방식")).toHaveValue("agile-stages");
+  await page.getByLabel("시작 월").fill("2027-01");
+  await page.getByRole("button", { name: "초안 만들기" }).click();
+
+  const download = async (item: RegExp) => {
+    const waiting = page.waitForEvent("download");
+    await page.getByRole("button", { name: "내보내기" }).click();
+    await page.getByRole("button", { name: item }).click();
+    const file = await waiting;
+    return { text: await readFile(await file.path(), "utf8") };
+  };
+
+  const notion = await download(/^노션/);
+  // Headless Chromium drops non-ASCII download names, so names are not checked here.
+  const rows = notion.text.replace(/^﻿/, "").split("\n");
+  expect(rows[0]).toBe("이름,종류,시작,끝,단계,역할,메모");
+  expect(rows[1]).toMatch(/^컨셉,단계,2027-01-01,/);
+  expect(notion.text).toContain("게이트 심사: 컨셉,게이트,");
+  expect(notion.text).toMatch(/프리프로덕션 \(스프린트\) 1\/\d+,스프린트,/);
+
+  const jira = await download(/^지라/);
+  expect(jira.text.replace(/^﻿/, "").split("\n")[0]).toBe(
+    "Summary,Issue Type,Description,Start date,Due date,Labels",
+  );
+  expect(jira.text).toMatch(/\n컨셉,Epic,/);
+
+  const ics = await download(/^캘린더/);
+  expect(ics.text).toContain("BEGIN:VCALENDAR");
+  expect(ics.text).toContain("SUMMARY:컨셉");
+  expect(ics.text).toContain("DTSTART;VALUE=DATE:20270101");
+});
