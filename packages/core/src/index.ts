@@ -16,11 +16,13 @@ export {
   usedCustomRoleIds,
 } from "./custom-roles";
 export {
+  type AiDraft,
   type DraftAnswers,
   draftPhases,
   draftPlan,
   ORG_FOR_SIZE,
   PROCESS_FOR_SIZE,
+  readAiDraft,
   staffRoles,
   type TeamSize,
 } from "./draft";

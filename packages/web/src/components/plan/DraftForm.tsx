@@ -8,6 +8,7 @@ import {
   type TeamSize,
 } from "@gamedev-org-kit/core";
 import { useState } from "react";
+import { AI_MODEL, AiError, draftWithAi, loadApiKey, saveApiKey } from "../../ai";
 import { orgs, processes, rolesById } from "../../data";
 import { uniqueDocId, useDocs } from "../../docStore";
 import { useT } from "../../i18n";
@@ -41,6 +42,44 @@ export function DraftForm({ onDone }: { onDone: () => void }) {
   const [start, setStart] = useState(addMonths(thisMonth(), 1));
   const [salary, setSalary] = useState<number>();
   const [budget, setBudget] = useState<number>();
+  const [description, setDescription] = useState("");
+  const [key, setKey] = useState(loadApiKey);
+  const [keyDraft, setKeyDraft] = useState("");
+  const [editingKey, setEditingKey] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+  const [error, setError] = useState("");
+
+  const fillWithAi = async () => {
+    setBusy(true);
+    setError("");
+    setNote("");
+    try {
+      const draft = await draftWithAi({
+        key,
+        description,
+        orgs: [...Object.values(orgDocs), ...orgs],
+        processes: [...Object.values(processDocs), ...processes],
+        lang,
+        today: thisMonth(),
+      });
+      const a = draft.answers;
+      setSize(a.size);
+      setOrgId(a.org ?? ORG_FOR_SIZE[a.size]);
+      setProcessId(a.process ?? PROCESS_FOR_SIZE[a.size]);
+      setDevMonths(a.devMonths);
+      setLiveMonths(a.liveMonths);
+      if (a.start) setStart(a.start);
+      setSalary(a.salary);
+      setBudget(a.budget);
+      setNote(draft.note || t("plan.ai.filled"));
+    } catch (e) {
+      const kind = e instanceof AiError ? e.kind : "other";
+      setError(t(`plan.ai.errors.${kind}`));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const pickSize = (next: TeamSize) => {
     setSize(next);
@@ -93,6 +132,87 @@ export function DraftForm({ onDone }: { onDone: () => void }) {
 
   return (
     <div className="space-y-4">
+      <section
+        aria-label={t("plan.ai.title")}
+        className="space-y-2 rounded-xl border border-indigo-200 bg-indigo-50/40 p-3"
+      >
+        <div className="flex items-baseline justify-between gap-2">
+          <h3 className="text-sm font-semibold text-slate-800">{t("plan.ai.title")}</h3>
+          {key && !editingKey ? (
+            <span className="text-xs text-slate-500">
+              {t("plan.ai.keySaved")}{" "}
+              <button
+                type="button"
+                onClick={() => {
+                  saveApiKey("");
+                  setKey("");
+                }}
+                className="underline hover:text-slate-800"
+              >
+                {t("plan.ai.forgetKey")}
+              </button>
+            </span>
+          ) : null}
+        </div>
+        <textarea
+          aria-label={t("plan.ai.description")}
+          rows={2}
+          value={description}
+          placeholder={t("plan.ai.placeholder")}
+          onChange={(e) => setDescription(e.target.value)}
+          className={inputClass}
+        />
+        {!key || editingKey ? (
+          <div className="space-y-1.5">
+            <div className="flex gap-2">
+              <input
+                type="password"
+                autoComplete="off"
+                aria-label={t("plan.ai.key")}
+                placeholder="sk-ant-…"
+                value={keyDraft}
+                onChange={(e) => setKeyDraft(e.target.value.trim())}
+                className={`${inputClass} min-w-0 flex-1`}
+              />
+              <button
+                type="button"
+                disabled={!keyDraft}
+                onClick={() => {
+                  saveApiKey(keyDraft);
+                  setKey(keyDraft);
+                  setKeyDraft("");
+                  setEditingKey(false);
+                }}
+                className="shrink-0 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-sm text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+              >
+                {t("plan.ai.saveKey")}
+              </button>
+            </div>
+            <p className="text-xs text-slate-500">{t("plan.ai.keyHint", { model: AI_MODEL })}</p>
+          </div>
+        ) : null}
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            disabled={!key || !description.trim() || busy}
+            onClick={() => void fillWithAi()}
+            className="rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-40"
+          >
+            {busy ? t("plan.ai.busy") : t("plan.ai.fill")}
+          </button>
+          {!key ? <span className="text-xs text-slate-500">{t("plan.ai.needKey")}</span> : null}
+        </div>
+        {note ? (
+          <p role="status" className="rounded-md bg-white px-2.5 py-2 text-xs text-slate-700">
+            {note}
+          </p>
+        ) : null}
+        {error ? (
+          <p role="alert" className="text-xs text-red-600">
+            {error}
+          </p>
+        ) : null}
+      </section>
       <fieldset>
         <legend className="mb-1.5 text-xs font-medium text-slate-600">
           {t("plan.draft.size")}

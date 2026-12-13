@@ -178,3 +178,59 @@ export function draftPlan(
     plan.funding = [{ name: fundingName, amount: answers.budget, month: answers.start }];
   return plan;
 }
+
+/** What the AI helper returns: the same answers the form asks for, plus a short note. */
+export interface AiDraft {
+  answers: Omit<DraftAnswers, "start"> & { start?: string };
+  /** One or two sentences on why, in the user's language. */
+  note: string;
+}
+
+const SIZES: readonly TeamSize[] = ["solo", "tiny", "indie", "mid", "large"];
+const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+/**
+ * Checks what the model filled in and keeps only what fits: known sizes, chart and process ids
+ * that exist here, whole months in range, positive amounts. Anything else falls back to the
+ * size's defaults or is left out.
+ */
+export function readAiDraft(
+  input: unknown,
+  { orgIds, processIds }: { orgIds: readonly string[]; processIds: readonly string[] },
+): AiDraft {
+  const data = (typeof input === "object" && input !== null ? input : {}) as Record<
+    string,
+    unknown
+  >;
+  const size = SIZES.includes(data.size as TeamSize) ? (data.size as TeamSize) : "indie";
+  const whole = (value: unknown, max: number) =>
+    typeof value === "number" && Number.isFinite(value)
+      ? Math.max(0, Math.min(max, Math.round(value)))
+      : undefined;
+  const amount = (value: unknown) => {
+    const n = whole(value, 1e13);
+    return n ? n : undefined;
+  };
+  const org =
+    typeof data.org === "string" && orgIds.includes(data.org) ? data.org : ORG_FOR_SIZE[size];
+  const process =
+    typeof data.process === "string" && processIds.includes(data.process)
+      ? data.process
+      : PROCESS_FOR_SIZE[size];
+  const salary = amount(data.salary);
+  const budget = amount(data.budget);
+  const start = typeof data.start === "string" && MONTH.test(data.start) ? data.start : undefined;
+  return {
+    answers: {
+      size,
+      org,
+      process,
+      devMonths: whole(data.devMonths, 120) ?? 12,
+      liveMonths: whole(data.liveMonths, 120) ?? 0,
+      ...(start ? { start } : {}),
+      ...(salary ? { salary } : {}),
+      ...(budget ? { budget } : {}),
+    },
+    note: typeof data.note === "string" ? data.note.slice(0, 600) : "",
+  };
+}
