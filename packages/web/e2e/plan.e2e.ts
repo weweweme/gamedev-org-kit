@@ -1,5 +1,10 @@
+import { readFile } from "node:fs/promises";
 import { expect, type Page, test } from "@playwright/test";
-import { openApp } from "./helpers";
+import { openApp, useLegacyFilePickers } from "./helpers";
+
+test.beforeEach(async ({ page }) => {
+  await useLegacyFilePickers(page);
+});
 
 async function newSoloPlan(page: Page) {
   await openApp(page);
@@ -61,4 +66,75 @@ test("keeps plans across reloads", async ({ page }) => {
   await page.getByRole("button", { name: "계획", exact: true }).click();
   await expect(page.getByLabel("계획", { exact: true })).toHaveValue(/my-plan/);
   await expect(page.getByLabel("1인 개발자 월 비용")).toHaveValue("3,000,000");
+});
+
+test("saves a plan as YAML and opens it in a fresh profile", async ({ page, browser }) => {
+  await newSoloPlan(page);
+  const saved = page.waitForEvent("download");
+  await page.getByRole("button", { name: "파일로 저장" }).click();
+  const path = await (await saved).path();
+  const text = await readFile(path, "utf8");
+  expect(text).toContain("plan.schema.json");
+  expect(text).toContain("1인 타이쿤");
+  expect(text).toContain("monthly: 3000000");
+
+  const context = await browser.newContext({
+    locale: "ko-KR",
+    viewport: { width: 1600, height: 1000 },
+  });
+  const other = await context.newPage();
+  await useLegacyFilePickers(other);
+  await openApp(other);
+  await other.getByRole("button", { name: "계획", exact: true }).click();
+  await other.getByRole("button", { name: "만들기" }).click();
+  const chooser = other.waitForEvent("filechooser");
+  await other.getByRole("button", { name: "파일 열기" }).click();
+  await (await chooser).setFiles(path);
+  await expect(other.getByText(/을\(를\) 열었어요/)).toBeVisible();
+  await expect(other.getByLabel("계획", { exact: true }).locator("option:checked")).toHaveText(
+    "1인 타이쿤",
+  );
+  await expect(other.getByLabel("1인 개발자 월 비용")).toHaveValue("3,000,000");
+  await context.close();
+});
+
+test("exports monthly CSV and a markdown summary", async ({ page }) => {
+  await newSoloPlan(page);
+  const csvDownload = page.waitForEvent("download");
+  await page.getByRole("button", { name: "내보내기" }).click();
+  await page.getByRole("button", { name: /^CSV/ }).click();
+  const csv = await readFile(await (await csvDownload).path(), "utf8");
+  const lines = csv.replace(/^\uFEFF/, "").split("\n");
+  expect(lines[0]).toBe("월,단계,투입 인원,인건비,외주,고정비,지출 합계,들어온 돈,남은 자금");
+  expect(lines[1]).toBe("2027-01,마일스톤 계획,1,3000000,0,0,3000000,40000000,37000000");
+  expect(lines).toHaveLength(19);
+
+  const mdDownload = page.waitForEvent("download");
+  await page.getByRole("button", { name: "내보내기" }).click();
+  await page.getByRole("button", { name: /^마크다운/ }).click();
+  const md = await readFile(await (await mdDownload).path(), "utf8");
+  expect(md).toContain("# 1인 타이쿤");
+  expect(md).toContain("- 자금 소진: 2028.02");
+  expect(md).toContain("## 단계별 비용");
+  expect(md).toContain("| 1인 개발자 | 2027.01 | 1 | 54,000,000원 |");
+});
+
+test("a share link carries the schedule, and costs only when asked", async ({ page, browser }) => {
+  await newSoloPlan(page);
+  await page.getByRole("button", { name: "공유 링크" }).click();
+  const scheduleOnly = await page.getByLabel("공유 링크", { exact: true }).inputValue();
+  expect(scheduleOnly).toContain("#plan=1.");
+  await page.getByLabel("비용과 자금 포함").check();
+  await expect(page.getByLabel("공유 링크", { exact: true })).not.toHaveValue(scheduleOnly);
+
+  const context = await browser.newContext({
+    locale: "ko-KR",
+    viewport: { width: 1600, height: 1000 },
+  });
+  const receiver = await context.newPage();
+  await receiver.goto(scheduleOnly);
+  await expect(receiver.getByText(/공유받은 계획 '1인 타이쿤'을\(를\) 추가했어요/)).toBeVisible();
+  await expect(receiver.getByLabel("프로덕션 마일스톤 기간(개월)")).toHaveValue("10");
+  await expect(receiver.getByLabel("1인 개발자 월 비용")).toHaveValue("");
+  await context.close();
 });

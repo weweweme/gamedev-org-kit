@@ -126,6 +126,40 @@ export const ko = {
       emptyPhase: "{{name}} 계약이 기간 0인 {{phase}} 단계에 잡혀 있다",
       lateFunding: "{{name}}({{month}})은 계획이 끝난 뒤 들어온다",
     },
+    files: {
+      open: "파일 열기",
+      save: "파일로 저장",
+      sourcesNote:
+        "계획 파일은 조직도와 프로세스를 id로만 가리켜요. 내 조직도나 내 프로세스를 쓰면 그 파일도 함께 저장해 두세요.",
+      notPlanFile: "{{name}}은(는) 계획 파일이 아니에요",
+    },
+    export: {
+      button: "내보내기",
+      pngHint: "요약, 그래프, 표를 이미지 한 장으로",
+      csvHint: "월별 숫자를 엑셀·구글 시트용으로",
+      markdown: "마크다운",
+      markdownHint: "요약과 표를 문서·지원사업 신청서에 붙이기 좋게",
+    },
+    share: {
+      explain:
+        "계획이 링크 안에 들어가요. 내 조직도나 내 프로세스를 쓰면 그것도 함께 들어가고(사람 이름은 빼고), 서버에는 올라가지 않아요.",
+      includeCosts: "비용과 자금 포함",
+      includeCostsHint:
+        "기본은 단계별 기간만 공유해요. 포함하면 링크를 받은 누구나 인건비를 볼 수 있어요.",
+      link: "공유 링크",
+      imported: "공유받은 계획 '{{name}}'을(를) 추가했어요. 필요 없으면 삭제하면 돼요.",
+    },
+    report: {
+      month: "월",
+      phase: "단계",
+      people: "투입 인원",
+      spend: "지출 합계",
+      summary: "요약",
+      period: "기간",
+      fundsLeft: "종료 시점 남은 자금",
+      runsOut: "자금 소진",
+      orgAndProcess: "조직도 / 프로세스",
+    },
     missingSource: "이 계획이 가리키는 조직도나 프로세스를 찾을 수 없다. 왼쪽에서 다시 고른다.",
     empty: "단계별 기간을 넣으면 여기에 비용과 남은 자금이 나온다.",
   },
@@ -440,6 +474,7 @@ export const ko = {
     openedWithUnknownRoles: "{{name}}을(를) 열었지만 라이브러리에 없는 역할이 있어요",
     opened: "{{name}}을(를) 열었어요",
     processDescription: "프로세스 YAML",
+    planDescription: "계획 YAML",
     notProcessFile: "{{name}}은(는) 프로세스 파일 형식이 아니에요",
     confirmReplaceProcess:
       '"{{name}}"와 같은 id({{id}})의 프로세스가 이미 있어요.\n확인: 덮어쓰기 / 취소: 사본으로 열기',
