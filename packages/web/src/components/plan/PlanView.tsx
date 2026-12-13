@@ -3,11 +3,20 @@ import { useMemo, useState } from "react";
 import { orgs, processes } from "../../data";
 import { uniqueDocId, useDocs } from "../../docStore";
 import { useT } from "../../i18n";
-import { useCurrentPlan, usePlans } from "../../planStore";
+import {
+  clearPlanHistory,
+  redoPlan,
+  undoPlan,
+  useCanRedoPlan,
+  useCanUndoPlan,
+  useCurrentPlan,
+  usePlans,
+} from "../../planStore";
 import { useProcessDocs } from "../../processDocStore";
 import { useView } from "../../store";
 import { Field, inputClass } from "../fields";
 import { NoticeBanner } from "../NoticeBanner";
+import { ComparePanel } from "./ComparePanel";
 import { DraftForm } from "./DraftForm";
 import { PLAN_RESULTS_ID, PlanActions } from "./PlanActions";
 import { BalanceChart, SpendChart } from "./PlanCharts";
@@ -50,6 +59,7 @@ function NewPlanForm({ onCancel }: { onCancel: (() => void) | undefined }) {
         start,
       }),
     );
+    clearPlanHistory();
     onCancel?.();
   };
 
@@ -136,6 +146,10 @@ export function PlanView() {
   const remove = usePlans((s) => s.remove);
   const plan = useCurrentPlan();
   const [creating, setCreating] = useState(false);
+  const [comparing, setComparing] = useState(false);
+  const put = usePlans((s) => s.put);
+  const canUndo = useCanUndoPlan();
+  const canRedo = useCanRedoPlan();
   const { org, process, roles } = usePlanSources(plan);
   const result = useMemo(
     () => (plan && org && process ? computePlan(plan, org, process, roles) : undefined),
@@ -164,6 +178,37 @@ export function PlanView() {
         <button type="button" onClick={() => setCreating(true)} className={buttonClass}>
           {t("plan.bar.new")}
         </button>
+        <button
+          type="button"
+          onClick={() => {
+            const suffix = t("plan.bar.copySuffix");
+            put({
+              ...structuredClone(plan),
+              id: uniqueDocId(`${plan.id}-copy`, Object.keys(docs)),
+              name: Object.fromEntries(
+                Object.entries(plan.name).map(([code, text]) => [code, `${text} (${suffix})`]),
+              ),
+            });
+          }}
+          className={buttonClass}
+        >
+          {t("plan.bar.copy")}
+        </button>
+        <button
+          type="button"
+          aria-pressed={comparing}
+          onClick={() => setComparing(!comparing)}
+          className={`${buttonClass} ${comparing ? "bg-slate-900 text-white hover:bg-slate-700" : ""}`}
+        >
+          {t("plan.bar.compare")}
+        </button>
+        <span className="mx-1 h-5 w-px bg-slate-200" aria-hidden />
+        <button type="button" onClick={undoPlan} disabled={!canUndo} className={buttonClass}>
+          {t("doc.undo")}
+        </button>
+        <button type="button" onClick={redoPlan} disabled={!canRedo} className={buttonClass}>
+          {t("doc.redo")}
+        </button>
         <div className="ml-auto flex items-center gap-2">
           <PlanActions plan={plan} org={org} process={process} roles={roles} result={result} />
           <button
@@ -187,7 +232,9 @@ export function PlanView() {
           id={PLAN_RESULTS_ID}
           className="min-w-0 flex-1 space-y-4 overflow-y-auto bg-slate-50 p-5"
         >
-          {!org || !process ? (
+          {comparing ? (
+            <ComparePanel plan={plan} onClose={() => setComparing(false)} />
+          ) : !org || !process ? (
             <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
               {t("plan.missingSource")}
             </p>

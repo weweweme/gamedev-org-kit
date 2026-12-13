@@ -16,7 +16,7 @@ import { roles } from "../data";
 import { clearHistory, uniqueDocId, useDocs } from "../docStore";
 import { uiLocale } from "../files";
 import i18n from "../i18n";
-import { usePlans } from "../planStore";
+import { clearPlanHistory, usePlans } from "../planStore";
 import { clearProcessHistory, useProcessDocs } from "../processDocStore";
 import { findOrCreateGist, GistError, MANIFEST_FILE, readGist, writeGist } from "./gist";
 
@@ -308,6 +308,7 @@ export async function runSync(fetcher?: typeof fetch): Promise<void> {
     if (pulledAny) {
       clearHistory();
       clearProcessHistory();
+      clearPlanHistory();
       // Open a plan if none is open yet (first sync on a new device).
       const plans = usePlans.getState();
       if (!plans.planId || !plans.docs[plans.planId]) plans.open(Object.keys(plans.docs)[0]);

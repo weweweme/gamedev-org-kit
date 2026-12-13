@@ -302,3 +302,32 @@ test("exports the plan as tasks for Notion and Jira, and as a calendar", async (
   expect(ics.text).toContain("SUMMARY:컨셉");
   expect(ics.text).toContain("DTSTART;VALUE=DATE:20270101");
 });
+
+test("undoes plan edits, duplicates a plan, and compares the two", async ({ page }) => {
+  await newSoloPlan(page);
+  const production = page.getByLabel("프로덕션 마일스톤 기간(개월)");
+  await page.waitForTimeout(700);
+  await production.fill("6");
+  await expect(page.getByText("2027.01 – 2028.02")).toBeVisible();
+  await page.getByRole("button", { name: "↶ 실행 취소" }).click();
+  await expect(production).toHaveValue("10");
+  await page.getByRole("button", { name: "↷ 다시 실행" }).click();
+  await expect(production).toHaveValue("6");
+
+  await page.getByRole("button", { name: "사본 만들기" }).click();
+  await expect(page.getByLabel("계획", { exact: true }).locator("option:checked")).toHaveText(
+    "1인 타이쿤 (사본)",
+  );
+  await page.waitForTimeout(700);
+  await page.getByLabel("프로덕션 마일스톤 기간(개월)").fill("12");
+  await page.getByRole("button", { name: "비교", exact: true }).click();
+  const compare = page.getByRole("region", { name: "계획 비교" });
+  await expect(compare.getByRole("columnheader", { name: "1인 타이쿤 (사본)" })).toBeVisible();
+  await expect(
+    compare.getByRole("columnheader", { name: "1인 타이쿤", exact: true }),
+  ).toBeVisible();
+  const length = compare.getByRole("row").filter({ hasText: "기간" });
+  await expect(length).toContainText("20개월");
+  await expect(length).toContainText("14개월");
+  await expect(compare.getByRole("img", { name: "두 계획의 월말 남은 자금" })).toBeVisible();
+});

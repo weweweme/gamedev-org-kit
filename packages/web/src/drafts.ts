@@ -2,7 +2,7 @@ import type { Org, Plan, Process } from "@gamedev-org-kit/schema";
 import { type IDBPDatabase, openDB } from "idb";
 import type { StoreApi, UseBoundStore } from "zustand";
 import { clearHistory, useDocs } from "./docStore";
-import { usePlans } from "./planStore";
+import { clearPlanHistory, usePlans } from "./planStore";
 import { clearProcessHistory, useProcessDocs } from "./processDocStore";
 
 /**
@@ -119,6 +119,7 @@ export async function startDraftSync(): Promise<void> {
   }
   clearHistory();
   clearProcessHistory();
+  clearPlanHistory();
 
   // Ask the browser not to evict our storage under pressure. Best-effort.
   navigator.storage?.persist?.().catch(() => {});

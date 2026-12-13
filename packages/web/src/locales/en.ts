@@ -20,7 +20,22 @@ export const en: Translation = {
     corporate: "Corporate",
   },
   plan: {
-    bar: { select: "Plan", new: "+ New plan", delete: "Delete" },
+    bar: {
+      select: "Plan",
+      new: "+ New plan",
+      delete: "Delete",
+      copy: "Duplicate",
+      copySuffix: "copy",
+      compare: "Compare",
+    },
+    compare: {
+      title: "Compare plans",
+      with: "Plan to compare with",
+      close: "Close comparison",
+      none: "There is no other plan to compare. Duplicate this one and change its length or team.",
+      peak: "Most people at once",
+      chart: "Money left at month end for both plans",
+    },
     new: {
       title: "New plan",
       hint: "Pick an org chart and a process, then add phase lengths, costs, and funding to see your runway.",

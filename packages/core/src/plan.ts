@@ -66,7 +66,10 @@ export interface PlanStaff {
   people: number;
   /** Monthly cost per person, or undefined when no rate is set. */
   rate: number | undefined;
-  /** Month the node starts being paid, or undefined when it never is. */
+  /**
+   * Month the node starts: first paid month, or for a contractor paid only per contract, the
+   * month its first contract's phase starts. Undefined when it never works in the plan.
+   */
   joins: string | undefined;
   /** Phases (with time) that need one of this node's roles. */
   phases: string[];
@@ -381,7 +384,12 @@ export function computePlan(
       if (row) row.contracts += part;
     });
     const owner = staffOf.get(contract.node);
-    if (owner) owner.cost += contract.amount;
+    if (owner) {
+      owner.cost += contract.amount;
+      // A contractor paid only per contract starts when their first contract's phase does.
+      const begins = monthLabel(startIndex + Math.floor(block.from + 1e-9));
+      if (!owner.joins || begins < owner.joins) owner.joins = begins;
+    }
   }
 
   // Fixed costs, funding, and the running balance.

@@ -18,7 +18,22 @@ export const ko = {
     corporate: "경영지원",
   },
   plan: {
-    bar: { select: "계획", new: "+ 새 계획", delete: "삭제" },
+    bar: {
+      select: "계획",
+      new: "+ 새 계획",
+      delete: "삭제",
+      copy: "사본 만들기",
+      copySuffix: "사본",
+      compare: "비교",
+    },
+    compare: {
+      title: "계획 비교",
+      with: "비교할 계획",
+      close: "비교 닫기",
+      none: "비교할 다른 계획이 없다. '사본 만들기'로 이 계획을 복사해 기간이나 인원을 바꿔 본다.",
+      peak: "최대 투입 인원",
+      chart: "두 계획의 월말 남은 자금",
+    },
     new: {
       title: "새 계획",
       hint: "조직도와 프로세스를 고르면 단계별 기간, 비용, 자금을 넣어 런웨이를 계산한다.",
