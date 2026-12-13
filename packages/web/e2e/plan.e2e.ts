@@ -122,8 +122,9 @@ test("exports monthly CSV and a markdown summary", async ({ page }) => {
 test("a share link carries the schedule, and costs only when asked", async ({ page, browser }) => {
   await newSoloPlan(page);
   await page.getByRole("button", { name: "공유 링크" }).click();
-  const scheduleOnly = await page.getByLabel("공유 링크", { exact: true }).inputValue();
-  expect(scheduleOnly).toContain("#plan=1.");
+  const link = page.getByLabel("공유 링크", { exact: true });
+  await expect(link).toHaveValue(/#plan=1\./);
+  const scheduleOnly = await link.inputValue();
   await page.getByLabel("비용과 자금 포함").check();
   await expect(page.getByLabel("공유 링크", { exact: true })).not.toHaveValue(scheduleOnly);
 
@@ -137,4 +138,35 @@ test("a share link carries the schedule, and costs only when asked", async ({ pa
   await expect(receiver.getByLabel("프로덕션 마일스톤 기간(개월)")).toHaveValue("10");
   await expect(receiver.getByLabel("1인 개발자 월 비용")).toHaveValue("");
   await context.close();
+});
+
+test("plans sprints as cycles and shows them on the calendar", async ({ page }) => {
+  await openApp(page);
+  await page.getByRole("button", { name: "계획", exact: true }).click();
+  await page.getByLabel("조직도", { exact: true }).selectOption("indie");
+  await page.getByLabel("프로세스", { exact: true }).selectOption("scrum");
+  await page.getByLabel("시작 월").fill("2027-01");
+  await page.getByRole("button", { name: "만들기" }).click();
+  await page.getByLabel("백로그 구성 기간 단위").selectOption("weeks");
+  await page.getByLabel("백로그 구성 기간(주)").fill("4");
+  await page.getByLabel("스프린트 기간 단위").selectOption("cycles");
+  await page.getByLabel("스프린트 한 주기(주)").fill("2");
+  await page.getByLabel("스프린트 반복 횟수").fill("20");
+  await page.getByLabel("릴리스 기간(개월)").fill("1");
+  // 4 weeks from 1/1, then 20 two-week sprints (280 days) from 1/29.
+  await expect(page.getByText("2027.01.29 – 2027.11.04").first()).toBeVisible();
+  const phases = page.locator("section").filter({ hasText: "단계별 비용" });
+  await expect(phases.getByRole("row").filter({ hasText: "스프린트" })).toContainText("2주 × 20회");
+});
+
+test("schedules a concurrent process as one span", async ({ page }) => {
+  await openApp(page);
+  await page.getByRole("button", { name: "계획", exact: true }).click();
+  await page.getByLabel("프로세스", { exact: true }).selectOption("kanban");
+  await page.getByLabel("시작 월").fill("2027-01");
+  await page.getByRole("button", { name: "만들기" }).click();
+  await expect(page.getByText(/동시에 돈다/)).toBeVisible();
+  await page.getByLabel("전체 기간 기간(개월)").fill("6");
+  await expect(page.getByText("2027.01 – 2027.06").first()).toBeVisible();
+  await expect(page.getByText("6개월", { exact: true })).toBeVisible();
 });

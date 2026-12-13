@@ -24,15 +24,32 @@
     },
     "start": { "description": "First month of the plan.", "$ref": "#/$defs/month" },
     "phases": {
-      "description": "Months per process phase. Phases run one after another in process order; a phase left out takes no time.",
+      "description": "How long each process phase runs: months, weeks, or cycles of a fixed length (for repeating phases such as sprints). Phases run one after another in process order (side by side for a concurrent process); a phase left out takes no time.",
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["phase", "months"],
+        "required": ["phase"],
         "properties": {
           "phase": { "$ref": "common.schema.json#/$defs/id" },
-          "months": { "type": "integer", "minimum": 0, "maximum": 120 }
+          "months": { "type": "integer", "minimum": 0, "maximum": 120 },
+          "weeks": { "type": "integer", "minimum": 0, "maximum": 520 },
+          "cycles": { "type": "integer", "minimum": 0, "maximum": 500 },
+          "cycleWeeks": { "type": "integer", "minimum": 1, "maximum": 26 }
         },
+        "oneOf": [
+          {
+            "required": ["months"],
+            "properties": { "months": true, "weeks": false, "cycles": false, "cycleWeeks": false }
+          },
+          {
+            "required": ["weeks"],
+            "properties": { "weeks": true, "months": false, "cycles": false, "cycleWeeks": false }
+          },
+          {
+            "required": ["cycles", "cycleWeeks"],
+            "properties": { "cycles": true, "cycleWeeks": true, "months": false, "weeks": false }
+          }
+        ],
         "additionalProperties": false
       }
     },

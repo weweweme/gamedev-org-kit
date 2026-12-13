@@ -1,4 +1,4 @@
-import type { Plan } from "@gamedev-org-kit/schema";
+import type { Plan, PlanPhaseEntry } from "@gamedev-org-kit/schema";
 
 /** Pure edits on a plan. Each returns a new plan; empty lists are dropped from the document. */
 
@@ -11,15 +11,36 @@ function withList<K extends ListKey>(plan: Plan, key: K, list: Item<K>[]): Plan 
   return next;
 }
 
-export function setPhaseMonths(plan: Plan, phase: string, months: number): Plan {
-  const value = Math.max(0, Math.min(120, Math.round(months) || 0));
-  const exists = plan.phases.some((entry) => entry.phase === phase);
+export type PhaseDuration =
+  | { months: number }
+  | { weeks: number }
+  | { cycles: number; cycleWeeks: number };
+
+const whole = (n: number, max: number, min = 0) => Math.max(min, Math.min(max, Math.round(n) || 0));
+
+/** Sets how long a phase runs: months, weeks, or cycles × weeks per cycle. */
+export function setPhaseDuration(plan: Plan, phase: string, duration: PhaseDuration): Plan {
+  const entry: PlanPhaseEntry =
+    "months" in duration
+      ? { phase, months: whole(duration.months, 120) }
+      : "weeks" in duration
+        ? { phase, weeks: whole(duration.weeks, 520) }
+        : {
+            phase,
+            cycles: whole(duration.cycles, 500),
+            cycleWeeks: whole(duration.cycleWeeks, 26, 1),
+          };
+  const exists = plan.phases.some((e) => e.phase === phase);
   return {
     ...plan,
     phases: exists
-      ? plan.phases.map((entry) => (entry.phase === phase ? { phase, months: value } : entry))
-      : [...plan.phases, { phase, months: value }],
+      ? plan.phases.map((e) => (e.phase === phase ? entry : e))
+      : [...plan.phases, entry],
   };
+}
+
+export function setPhaseMonths(plan: Plan, phase: string, months: number): Plan {
+  return setPhaseDuration(plan, phase, { months });
 }
 
 /** Sets (or with undefined, clears) the monthly rate for a role or a single node. */

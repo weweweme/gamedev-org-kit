@@ -143,31 +143,49 @@ function PhaseMarks({
   x: (i: number) => number;
 }) {
   const { lang } = useT();
-  let offset = 0;
+  // Side-by-side phases have no boundaries to mark.
+  if (result.concurrent) return null;
   return (
     <g>
       {result.phases.map((phase) => {
-        const start = offset;
-        offset += phase.months;
-        if (!phase.months) return null;
+        if (!phase.days) return null;
         const name = pickText(process.phases.find((p) => p.id === phase.phaseId)?.name, lang);
-        const space = x(start + phase.months) - x(start);
+        const left = x(phase.from);
+        const space = x(phase.to) - left;
         // Hangul is about one em wide at 10px; leave room before the next boundary.
         const fit = Math.floor((space - 10) / 10.5);
+        const cycle = phase.cycles ? (phase.to - phase.from) / phase.cycles.count : 0;
+        const cycleGap = cycle ? x(phase.from + cycle) - left : 0;
         return (
           <g key={phase.phaseId}>
-            {start > 0 ? (
+            {phase.from > 0 ? (
               <line
-                x1={x(start)}
-                x2={x(start)}
+                x1={left}
+                x2={left}
                 y1={PAD.top - 14}
                 y2={HEIGHT - PAD.bottom}
                 stroke="#cbd5e1"
                 strokeDasharray="3 3"
               />
             ) : null}
+            {phase.cycles && cycleGap >= 5
+              ? Array.from({ length: phase.cycles.count - 1 }, (_, i) => {
+                  const cx = x(phase.from + cycle * (i + 1));
+                  return (
+                    <line
+                      // biome-ignore lint/suspicious/noArrayIndexKey: one tick per cycle boundary
+                      key={i}
+                      x1={cx}
+                      x2={cx}
+                      y1={PAD.top - 2}
+                      y2={PAD.top + 3}
+                      stroke="#94a3b8"
+                    />
+                  );
+                })
+              : null}
             {fit > 1 ? (
-              <text x={x(start) + 4} y={PAD.top - 6} fontSize={10} fill="#64748b">
+              <text x={left + 4} y={PAD.top - 6} fontSize={10} fill="#64748b">
                 <title>{name}</title>
                 {name.length > fit ? `${name.slice(0, fit - 1)}…` : name}
               </text>

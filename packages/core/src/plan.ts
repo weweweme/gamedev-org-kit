@@ -3,13 +3,15 @@ import { fitProcessToOrg } from "./process-fit";
 
 /**
  * A project plan's money over time: who is paid when, what contracts cost, and how long the
- * funds last. Phases run one after another in process order, for the months the plan gives them.
+ * funds last. Phases run one after another in process order (side by side when the process is
+ * concurrent), each for whole months, weeks, or a number of fixed-length cycles. Money is counted
+ * per calendar month; a phase that covers part of a month counts for that part.
  *
  * - Staff (required nodes) join at the start of the first phase that needs one of their roles,
  *   and are paid every month after that, since people are not let go between phases.
  *   A staff node no phase needs is on the team from the first month.
- * - Optional nodes (contractors, later hires) are paid their monthly rate only in the phases that
- *   need them, plus any fixed-price contracts, spread evenly over the contract's phase.
+ * - Optional nodes (contractors, later hires) are paid their monthly rate for the part of each
+ *   month their phases cover, plus fixed-price contracts spread over the contract's phase.
  * - Fixed costs run every month. Funding arrives at the start of its month.
  */
 
@@ -32,10 +34,26 @@ export function addMonths(month: string, count: number): string {
 
 export interface PlanPhase {
   phaseId: string;
-  /** First month of the phase. */
+  /** Month the phase starts in (also for a phase with no time). */
   start: string;
+  /** Month the phase ends in, or undefined when it takes no time. */
+  end: string | undefined;
+  /** First and last day, "YYYY-MM-DD", or undefined when it takes no time. */
+  startDate: string;
+  endDate: string | undefined;
+  /** Length in months (fractional for weeks and cycles) and in days. */
   months: number;
-  /** Everything spent in this phase's months. */
+  days: number;
+  /** Position on the plan's month axis: months from the plan start (fractional). */
+  from: number;
+  to: number;
+  /** How the length was entered: whole months, weeks, or cycles. */
+  unit: "months" | "weeks" | "cycles";
+  /** Whole weeks, when entered as weeks. */
+  weeks: number | undefined;
+  /** Set when the phase was planned as cycles (sprints, milestones, updates). */
+  cycles: { count: number; weeks: number } | undefined;
+  /** Spend attributed to this phase (a shared month is split by how much each phase covers). */
   cost: number;
 }
 
@@ -48,7 +66,7 @@ export interface PlanStaff {
   people: number;
   /** Monthly cost per person, or undefined when no rate is set. */
   rate: number | undefined;
-  /** Month the node starts being paid (staff), or undefined when it never is. */
+  /** Month the node starts being paid, or undefined when it never is. */
   joins: string | undefined;
   /** Phases (with time) that need one of this node's roles. */
   phases: string[];
@@ -58,9 +76,9 @@ export interface PlanStaff {
 
 export interface PlanMonthRow {
   month: string;
-  /** Phase running this month, or undefined after the last phase. */
+  /** Phase covering most of this month, or undefined when none does. */
   phaseId: string | undefined;
-  /** People working this month: staff, and optional nodes in the phases that need them. */
+  /** People working this month: staff, and optional nodes whose phases touch the month. */
   people: number;
   staff: number;
   contracts: number;
@@ -83,8 +101,10 @@ export type PlanIssue =
 export interface PlanResult {
   currency: string;
   start: string;
-  /** Last month of the plan, or undefined when no phase has any months. */
+  /** Last month of the plan, or undefined when no phase has any time. */
   end: string | undefined;
+  /** True when the phases run side by side (a concurrent process). */
+  concurrent: boolean;
   phases: PlanPhase[];
   staff: PlanStaff[];
   months: PlanMonthRow[];
@@ -118,12 +138,55 @@ function flatten(org: Org, rolesById: ReadonlyMap<string, Role>): FlatNode[] {
   return out;
 }
 
-/** Splits an amount into `parts` whole numbers that add up to it (remainder in the last part). */
-function spread(amount: number, parts: number): number[] {
-  const base = Math.floor(amount / parts);
-  return Array.from({ length: parts }, (_, i) =>
-    i === parts - 1 ? amount - base * (parts - 1) : base,
+const DAY = 86_400_000;
+const isoDay = (date: Date) => date.toISOString().slice(0, 10);
+const daysInMonth = (year: number, month0: number) =>
+  new Date(Date.UTC(year, month0 + 1, 0)).getUTCDate();
+
+/** Days of a plan entry, counted from `from` (calendar months for months). */
+function entryDays(entry: Plan["phases"][number], from: Date): number {
+  if (entry.months !== undefined) {
+    const end = new Date(
+      Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + entry.months, from.getUTCDate()),
+    );
+    return Math.round((end.getTime() - from.getTime()) / DAY);
+  }
+  if (entry.weeks !== undefined) return entry.weeks * 7;
+  return (entry.cycles ?? 0) * (entry.cycleWeeks ?? 0) * 7;
+}
+
+/** Months from the plan start to a date, fractional within a month. */
+function monthOffset(date: Date, startIndex: number): number {
+  const index = date.getUTCFullYear() * 12 + date.getUTCMonth();
+  return (
+    index -
+    startIndex +
+    (date.getUTCDate() - 1) / daysInMonth(date.getUTCFullYear(), date.getUTCMonth())
   );
+}
+
+/** How much of month row `i` the span [from, to) covers, 0..1. */
+const overlap = (from: number, to: number, i: number) =>
+  Math.max(0, Math.min(to, i + 1) - Math.max(from, i));
+
+/** Splits a whole amount by weights into whole numbers that add up to it. */
+function apportion(amount: number, weights: number[]): number[] {
+  const sum = weights.reduce((a, b) => a + b, 0);
+  if (sum <= 0) return weights.map(() => 0);
+  const raw = weights.map((w) => (amount * w) / sum);
+  const out = raw.map(Math.floor);
+  let left = amount - out.reduce((a, b) => a + b, 0);
+  const order = raw
+    .map((r, i) => ({ i, frac: r - Math.floor(r) }))
+    .sort((a, b) => b.frac - a.frac || b.i - a.i);
+  for (const { i } of order) {
+    if (left <= 0) break;
+    if (weights[i]) {
+      out[i] = (out[i] ?? 0) + 1;
+      left--;
+    }
+  }
+  return out;
 }
 
 export function computePlan(
@@ -134,33 +197,53 @@ export function computePlan(
 ): PlanResult {
   const issues: PlanIssue[] = [];
   const startIndex = monthIndex(plan.start);
+  const startDate = new Date(Date.UTC(Math.floor(startIndex / 12), startIndex % 12, 1));
+  const concurrent = process.concurrent ?? false;
 
-  // Phase blocks in process order.
+  // Phase blocks: in process order one after another, or side by side for a concurrent process.
   const processPhaseIds = new Set(process.phases.map((phase) => phase.id));
-  const monthsOf = new Map<string, number>();
+  const entryOf = new Map<string, Plan["phases"][number]>();
   for (const entry of plan.phases) {
     if (!processPhaseIds.has(entry.phase))
       issues.push({ kind: "unknown-phase", phase: entry.phase });
-    else monthsOf.set(entry.phase, entry.months);
+    else entryOf.set(entry.phase, entry);
   }
-  let offset = 0;
+  let cursor = startDate;
   const blocks = process.phases.map((phase) => {
-    const months = monthsOf.get(phase.id) ?? 0;
-    if (!monthsOf.has(phase.id)) issues.push({ kind: "no-duration", phase: phase.id });
-    const block = { phaseId: phase.id, offset, months };
-    offset += months;
-    return block;
+    const entry = entryOf.get(phase.id);
+    if (!entry) issues.push({ kind: "no-duration", phase: phase.id });
+    const begin = concurrent ? startDate : cursor;
+    const days = entry ? entryDays(entry, begin) : 0;
+    const finish = new Date(begin.getTime() + days * DAY);
+    if (!concurrent) cursor = finish;
+    return {
+      phaseId: phase.id,
+      begin,
+      finish,
+      days,
+      from: monthOffset(begin, startIndex),
+      to: monthOffset(finish, startIndex),
+      unit: (entry?.weeks !== undefined
+        ? "weeks"
+        : entry?.cycles !== undefined
+          ? "cycles"
+          : "months") as PlanPhase["unit"],
+      weeks: entry?.weeks,
+      cycles:
+        entry?.cycles !== undefined && entry.cycleWeeks !== undefined
+          ? { count: entry.cycles, weeks: entry.cycleWeeks }
+          : undefined,
+    };
   });
-  const totalMonths = offset;
   const blockOf = new Map(blocks.map((block) => [block.phaseId, block]));
-  const phaseAt = (month: number) =>
-    blocks.find((block) => month >= block.offset && month < block.offset + block.months)?.phaseId;
+  const totalMonths = Math.ceil(Math.max(0, ...blocks.map((block) => block.to)) - 1e-9);
+  const rows = Array.from({ length: Math.max(0, totalMonths) }, (_, i) => i);
 
   // Which phases (with time) need each node.
   const fit = fitProcessToOrg(process, org, rolesById);
   const phasesOfNode = new Map<string, string[]>();
   for (const slice of fit.phases) {
-    if (!(blockOf.get(slice.phaseId)?.months ?? 0)) continue;
+    if (!(blockOf.get(slice.phaseId)?.days ?? 0)) continue;
     const seen = new Set<string>();
     for (const role of slice.roles) {
       for (const holder of role.holders) {
@@ -188,17 +271,28 @@ export function computePlan(
     nodeRate.set(rate.node, rate.monthly);
   }
 
-  const months: PlanMonthRow[] = Array.from({ length: totalMonths }, (_, i) => ({
-    month: monthLabel(startIndex + i),
-    phaseId: phaseAt(i),
-    people: 0,
-    staff: 0,
-    contracts: 0,
-    fixed: 0,
-    spend: 0,
-    income: 0,
-    balance: 0,
-  }));
+  const months: PlanMonthRow[] = rows.map((i) => {
+    let best: string | undefined;
+    let most = 0;
+    for (const block of blocks) {
+      const share = overlap(block.from, block.to, i);
+      if (share > most + 1e-9) {
+        most = share;
+        best = block.phaseId;
+      }
+    }
+    return {
+      month: monthLabel(startIndex + i),
+      phaseId: best,
+      people: 0,
+      staff: 0,
+      contracts: 0,
+      fixed: 0,
+      spend: 0,
+      income: 0,
+      balance: 0,
+    };
+  });
 
   // People on monthly rates.
   const staff: PlanStaff[] = [];
@@ -209,30 +303,43 @@ export function computePlan(
     const people = node.headcount ?? 1;
     const rate = nodeRate.get(node.id) ?? roleRate.get(node.role);
     const phases = phasesOfNode.get(node.id) ?? [];
-    let paidMonths: number[] = [];
+    // Share of each month this node is paid for.
+    const paid = rows.map(() => 0);
     if (optional) {
-      for (const phaseId of phases) {
-        const block = blockOf.get(phaseId);
-        if (block)
-          paidMonths.push(...Array.from({ length: block.months }, (_, i) => block.offset + i));
+      const spans = phases
+        .map((id) => blockOf.get(id))
+        .filter((b): b is NonNullable<typeof b> => Boolean(b))
+        .map((b) => [b.from, b.to] as [number, number])
+        .sort((a, b) => a[0] - b[0]);
+      const merged: [number, number][] = [];
+      for (const span of spans) {
+        const last = merged.at(-1);
+        if (last && span[0] <= last[1]) last[1] = Math.max(last[1], span[1]);
+        else merged.push([...span]);
       }
+      for (const i of rows)
+        paid[i] = Math.min(
+          1,
+          merged.reduce((sum, [a, b]) => sum + overlap(a, b, i), 0),
+        );
     } else {
-      const first = Math.min(...phases.map((id) => blockOf.get(id)?.offset ?? 0), totalMonths);
-      paidMonths = Array.from(
-        { length: totalMonths - (phases.length ? first : 0) },
-        (_, i) => (phases.length ? first : 0) + i,
-      );
+      const first = phases.length
+        ? Math.floor(Math.min(...phases.map((id) => blockOf.get(id)?.from ?? 0)) + 1e-9)
+        : 0;
+      for (const i of rows) if (i >= first) paid[i] = 1;
     }
-    if (rate === undefined && !optional && paidMonths.length)
+    const paidRows = rows.filter((i) => (paid[i] ?? 0) > 0);
+    if (rate === undefined && !optional && paidRows.length)
       issues.push({ kind: "no-rate", node: node.id });
     let cost = 0;
-    for (const m of paidMonths) {
-      const row = months[m];
+    for (const i of paidRows) {
+      const row = months[i];
       if (!row) continue;
       row.people += people;
       if (rate !== undefined) {
-        row.staff += rate * people;
-        cost += rate * people;
+        const amount = Math.round(rate * people * (paid[i] ?? 0));
+        row.staff += amount;
+        cost += amount;
       }
     }
     staff.push({
@@ -242,13 +349,13 @@ export function computePlan(
       optional,
       people,
       rate,
-      joins: paidMonths.length ? monthLabel(startIndex + Math.min(...paidMonths)) : undefined,
+      joins: paidRows.length ? monthLabel(startIndex + (paidRows[0] ?? 0)) : undefined,
       phases,
       cost,
     });
   }
 
-  // Fixed-price contracts.
+  // Fixed-price contracts, spread over the months their phase covers.
   const staffOf = new Map(staff.map((s) => [s.nodeId, s]));
   for (const contract of plan.contracts ?? []) {
     if (!nodeIds.has(contract.node)) issues.push({ kind: "unknown-node", node: contract.node });
@@ -257,12 +364,15 @@ export function computePlan(
       issues.push({ kind: "unknown-phase", phase: contract.phase });
       continue;
     }
-    if (block.months === 0) {
+    if (block.days === 0) {
       issues.push({ kind: "contract-in-empty-phase", node: contract.node, phase: contract.phase });
       continue;
     }
-    spread(contract.amount, block.months).forEach((part, i) => {
-      const row = months[block.offset + i];
+    apportion(
+      contract.amount,
+      rows.map((i) => overlap(block.from, block.to, i)),
+    ).forEach((part, i) => {
+      const row = months[i];
       if (row) row.contracts += part;
     });
     const owner = staffOf.get(contract.node);
@@ -294,6 +404,20 @@ export function computePlan(
     if (balance < 0 && !runsOut) runsOut = row.month;
   }
 
+  // Each month's spend goes to the phases covering it, in proportion.
+  const phaseCost = new Map(blocks.map((block) => [block.phaseId, 0]));
+  for (const i of rows) {
+    const row = months[i];
+    if (!row) continue;
+    const parts = apportion(
+      row.spend,
+      blocks.map((block) => overlap(block.from, block.to, i)),
+    );
+    blocks.forEach((block, b) => {
+      phaseCost.set(block.phaseId, (phaseCost.get(block.phaseId) ?? 0) + (parts[b] ?? 0));
+    });
+  }
+
   const sum = (key: "spend" | "staff" | "contracts" | "fixed" | "income") =>
     months.reduce((total, row) => total + row[key], 0);
   const totals = {
@@ -305,18 +429,27 @@ export function computePlan(
   };
   const last = months.at(-1);
   const recurring = last ? last.staff + last.fixed : 0;
+  const round2 = (n: number) => Math.round(n * 100) / 100;
 
   return {
     currency: plan.currency ?? DEFAULT_CURRENCY,
     start: plan.start,
     end: totalMonths ? monthLabel(startIndex + totalMonths - 1) : undefined,
+    concurrent,
     phases: blocks.map((block) => ({
       phaseId: block.phaseId,
-      start: monthLabel(startIndex + block.offset),
-      months: block.months,
-      cost: months
-        .slice(block.offset, block.offset + block.months)
-        .reduce((total, row) => total + row.spend, 0),
+      start: monthLabel(startIndex + Math.floor(block.from + 1e-9)),
+      end: block.days ? monthLabel(startIndex + Math.ceil(block.to - 1e-9) - 1) : undefined,
+      startDate: isoDay(block.begin),
+      endDate: block.days ? isoDay(new Date(block.finish.getTime() - DAY)) : undefined,
+      months: round2(block.to - block.from),
+      days: block.days,
+      from: block.from,
+      to: block.to,
+      unit: block.unit,
+      weeks: block.weeks,
+      cycles: block.cycles,
+      cost: phaseCost.get(block.phaseId) ?? 0,
     })),
     staff,
     months,

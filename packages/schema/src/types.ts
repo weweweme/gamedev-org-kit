@@ -120,10 +120,24 @@ export interface Process {
   name: LocalizedText;
   summary: LocalizedText;
   style: "sequential" | "iterative" | "flow" | "hybrid";
+  /** Phases run at the same time (kanban states, overlapping update cycles). */
+  concurrent?: boolean;
   bestFor?: LocalizedText[];
   tradeoffs?: LocalizedText[];
   phases: Phase[];
   sources?: Source[];
+}
+
+/**
+ * How long one phase runs: whole months, weeks, or a number of fixed-length cycles
+ * (sprints, milestones, updates). Exactly one form is set.
+ */
+export interface PlanPhaseEntry {
+  phase: string;
+  months?: number;
+  weeks?: number;
+  cycles?: number;
+  cycleWeeks?: number;
 }
 
 /** A month as "YYYY-MM". */
@@ -140,7 +154,7 @@ export interface Plan {
   /** ISO 4217 code; KRW when absent. */
   currency?: string;
   start: PlanMonth;
-  phases: { phase: string; months: number }[];
+  phases: PlanPhaseEntry[];
   roleRates?: { role: string; monthly: number }[];
   nodeRates?: { node: string; monthly: number }[];
   contracts?: { node: string; phase: string; amount: number; note?: string }[];

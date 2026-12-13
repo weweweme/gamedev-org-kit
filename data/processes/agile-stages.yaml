@@ -1,0 +1,223 @@
+schemaVersion: 1
+id: agile-stages
+name:
+  ko: 스테이지 + 스크럼 + 칸반
+  en: Stages + Scrum + Kanban
+summary:
+  ko: 큰 틀은 컨셉→프리프로덕션→프로덕션→포스트프로덕션 단계로 두고, 단계마다 맞는 방식을 쓴다. 재미를 찾는 프리프로덕션과 다듬는 포스트프로덕션은 스크럼 스프린트로, 에셋을 대량으로 만드는 프로덕션과 출시 후 운영은 칸반으로 돌린다.
+  en: "Keeps the concept → pre-production → production → post-production stages as the frame and picks a method per stage: Scrum sprints to find the fun in pre-production and to polish in post-production, kanban for asset-heavy production and for live operations."
+style: hybrid
+bestFor:
+  - ko: 퍼블리셔 승인 단계가 있으면서 팀은 애자일로 일하고 싶은 프로젝트
+    en: Projects with publisher approval stages whose team wants to work in an agile way
+  - ko: 에셋 제작량이 많은 중형 이상 프로젝트
+    en: Mid-size and larger projects with a lot of asset production
+tradeoffs:
+  - ko: 단계가 바뀔 때 일하는 방식도 바뀌어 전환 비용이 든다
+    en: The way of working changes between stages, which costs a transition
+  - ko: 프로덕션을 칸반으로 돌리려면 프리프로덕션에서 제작 방식이 충분히 검증돼 있어야 한다
+    en: Running production on kanban needs the production approach proven in pre-production
+phases:
+  - id: concept
+    name:
+      ko: 컨셉
+      en: Concept
+    goal:
+      ko: 장르, 타깃, 핵심 재미, 비즈니스 모델 방향을 정한다
+      en: Decide the genre, audience, core fun, and business model direction
+    roles:
+      - role: producer
+        involvement: lead
+      - role: system-designer
+        involvement: core
+      - role: art-director
+        involvement: core
+      - role: mood-concept-artist
+        involvement: core
+      - role: business-manager
+        involvement: core
+    deliverables:
+      - ko: 컨셉 문서와 경쟁작 분석
+        en: Concept document and competitor analysis
+      - ko: 비주얼 방향을 보여 주는 무드 컨셉
+        en: Mood concepts showing the visual direction
+    gate:
+      criteria:
+        - ko: 핵심 재미와 타깃이 한 문장으로 정리됨
+          en: The core fun and audience fit in one sentence
+        - ko: 사업성 검토 통과
+          en: Passes the business review
+      decidedBy:
+        - producer
+        - business-manager
+  - id: pre-production
+    name:
+      ko: 프리프로덕션 (스프린트)
+      en: Pre-production (sprints)
+    goal:
+      ko: 프로토타입과 버티컬 슬라이스로 재미와 제작 방식을 검증한다
+      en: Prove the fun and the production approach with a prototype and a vertical slice
+    typicalDuration:
+      ko: 2주 스프린트 × 6~12회
+      en: 2-week sprints × 6-12
+    roles:
+      - role: producer
+        involvement: lead
+      - role: combat-designer
+        involvement: core
+      - role: client-programmer
+        involvement: core
+      - role: engine-programmer
+        involvement: core
+      - role: technical-artist
+        involvement: core
+      - role: character-modeler
+        involvement: core
+      - role: animator
+        involvement: core
+      - role: project-manager
+        involvement: support
+    deliverables:
+      - ko: 플레이 가능한 프로토타입
+        en: Playable prototype
+      - ko: 버티컬 슬라이스 빌드
+        en: Vertical slice build
+      - ko: 아트 파이프라인과 본 제작 일정 추정
+        en: Art pipeline and production schedule estimate
+    gate:
+      criteria:
+        - ko: 플레이테스트에서 핵심 재미 확인
+          en: Playtests confirm the core fun
+        - ko: 본 제작 비용과 기간이 예산 안
+          en: Production cost and time fit the budget
+      decidedBy:
+        - producer
+        - art-director
+    repeats: true
+  - id: production
+    name:
+      ko: 프로덕션 (린·칸반)
+      en: Production (lean, kanban)
+    goal:
+      ko: 검증된 방식으로 콘텐츠를 흐름 단위로 꾸준히 만든다. 레벨·캐릭터 같은 에셋은 칸반 보드로 병목을 보며 만든다
+      en: Build content at a steady flow with the proven approach. Assets such as levels and characters move across a kanban board so bottlenecks show
+    typicalDuration:
+      ko: 1~3년
+      en: 1-3 years
+    roles:
+      - role: project-manager
+        involvement: lead
+      - role: system-designer
+        involvement: core
+      - role: quest-designer
+        involvement: core
+      - role: client-programmer
+        involvement: core
+      - role: server-programmer
+        involvement: core
+      - role: character-modeler
+        involvement: core
+      - role: prop-modeler
+        involvement: core
+      - role: level-designer
+        involvement: core
+      - role: ui-artist
+        involvement: core
+      - role: qa-tester
+        involvement: support
+    deliverables:
+      - ko: 기능과 콘텐츠가 모두 들어간 빌드
+        en: A build with all features and content
+    gate:
+      criteria:
+        - ko: 출시 범위 기능 구현 완료 (feature complete)
+          en: All launch-scope features implemented (feature complete)
+      decidedBy:
+        - producer
+    repeats: true
+  - id: post-production
+    name:
+      ko: 포스트프로덕션 (스프린트)
+      en: Post-production (sprints)
+    goal:
+      ko: 콘텐츠를 출시 품질로 다듬고 전체 경험을 폴리싱한다
+      en: Bring content to ship quality and polish the whole experience
+    repeats: true
+    typicalDuration:
+      ko: 2주 스프린트 × 4~8회
+      en: 2-week sprints × 4-8
+    roles:
+      - role: producer
+        involvement: lead
+      - role: qa-tester
+        involvement: lead
+      - role: client-programmer
+        involvement: core
+      - role: system-designer
+        involvement: core
+      - role: server-programmer
+        involvement: core
+      - role: technical-artist
+        involvement: core
+      - role: live-ops-manager
+        involvement: core
+      - role: business-manager
+        involvement: support
+    gate:
+      criteria:
+        - ko: 치명적 버그 0건, 성능 목표 충족
+          en: Zero critical bugs and performance targets met
+      decidedBy:
+        - producer
+        - business-manager
+  - id: launch
+    name:
+      ko: 출시
+      en: Launch
+    goal:
+      ko: 게임을 출시하고 운영 체계를 가동한다
+      en: Launch the game and start live operations
+    roles:
+      - role: business-manager
+        involvement: lead
+      - role: live-ops-manager
+        involvement: core
+      - role: video-artist
+        involvement: support
+    deliverables:
+      - ko: 출시 빌드, 홍보 영상, 공지와 CS 체계
+        en: Launch build, promotional video, announcements and support
+  - id: live-ops
+    name:
+      ko: 라이브 운영 (칸반)
+      en: Live operations (kanban)
+    goal:
+      ko: 업데이트·이벤트·버그 수정을 칸반으로 계속 흘려보낸다
+      en: Keep updates, events, and fixes flowing on a kanban board
+    repeats: true
+    roles:
+      - role: project-manager
+        involvement: lead
+      - role: producer
+        involvement: core
+      - role: live-ops-manager
+        involvement: support
+      - role: client-programmer
+        involvement: core
+      - role: server-programmer
+        involvement: core
+      - role: system-designer
+        involvement: core
+      - role: ui-artist
+        involvement: core
+      - role: qa-tester
+        involvement: lead
+      - role: technical-artist
+        involvement: support
+sources:
+  - title: "Beyond Scrum: Lean and Kanban for Game Developers (Clinton Keith, Game Developer)"
+    url: https://www.gamedeveloper.com/audio/beyond-scrum-lean-and-kanban-for-game-developers
+    note: 게임 단계(프리프로덕션·프로덕션)에 스크럼만 쓰기 어려운 이유와, 프로덕션에 린·칸반을 쓰는 방법
+  - title: "Agile Game Development: Build, Play, Repeat, 2nd ed. (Clinton Keith) — Chapter 10 Video Game Project Management"
+    url: https://www.oreilly.com/library/view/agile-game-development/9780136204831/
+    note: 개발 단계의 필요성, 단계 섞기, 릴리즈로 단계 관리, 칸반을 쓰는 린 프로덕션

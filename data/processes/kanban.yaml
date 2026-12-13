@@ -7,6 +7,7 @@ summary:
   ko: 고정된 주기 없이 작업을 보드 위에서 흘려보내는 방식. 단계마다 동시에 진행하는 작업 수(WIP)를 팀이 실제로 처리할 수 있는 만큼으로 제한해 병목을 드러내고, 끝난 것부터 바로 내보낸다.
   en: Work flows across a board without fixed iterations. Each stage limits work in progress (WIP) to expose bottlenecks, and finished items ship as soon as they are done.
 style: flow
+concurrent: true
 bestFor:
   - ko: 버그 수정·운영 요청처럼 작고 예측하기 어려운 일이 계속 들어오는 팀
     en: Teams with a steady stream of small, unpredictable work such as bug fixes and live requests

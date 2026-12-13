@@ -7,6 +7,7 @@ summary:
   ko: 출시 후 정해진 주기(보통 2~6주)마다 업데이트를 내는 운영 방식. 한 업데이트를 출시하는 동안 다음 업데이트를 만들고, 그다음 업데이트를 기획하는 식으로 여러 주기가 겹쳐 돈다.
   en: A post-launch rhythm that ships an update every fixed period (often 2-6 weeks). While one update goes live, the next is in production and the one after is being planned, so cycles overlap.
 style: iterative
+concurrent: true
 bestFor:
   - ko: 이벤트와 신규 콘텐츠로 매출을 유지하는 모바일·온라인 게임
     en: Mobile and online games that keep revenue up with events and new content

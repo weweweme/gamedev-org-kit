@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   addListItem,
   removeListItem,
+  setPhaseDuration,
   setPhaseMonths,
   setRate,
   setRateForRole,
@@ -25,6 +26,13 @@ describe("plan edits", () => {
     expect(setPhaseMonths(base, "b", -1).phases).toEqual([
       { phase: "a", months: 2 },
       { phase: "b", months: 0 },
+    ]);
+  });
+
+  it("switches a phase between months, weeks, and cycles", () => {
+    expect(setPhaseDuration(base, "a", { weeks: 6 }).phases).toEqual([{ phase: "a", weeks: 6 }]);
+    expect(setPhaseDuration(base, "a", { cycles: 20, cycleWeeks: 0 }).phases).toEqual([
+      { phase: "a", cycles: 20, cycleWeeks: 1 },
     ]);
   });
 
