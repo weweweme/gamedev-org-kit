@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { EditorPanel } from "./components/editor/EditorPanel";
 import { OrgChart } from "./components/OrgChart";
 import { OrgToolbar } from "./components/OrgToolbar";
+import { PlanView } from "./components/plan/PlanView";
 import { ProcessView } from "./components/process/ProcessView";
 import { RoleLibrary } from "./components/RoleLibrary";
 import { RolePanel } from "./components/RolePanel";
@@ -16,7 +17,7 @@ import { redoProcess, undoProcess, useCurrentProcess, useEditingProcess } from "
 import { saveProcess } from "./processFiles";
 import { type Tab, useView } from "./store";
 
-const tabs: Tab[] = ["org", "library", "process"];
+const tabs: Tab[] = ["org", "library", "process", "plan"];
 
 export function App() {
   const { t, lang } = useT();
@@ -129,8 +130,10 @@ export function App() {
             </ReactFlowProvider>
           ) : tab === "library" ? (
             <RoleLibrary />
-          ) : (
+          ) : tab === "process" ? (
             <ProcessView />
+          ) : (
+            <PlanView />
           )}
         </div>
         {editingOrg && org ? (
