@@ -31,6 +31,28 @@ export const en: Translation = {
       draft: "Draft from questions",
       manual: "Pick it myself",
     },
+    ai: {
+      title: "Fill from a one-line description (AI)",
+      description: "One-line project description",
+      placeholder: "e.g. 2D tycoon, solo, budget 30M KRW, Steam launch in 18 months",
+      key: "Claude API key",
+      keyHint:
+        "The key stays in this browser, and requests go straight to the Anthropic API ({{model}}). Usage is billed to your own API account.",
+      saveKey: "Save key",
+      keySaved: "API key saved ·",
+      forgetKey: "Forget key",
+      needKey: "Add an API key to use this",
+      fill: "Fill with AI",
+      busy: "Filling…",
+      filled: "Filled in the answers below. Check them, then create the draft.",
+      errors: {
+        auth: "The API key was rejected. Forget it and enter it again.",
+        rate: "Too many requests right now. Try again in a moment.",
+        network: "Couldn't reach the Anthropic API. Check your connection.",
+        "no-answer": "The AI didn't fill the form. Try a more specific description.",
+        other: "The AI request failed. Try again in a moment.",
+      },
+    },
     draft: {
       size: "Team size",
       sizes: {

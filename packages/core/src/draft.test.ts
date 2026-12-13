@@ -3,7 +3,14 @@ import { join } from "node:path";
 import type { Org, Process, Role } from "@gamedev-org-kit/schema";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
-import { draftPhases, draftPlan, ORG_FOR_SIZE, PROCESS_FOR_SIZE, staffRoles } from "./draft";
+import {
+  draftPhases,
+  draftPlan,
+  ORG_FOR_SIZE,
+  PROCESS_FOR_SIZE,
+  readAiDraft,
+  staffRoles,
+} from "./draft";
 import { computePlan } from "./plan";
 
 const dataDir = join(import.meta.dirname, "..", "..", "..", "data");
@@ -100,5 +107,64 @@ describe("draftPlan", () => {
     );
     expect(plan.roleRates).toBeUndefined();
     expect(plan.funding).toBeUndefined();
+  });
+});
+
+describe("readAiDraft", () => {
+  const ids = { orgIds: ["solo", "indie", "my-team"], processIds: ["milestone", "scrum"] };
+
+  it("keeps answers that fit", () => {
+    expect(
+      readAiDraft(
+        {
+          size: "solo",
+          org: "my-team",
+          process: "scrum",
+          devMonths: 18.4,
+          liveMonths: 3,
+          start: "2027-04",
+          salary: 3_000_000,
+          budget: 30_000_000,
+          note: "혼자 만드는 타이쿤",
+        },
+        ids,
+      ),
+    ).toEqual({
+      answers: {
+        size: "solo",
+        org: "my-team",
+        process: "scrum",
+        devMonths: 18,
+        liveMonths: 3,
+        start: "2027-04",
+        salary: 3_000_000,
+        budget: 30_000_000,
+      },
+      note: "혼자 만드는 타이쿤",
+    });
+  });
+
+  it("falls back to the size's defaults and drops what does not fit", () => {
+    const { answers, note } = readAiDraft(
+      {
+        size: "solo",
+        org: "ghost",
+        process: 3,
+        devMonths: -5,
+        start: "2027-13",
+        salary: 0,
+        budget: "lots",
+      },
+      ids,
+    );
+    expect(answers).toEqual({
+      size: "solo",
+      org: "solo",
+      process: "milestone",
+      devMonths: 0,
+      liveMonths: 0,
+    });
+    expect(note).toBe("");
+    expect(readAiDraft(null, ids).answers.size).toBe("indie");
   });
 });

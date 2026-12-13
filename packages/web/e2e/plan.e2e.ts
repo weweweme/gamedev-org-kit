@@ -196,3 +196,73 @@ test("drafts a whole plan from a few answers", async ({ page }) => {
   await expect(page.getByText("확인할 것")).toHaveCount(0);
   await expect(page.getByText(/남음|소진/).first()).toBeVisible();
 });
+
+test("fills the draft from a one-line description with the user's API key", async ({ page }) => {
+  let sent: { headers: Record<string, string>; body: Record<string, unknown> } | undefined;
+  await page.route("https://api.anthropic.com/v1/messages", async (route) => {
+    const request = route.request();
+    sent = { headers: request.headers(), body: request.postDataJSON() };
+    await route.fulfill({
+      json: {
+        content: [
+          { type: "text", text: "채운다." },
+          {
+            type: "tool_use",
+            id: "toolu_1",
+            name: "fill_plan_draft",
+            input: {
+              size: "solo",
+              org: "solo",
+              process: "milestone",
+              devMonths: 18,
+              liveMonths: 0,
+              start: "2027-03",
+              salary: null,
+              budget: 30000000,
+              note: "혼자 만드는 타이쿤이라 1인 개발과 마일스톤 기반으로 잡았다.",
+            },
+          },
+        ],
+      },
+    });
+  });
+  await openApp(page);
+  await page.getByRole("button", { name: "계획", exact: true }).click();
+  const ai = page.getByRole("region", { name: "한 줄 설명으로 채우기 (AI)" });
+  await ai.getByLabel("프로젝트 한 줄 설명").fill("2D 타이쿤, 혼자, 예산 3천만 원, 18개월");
+  await expect(ai.getByRole("button", { name: "AI로 채우기" })).toBeDisabled();
+  await ai.getByLabel("Claude API 키").fill("sk-ant-test");
+  await ai.getByRole("button", { name: "키 저장" }).click();
+  await ai.getByRole("button", { name: "AI로 채우기" }).click();
+
+  await expect(ai.getByRole("status")).toContainText("1인 개발과 마일스톤");
+  expect(sent?.headers["x-api-key"]).toBe("sk-ant-test");
+  expect(sent?.headers["anthropic-dangerous-direct-browser-access"]).toBe("true");
+  expect(sent?.body.model).toBe("claude-sonnet-5-5");
+  await expect(page.getByLabel("조직도", { exact: true })).toHaveValue("solo");
+  await expect(page.getByLabel("출시까지 (개월)")).toHaveValue("18");
+  await expect(page.getByLabel("시작 월")).toHaveValue("2027-03");
+  await expect(page.getByLabel("시작 자금")).toHaveValue("30,000,000");
+  await expect(page.getByLabel("1인당 평균 월 인건비")).toHaveValue("");
+
+  // The key is remembered in this browser.
+  await page.reload();
+  await page.getByRole("button", { name: "계획", exact: true }).click();
+  await expect(page.getByText("API 키 저장됨")).toBeVisible();
+});
+
+test("explains a rejected API key", async ({ page }) => {
+  await page.route("https://api.anthropic.com/v1/messages", (route) =>
+    route.fulfill({
+      status: 401,
+      json: { type: "error", error: { type: "authentication_error" } },
+    }),
+  );
+  await openApp(page);
+  await page.getByRole("button", { name: "계획", exact: true }).click();
+  await page.getByLabel("프로젝트 한 줄 설명").fill("타이쿤");
+  await page.getByLabel("Claude API 키").fill("sk-ant-wrong");
+  await page.getByRole("button", { name: "키 저장" }).click();
+  await page.getByRole("button", { name: "AI로 채우기" }).click();
+  await expect(page.getByRole("alert")).toContainText("API 키가 맞지 않는다");
+});

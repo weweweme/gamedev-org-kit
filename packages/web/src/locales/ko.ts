@@ -29,6 +29,28 @@ export const ko = {
       draft: "질문으로 초안 만들기",
       manual: "직접 고르기",
     },
+    ai: {
+      title: "한 줄 설명으로 채우기 (AI)",
+      description: "프로젝트 한 줄 설명",
+      placeholder: "예: 2D 타이쿤, 혼자, 예산 3천만 원, 18개월 뒤 스팀 출시",
+      key: "Claude API 키",
+      keyHint:
+        "키는 이 브라우저에만 저장되고, 요청은 Anthropic API로 바로 간다({{model}}). 사용 요금은 본인 API 계정에 청구된다.",
+      saveKey: "키 저장",
+      keySaved: "API 키 저장됨 ·",
+      forgetKey: "키 지우기",
+      needKey: "API 키를 넣으면 쓸 수 있다",
+      fill: "AI로 채우기",
+      busy: "채우는 중…",
+      filled: "아래 답을 채웠다. 확인하고 초안을 만들면 된다.",
+      errors: {
+        auth: "API 키가 맞지 않는다. 키를 지우고 다시 넣어 본다.",
+        rate: "요청이 많아 잠시 막혔다. 조금 뒤에 다시 시도한다.",
+        network: "Anthropic API에 연결하지 못했다. 인터넷 연결을 확인한다.",
+        "no-answer": "AI가 답을 채우지 못했다. 설명을 조금 더 구체적으로 써 본다.",
+        other: "AI 요청이 실패했다. 잠시 뒤 다시 시도한다.",
+      },
+    },
     draft: {
       size: "팀 규모",
       sizes: {
