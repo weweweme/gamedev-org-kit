@@ -8,6 +8,7 @@ import { PlanView } from "./components/plan/PlanView";
 import { ProcessView } from "./components/process/ProcessView";
 import { RoleLibrary } from "./components/RoleLibrary";
 import { RolePanel } from "./components/RolePanel";
+import { SyncButton } from "./components/SyncButton";
 import { UpdatePrompt } from "./components/UpdatePrompt";
 import { useCurrentOrg, useEditing } from "./currentOrg";
 import { redo, undo } from "./docStore";
@@ -110,6 +111,7 @@ export function App() {
             </button>
           ))}
         </fieldset>
+        <SyncButton />
         <a
           href="https://github.com/weweweme/gamedev-org-kit"
           className="text-sm text-slate-500 hover:text-slate-900"

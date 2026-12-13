@@ -142,4 +142,16 @@ export {
 } from "./share";
 export type { StorageAdapter, StoredFile } from "./storage";
 export { MemoryStorage } from "./storage";
+export {
+  contentHash,
+  planSync,
+  type SyncAction,
+  type SyncEntry,
+  type SyncKey,
+  type SyncKind,
+  type SyncState,
+  splitSyncKey,
+  syncedBase,
+  syncKey,
+} from "./sync";
 export { buildTeamTree, isInTeam, roleMatches, type TeamTreeNode, teamPath } from "./teams";
