@@ -62,6 +62,14 @@ export {
   type PlanStaff,
 } from "./plan";
 export {
+  addListItem,
+  removeListItem,
+  setPhaseMonths,
+  setRate,
+  setRateForRole,
+  updateListItem,
+} from "./plan-edit";
+export {
   checkPlan,
   PLAN_SCHEMA_URL,
   type PlanParseResult,

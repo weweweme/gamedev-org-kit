@@ -1,7 +1,8 @@
-import type { Org, Process } from "@gamedev-org-kit/schema";
+import type { Org, Plan, Process } from "@gamedev-org-kit/schema";
 import { type IDBPDatabase, openDB } from "idb";
 import type { StoreApi, UseBoundStore } from "zustand";
 import { clearHistory, useDocs } from "./docStore";
+import { usePlans } from "./planStore";
 import { clearProcessHistory, useProcessDocs } from "./processDocStore";
 
 /**
@@ -13,13 +14,14 @@ import { clearProcessHistory, useProcessDocs } from "./processDocStore";
 const DB_NAME = "gamedev-org-kit";
 const STORE = "drafts";
 const PROCESS_STORE = "processDrafts";
+const PLAN_STORE = "planDrafts";
 
 let dbPromise: Promise<IDBPDatabase> | undefined;
 
 function db() {
-  dbPromise ??= openDB(DB_NAME, 2, {
+  dbPromise ??= openDB(DB_NAME, 3, {
     upgrade(database) {
-      for (const name of [STORE, PROCESS_STORE]) {
+      for (const name of [STORE, PROCESS_STORE, PLAN_STORE]) {
         if (!database.objectStoreNames.contains(name)) {
           database.createObjectStore(name, { keyPath: "id" });
         }
@@ -40,6 +42,13 @@ const looksLikeProcess = (value: unknown): value is Process =>
   value !== null &&
   typeof (value as Process).id === "string" &&
   Array.isArray((value as Process).phases);
+
+const looksLikePlan = (value: unknown): value is Plan =>
+  typeof value === "object" &&
+  value !== null &&
+  typeof (value as Plan).id === "string" &&
+  typeof (value as Plan).org === "string" &&
+  Array.isArray((value as Plan).phases);
 
 async function loadAll<T>(store: string, guard: (value: unknown) => value is T): Promise<T[]> {
   try {
@@ -91,15 +100,22 @@ function syncStore<T extends { id: string }>(
 
 /** Loads saved drafts into the stores, then keeps IndexedDB in sync with every change. */
 export async function startDraftSync(): Promise<void> {
-  const [drafts, processDrafts] = await Promise.all([
+  const [drafts, processDrafts, planDrafts] = await Promise.all([
     loadDrafts(),
     loadAll(PROCESS_STORE, looksLikeProcess),
+    loadAll(PLAN_STORE, looksLikePlan),
   ]);
   if (drafts.length > 0) {
     useDocs.setState({ docs: Object.fromEntries(drafts.map((org) => [org.id, org])) });
   }
   if (processDrafts.length > 0) {
     useProcessDocs.setState({ docs: Object.fromEntries(processDrafts.map((p) => [p.id, p])) });
+  }
+  if (planDrafts.length > 0) {
+    usePlans.setState({
+      docs: Object.fromEntries(planDrafts.map((p) => [p.id, p])),
+      planId: planDrafts[0]?.id,
+    });
   }
   clearHistory();
   clearProcessHistory();
@@ -109,4 +125,5 @@ export async function startDraftSync(): Promise<void> {
 
   syncStore(STORE, useDocs);
   syncStore(PROCESS_STORE, useProcessDocs);
+  syncStore(PLAN_STORE, usePlans);
 }

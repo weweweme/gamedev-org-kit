@@ -3,7 +3,7 @@ import type { Discipline } from "@gamedev-org-kit/schema";
 import { create } from "zustand";
 import { defaultOrg, processes } from "./data";
 
-export type Tab = "org" | "library" | "process";
+export type Tab = "org" | "library" | "process" | "plan";
 export type Mode = "view" | "edit";
 
 export interface Notice {
