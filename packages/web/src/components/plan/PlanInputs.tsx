@@ -168,6 +168,7 @@ export function PlanInputs({
       <Section title={t("plan.basics.title")}>
         <Field label={t("plan.basics.name")}>
           <input
+            aria-label={t("plan.basics.name")}
             value={pickText(plan.name, lang)}
             onChange={(e) => edit((p) => ({ ...p, name: setText(p.name, lang, e.target.value) }))}
             className={inputClass}

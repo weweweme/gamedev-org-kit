@@ -4,6 +4,7 @@ import { App } from "./App";
 import { startDraftSync } from "./drafts";
 import { importSharedFromLocation } from "./files";
 import { importSharedPlanFromLocation } from "./planFiles";
+import { startSyncTracking } from "./sync/syncStore";
 import "./i18n";
 import "./index.css";
 
@@ -15,7 +16,9 @@ const importShared = async () => {
   await importSharedFromLocation();
   await importSharedPlanFromLocation();
 };
-void startDraftSync().then(importShared);
+void startDraftSync()
+  .then(importShared)
+  .then(() => startSyncTracking());
 window.addEventListener("hashchange", () => void importShared());
 
 createRoot(root).render(
