@@ -16,7 +16,11 @@ const keep = (node: HTMLElement) => !node.classList?.contains(EXPORT_HIDE);
 
 /** Downloads via a Blob URL: large SVG data URLs are slow, and some browsers drop the name. */
 async function download(dataUrl: string, fileName: string) {
-  const blob = await (await fetch(dataUrl)).blob();
+  downloadBlob(await (await fetch(dataUrl)).blob(), fileName);
+}
+
+/** Downloads a blob under a file name. */
+export function downloadBlob(blob: Blob, fileName: string) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.download = fileName;

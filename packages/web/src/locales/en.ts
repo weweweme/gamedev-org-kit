@@ -128,6 +128,40 @@ export const en: Translation = {
       emptyPhase: "{{name}}'s contract sits in {{phase}}, which has 0 months",
       lateFunding: "{{name}} ({{month}}) arrives after the plan ends",
     },
+    files: {
+      open: "Open file",
+      save: "Save to file",
+      sourcesNote:
+        "A plan file points to its org chart and process by id. If they are your own, save those files too.",
+      notPlanFile: "{{name}} is not a plan file",
+    },
+    export: {
+      button: "Export",
+      pngHint: "Summary, charts, and tables as one image",
+      csvHint: "Monthly numbers for Excel or Google Sheets",
+      markdown: "Markdown",
+      markdownHint: "Summary and tables to paste into a document or grant application",
+    },
+    share: {
+      explain:
+        "The plan goes inside the link. Your own org chart or process goes with it (without people's names). Nothing is uploaded.",
+      includeCosts: "Include costs and funding",
+      includeCostsHint:
+        "By default only phase lengths are shared. If included, anyone with the link sees salaries.",
+      link: "Share link",
+      imported: "Added the shared plan '{{name}}'. Delete it if you don't need it.",
+    },
+    report: {
+      month: "Month",
+      phase: "Phase",
+      people: "People",
+      spend: "Total spend",
+      summary: "Summary",
+      period: "Period",
+      fundsLeft: "Money left at the end",
+      runsOut: "Money runs out",
+      orgAndProcess: "Org chart / process",
+    },
     missingSource:
       "Can't find the org chart or process this plan points to. Pick them again on the left.",
     empty: "Add phase lengths to see costs and money left here.",
@@ -445,6 +479,7 @@ export const en: Translation = {
     openedWithUnknownRoles: "Opened {{name}}, but some roles are not in the library",
     opened: "Opened {{name}}",
     processDescription: "Process YAML",
+    planDescription: "Plan YAML",
     notProcessFile: "{{name}} is not a process file",
     confirmReplaceProcess:
       'A process with the same id ({{id}}) as "{{name}}" already exists.\nOK: replace / Cancel: open as a copy',

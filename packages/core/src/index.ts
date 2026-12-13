@@ -77,6 +77,15 @@ export {
   serializePlan,
 } from "./plan-file";
 export {
+  bundlePlan,
+  type PlanBundle,
+  type PlanLabels,
+  planHasCosts,
+  planToCsv,
+  planToMarkdown,
+  stripPlanCosts,
+} from "./plan-report";
+export {
   addPhase,
   copyProcess,
   movePhase,
@@ -110,7 +119,9 @@ export { checkReferences, type DataSet, type ReferenceIssue } from "./references
 export {
   decodeShare,
   encodeShare,
+  encodeShareData,
   hasPeople,
+  PLAN_SHARE_PARAM,
   SHARE_PARAM,
   shareTokenFromHash,
   stripPeople,

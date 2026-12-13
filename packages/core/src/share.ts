@@ -6,6 +6,8 @@ import type { Org } from "@gamedev-org-kit/schema";
  */
 
 export const SHARE_PARAM = "share";
+/** Fragment parameter for a shared plan bundle (#plan=...). */
+export const PLAN_SHARE_PARAM = "plan";
 const VERSION = "1";
 
 /** True when any node lists people. */
@@ -42,7 +44,12 @@ function fromBase64Url(text: string): Uint8Array {
 }
 
 export async function encodeShare(org: Org): Promise<string> {
-  const json = new TextEncoder().encode(JSON.stringify(org));
+  return encodeShareData(org);
+}
+
+/** Encodes any JSON value in the share token format (used for org charts and plans). */
+export async function encodeShareData(data: unknown): Promise<string> {
+  const json = new TextEncoder().encode(JSON.stringify(data));
   return `${VERSION}.${toBase64Url(await pipe(json, new CompressionStream("deflate-raw")))}`;
 }
 
@@ -60,7 +67,7 @@ export async function decodeShare(token: string): Promise<unknown> {
 }
 
 /** The share token in a URL fragment like "#share=1.abc", if any. */
-export function shareTokenFromHash(hash: string): string | undefined {
+export function shareTokenFromHash(hash: string, param = SHARE_PARAM): string | undefined {
   const params = new URLSearchParams(hash.replace(/^#/, ""));
-  return params.get(SHARE_PARAM) ?? undefined;
+  return params.get(param) ?? undefined;
 }

@@ -7,6 +7,8 @@ import { useCurrentPlan, usePlans } from "../../planStore";
 import { useProcessDocs } from "../../processDocStore";
 import { useView } from "../../store";
 import { Field, inputClass } from "../fields";
+import { NoticeBanner } from "../NoticeBanner";
+import { PLAN_RESULTS_ID, PlanActions } from "./PlanActions";
 import { BalanceChart, SpendChart } from "./PlanCharts";
 import { OrgSelect, PlanInputs, ProcessSelect } from "./PlanInputs";
 import { HiringTable, MonthTable, PhaseCostTable, PlanIssues, PlanTiles } from "./PlanSummary";
@@ -133,22 +135,29 @@ export function PlanView() {
         <button type="button" onClick={() => setCreating(true)} className={buttonClass}>
           {t("plan.bar.new")}
         </button>
-        <button
-          type="button"
-          onClick={() => {
-            if (window.confirm(t("doc.confirmDelete", { name: pickText(plan.name, lang) })))
-              remove(plan.id);
-          }}
-          className={`${buttonClass} ml-auto text-red-600`}
-        >
-          {t("plan.bar.delete")}
-        </button>
+        <div className="ml-auto flex items-center gap-2">
+          <PlanActions plan={plan} org={org} process={process} roles={roles} result={result} />
+          <button
+            type="button"
+            onClick={() => {
+              if (window.confirm(t("doc.confirmDelete", { name: pickText(plan.name, lang) })))
+                remove(plan.id);
+            }}
+            className={`${buttonClass} text-red-600`}
+          >
+            {t("plan.bar.delete")}
+          </button>
+        </div>
       </div>
+      <NoticeBanner />
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <aside className="overflow-y-auto border-slate-200 lg:w-[400px] lg:shrink-0 lg:border-r">
           <PlanInputs plan={plan} org={org} process={process} roles={roles} result={result} />
         </aside>
-        <section className="min-w-0 flex-1 space-y-4 overflow-y-auto bg-slate-50 p-5">
+        <section
+          id={PLAN_RESULTS_ID}
+          className="min-w-0 flex-1 space-y-4 overflow-y-auto bg-slate-50 p-5"
+        >
           {!org || !process ? (
             <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
               {t("plan.missingSource")}
