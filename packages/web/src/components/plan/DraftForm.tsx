@@ -12,7 +12,7 @@ import { AI_MODEL, AiError, draftWithAi, loadApiKey, saveApiKey } from "../../ai
 import { orgs, processes, rolesById } from "../../data";
 import { uniqueDocId, useDocs } from "../../docStore";
 import { useT } from "../../i18n";
-import { usePlans } from "../../planStore";
+import { clearPlanHistory, usePlans } from "../../planStore";
 import { useProcessDocs } from "../../processDocStore";
 import { Field, inputClass } from "../fields";
 import { MoneyInput } from "./MoneyInput";
@@ -113,6 +113,8 @@ export function DraftForm({ onDone }: { onDone: () => void }) {
         },
       ),
     );
+    // Undo starts from the new plan; undoing past its creation would make it vanish.
+    clearPlanHistory();
     onDone();
   };
 

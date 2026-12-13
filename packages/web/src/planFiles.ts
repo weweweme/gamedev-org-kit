@@ -18,7 +18,7 @@ import { orgs, processes, roles } from "./data";
 import { clearHistory, uniqueDocId, useDocs } from "./docStore";
 import { describeIssues, isAbort, uiLocale } from "./files";
 import i18n from "./i18n";
-import { usePlans } from "./planStore";
+import { clearPlanHistory, usePlans } from "./planStore";
 import { clearProcessHistory, useProcessDocs } from "./processDocStore";
 import { useView } from "./store";
 
@@ -68,6 +68,7 @@ function addPlan(plan: Plan): Plan {
   }
   const next = existing ? { ...plan, id: uniqueDocId(plan.id, Object.keys(docs)) } : plan;
   put(next);
+  clearPlanHistory();
   return next;
 }
 

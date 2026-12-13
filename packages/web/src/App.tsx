@@ -14,6 +14,7 @@ import { useCurrentOrg, useEditing } from "./currentOrg";
 import { redo, undo } from "./docStore";
 import { saveOrg } from "./files";
 import { languages, setLang, useT } from "./i18n";
+import { redoPlan, undoPlan } from "./planStore";
 import { redoProcess, undoProcess, useCurrentProcess, useEditingProcess } from "./processDocStore";
 import { saveProcess } from "./processFiles";
 import { type Tab, useView } from "./store";
@@ -48,9 +49,10 @@ export function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, [editable, org, tab, processEditable, process]);
 
-  // Undo/redo shortcuts while editing; text fields keep their own native undo.
+  // Undo/redo shortcuts while editing (and always in the Plan tab); text fields keep their own.
+  const planTab = tab === "plan";
   useEffect(() => {
-    if (!editing) return;
+    if (!editing && !planTab) return;
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       if (target?.closest("input, textarea, select")) return;
@@ -58,17 +60,19 @@ export function App() {
       const key = event.key.toLowerCase();
       if (key === "z" && !event.shiftKey) {
         event.preventDefault();
-        if (editingProcess) undoProcess();
+        if (planTab) undoPlan();
+        else if (editingProcess) undoProcess();
         else undo();
       } else if ((key === "z" && event.shiftKey) || key === "y") {
         event.preventDefault();
-        if (editingProcess) redoProcess();
+        if (planTab) redoPlan();
+        else if (editingProcess) redoProcess();
         else redo();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [editing, editingProcess]);
+  }, [editing, editingProcess, planTab]);
 
   return (
     <div className="flex h-screen flex-col bg-white text-slate-900">

@@ -175,7 +175,7 @@ describe("computePlan", () => {
     expect(month("2027-12")?.people).toBe(1 + 2 + 1);
     expect(month("2028-01")?.people).toBe(1 + 2 + 1 + 1 + 1);
     expect(month("2028-04")).toMatchObject({ contracts: 1000, people: 1 + 2 + 1 + 1 + 1 });
-    expect(staffOf("music")).toMatchObject({ rate: undefined, cost: 1000 });
+    expect(staffOf("music")).toMatchObject({ rate: undefined, cost: 1000, joins: "2028-04" });
   });
 
   it("adds fixed costs every month and keeps a running balance", () => {

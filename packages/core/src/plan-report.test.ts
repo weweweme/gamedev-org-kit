@@ -171,6 +171,6 @@ describe("plan exports", () => {
     expect(md).toContain("- Left at end: $20");
     expect(md).toContain("| Phase make | 2027.01 – 2027.02 (2 mo) | $220 | 58% |");
     expect(md).toContain("| Solo, dev | 2027.01 | 1 | $300 |");
-    expect(md).toContain("| Artist (optional) | – | 1 | $50 |");
+    expect(md).toContain("| Artist (optional) | 2027.03 | 1 | $50 |");
   });
 });
