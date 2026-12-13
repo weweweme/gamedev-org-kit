@@ -52,3 +52,24 @@ test("moves a phase earlier", async ({ page }) => {
   await second.getByRole("button", { name: "앞으로" }).click();
   await expect(page.locator("article").first().getByLabel("단계 이름")).toHaveValue(name);
 });
+
+test("brings in phases from another method, combining kanban into one phase", async ({ page }) => {
+  await page.getByRole("button", { name: "+ 다른 방법론에서 단계 가져오기" }).click();
+  const panel = page.getByRole("region", { name: "다른 방법론에서 단계 가져오기" });
+  await panel.getByLabel("가져올 프로세스").selectOption("kanban");
+  await expect(panel.getByLabel("'칸반'을(를) 한 단계로 묶기")).toBeChecked();
+  await panel.getByRole("button", { name: "단계 1개 가져오기" }).click();
+  const names = page.getByLabel("단계 이름");
+  await expect(names).toHaveCount(6);
+  await expect(names.last()).toHaveValue("칸반");
+  await expect(page.getByLabel("진행 방식")).toHaveValue("hybrid");
+
+  await page.getByRole("button", { name: "+ 다른 방법론에서 단계 가져오기" }).click();
+  await panel.getByLabel("가져올 프로세스").selectOption("scrum");
+  await panel.getByLabel("넣을 위치").selectOption({ label: "버티컬 슬라이스 다음에" });
+  await panel.getByRole("checkbox", { name: "백로그 구성" }).uncheck();
+  await panel.getByRole("checkbox", { name: "릴리스" }).uncheck();
+  await panel.getByRole("button", { name: "단계 1개 가져오기" }).click();
+  await expect(names).toHaveCount(7);
+  await expect(names.nth(2)).toHaveValue("스프린트");
+});

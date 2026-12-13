@@ -1,10 +1,9 @@
 import {
   addListItem,
-  addMonths,
   type PlanResult,
   pickText,
   removeListItem,
-  setPhaseMonths,
+  setPhaseDuration,
   setRate,
   setRateForRole,
   updateListItem,
@@ -19,6 +18,7 @@ import { useProcessDocs } from "../../processDocStore";
 import { Field, inputClass, setText } from "../fields";
 import { MoneyInput } from "./MoneyInput";
 import { formatMonth } from "./money";
+import { PhaseDurationField, phaseSpan } from "./PhaseDurationField";
 import { nodeName } from "./resolve";
 
 /** inputClass without its full width, for fields sized next to others. */
@@ -142,7 +142,7 @@ export function PlanInputs({
   const { t, lang } = useT();
   const apply = usePlans((s) => s.apply);
   const edit = (change: (p: Plan) => Plan) => apply(plan.id, change);
-  const months = new Map(plan.phases.map((entry) => [entry.phase, entry.months]));
+  const entries = new Map(plan.phases.map((entry) => [entry.phase, entry]));
   const roleRate = new Map((plan.roleRates ?? []).map((r) => [r.role, r.monthly]));
   const nodeRate = new Map((plan.nodeRates ?? []).map((r) => [r.node, r.monthly]));
   const phaseInfo = new Map(result?.phases.map((p) => [p.phaseId, p]));
@@ -202,35 +202,68 @@ export function PlanInputs({
       </Section>
 
       <Section title={t("plan.phases.title")} hint={t("plan.phases.hint")}>
-        <ul className="space-y-2">
-          {process?.phases.map((phase) => {
-            const info = phaseInfo.get(phase.id);
-            return (
-              <li key={phase.id} className="flex items-center gap-2">
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm text-slate-800">
-                    {pickText(phase.name, lang)}
-                  </div>
-                  <div className="text-xs text-slate-500 tabular-nums">
-                    {info?.months
-                      ? `${formatMonth(info.start)} – ${formatMonth(addMonths(info.start, info.months - 1))}`
-                      : t("plan.phases.skipped")}
-                  </div>
+        {process?.concurrent ? (
+          <div className="space-y-2">
+            <p className="rounded-md bg-slate-50 px-2.5 py-2 text-xs text-slate-600">
+              {t("plan.phases.concurrent", {
+                phases: process.phases.map((phase) => pickText(phase.name, lang)).join(", "),
+              })}
+            </p>
+            <div className="flex items-center gap-2">
+              <div className="min-w-0 flex-1">
+                <div className="text-sm text-slate-800">{t("plan.phases.span")}</div>
+                <div className="text-xs text-slate-500 tabular-nums">
+                  {phaseSpan(result?.phases[0]) ?? t("plan.phases.skipped")}
                 </div>
-                <input
-                  type="number"
-                  min={0}
-                  max={120}
-                  aria-label={t("plan.phases.months", { name: pickText(phase.name, lang) })}
-                  value={months.get(phase.id) ?? 0}
-                  onChange={(e) => edit((p) => setPhaseMonths(p, phase.id, Number(e.target.value)))}
-                  className={`${fieldClass} w-20 text-right tabular-nums`}
-                />
-                <span className="w-8 text-xs text-slate-500">{t("plan.phases.unit")}</span>
-              </li>
-            );
-          })}
-        </ul>
+              </div>
+              <PhaseDurationField
+                name={t("plan.phases.span")}
+                entry={entries.get(process.phases[0]?.id ?? "")}
+                repeats
+                onChange={(duration) =>
+                  edit((p) =>
+                    process.phases.reduce(
+                      (acc, phase) => setPhaseDuration(acc, phase.id, duration),
+                      p,
+                    ),
+                  )
+                }
+              />
+            </div>
+          </div>
+        ) : (
+          <ul className="space-y-2">
+            {process?.phases.map((phase) => {
+              const name = pickText(phase.name, lang);
+              return (
+                <li key={phase.id} className="flex items-center gap-2">
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-sm text-slate-800">
+                      {name}
+                      {phase.repeats ? (
+                        <span
+                          className="ml-1 text-xs text-slate-400"
+                          title={t("plan.phases.repeats")}
+                        >
+                          ↻
+                        </span>
+                      ) : null}
+                    </div>
+                    <div className="text-xs text-slate-500 tabular-nums">
+                      {phaseSpan(phaseInfo.get(phase.id)) ?? t("plan.phases.skipped")}
+                    </div>
+                  </div>
+                  <PhaseDurationField
+                    name={name}
+                    entry={entries.get(phase.id)}
+                    repeats={phase.repeats ?? false}
+                    onChange={(duration) => edit((p) => setPhaseDuration(p, phase.id, duration))}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </Section>
 
       <Section title={t("plan.staff.title")} hint={t("plan.staff.hint")}>

@@ -93,6 +93,12 @@ const labels: PlanLabels = {
   money: (n) => `$${n}`,
   month: (m) => m.replace("-", "."),
   months: (n) => `${n} mo`,
+  phaseLength: (p) =>
+    p.cycles
+      ? `${p.cycles.weeks}w x ${p.cycles.count}`
+      : p.weeks
+        ? `${p.weeks} wk`
+        : `${p.months} mo`,
   text: {
     month: "Month",
     phase: "Phase",

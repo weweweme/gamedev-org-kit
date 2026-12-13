@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   addPhase,
   copyProcess,
+  importPhases,
   movePhase,
   removePhase,
   setPhaseRole,
@@ -125,5 +126,56 @@ describe("process editing", () => {
     );
     expect(bad.referenceIssues.map((i) => i.message)).toEqual(['role "ghost" does not exist']);
     expect(parseProcessYaml("phases: [", roles).ok).toBe(false);
+  });
+});
+
+describe("importPhases", () => {
+  const kanban: Process = {
+    schemaVersion: 1,
+    id: "kanban",
+    name: { ko: "칸반" },
+    summary: { ko: "흐름" },
+    style: "flow",
+    concurrent: true,
+    phases: [
+      {
+        id: "plan",
+        name: { ko: "접수" },
+        goal: { ko: "g" },
+        roles: [{ role: "pd", involvement: "support" }],
+      },
+      {
+        id: "doing",
+        name: { ko: "진행" },
+        goal: { ko: "g" },
+        repeats: true,
+        roles: [
+          { role: "pd", involvement: "lead" },
+          { role: "qa", involvement: "core" },
+        ],
+      },
+    ],
+  };
+
+  it("copies phases after a given phase, renaming clashing ids, and marks the mix hybrid", () => {
+    const mixed = importPhases(base, kanban, ["plan", "doing"], { after: "plan" });
+    expect(mixed.phases.map((p) => p.id)).toEqual(["plan", "plan-2", "doing", "build"]);
+    expect(mixed.style).toBe("hybrid");
+    expect(mixed.concurrent).toBeUndefined();
+    expect(base.phases).toHaveLength(2);
+  });
+
+  it("merges a concurrent model into one phase holding every role at its highest involvement", () => {
+    const mixed = importPhases(base, kanban, ["plan", "doing"], { merge: true });
+    const merged = mixed.phases.at(-1);
+    expect(merged).toMatchObject({ id: "kanban", name: { ko: "칸반" }, repeats: true });
+    expect(merged?.roles).toEqual([
+      { role: "pd", involvement: "lead" },
+      { role: "qa", involvement: "core" },
+    ]);
+  });
+
+  it("leaves the process alone when nothing is picked", () => {
+    expect(importPhases(base, kanban, [])).toBe(base);
   });
 });

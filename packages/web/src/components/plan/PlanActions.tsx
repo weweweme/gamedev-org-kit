@@ -14,6 +14,7 @@ import { type Lang, useT } from "../../i18n";
 import { createPlanShareUrl, openPlanFile, savePlan } from "../../planFiles";
 import { useView } from "../../store";
 import { formatMoney, formatMonth } from "./money";
+import { phaseLengthLabel } from "./PhaseDurationField";
 import { nodeName } from "./resolve";
 
 const buttonClass =
@@ -83,6 +84,7 @@ function reportLabels(
     money: (n) => formatMoney(n, currency, lang),
     month: (m) => formatMonth(m),
     months: (count) => t("plan.tiles.months", { count }),
+    phaseLength: (phase) => phaseLengthLabel(t, phase),
     text: {
       month: key("month"),
       phase: key("phase"),

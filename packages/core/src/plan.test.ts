@@ -283,6 +283,112 @@ describe("computePlan", () => {
   });
 });
 
+describe("weeks, cycles, and concurrent phases", () => {
+  const weekly = computePlan(
+    {
+      ...plan,
+      phases: [
+        { phase: "pre", weeks: 6 },
+        { phase: "prod", cycles: 6, cycleWeeks: 2 },
+        { phase: "launch", months: 1 },
+      ],
+    },
+    org,
+    process,
+    rolesById,
+  );
+  const phase = (id: string) => weekly.phases.find((p) => p.phaseId === id);
+
+  it("lays weeks and cycles on the calendar, one after another", () => {
+    // 2027-11-01 + 42 days = 2027-12-13; + 84 days = 2028-03-06; + 1 month = 2028-04-06.
+    expect(phase("pre")).toMatchObject({
+      startDate: "2027-11-01",
+      endDate: "2027-12-12",
+      days: 42,
+    });
+    expect(phase("prod")).toMatchObject({
+      startDate: "2027-12-13",
+      endDate: "2028-03-05",
+      start: "2027-12",
+      end: "2028-03",
+      cycles: { count: 6, weeks: 2 },
+      days: 84,
+    });
+    expect(phase("launch")).toMatchObject({ startDate: "2028-03-06", endDate: "2028-04-05" });
+    expect(weekly.end).toBe("2028-04");
+    expect(weekly.months).toHaveLength(6);
+  });
+
+  it("names each month after the phase covering most of it", () => {
+    expect(weekly.months.map((row) => row.phaseId)).toEqual([
+      "pre",
+      "prod",
+      "prod",
+      "prod",
+      "launch",
+      "launch",
+    ]);
+  });
+
+  it("pays staff whole months from the month they join, optional nodes for the part covered", () => {
+    // The programmer joins mid-December and is paid from December on.
+    expect(weekly.staff.find((s) => s.nodeId === "dev")?.joins).toBe("2027-12");
+    // QA works 12/13 to 3/5: 19 of 31 days in December, all of Jan and Feb, 5 of 31 in March.
+    const qaCost = weekly.staff.find((s) => s.nodeId === "qa")?.cost;
+    expect(qaCost).toBe(Math.round(100 * (19 / 31)) + 100 + 100 + Math.round(100 * (5 / 31)));
+  });
+
+  it("keeps money consistent: phases add up to the total", () => {
+    expect(weekly.phases.reduce((sum, p) => sum + p.cost, 0)).toBe(weekly.totals.spend);
+    expect(weekly.totals.spend).toBe(
+      weekly.totals.staff + weekly.totals.contracts + weekly.totals.fixed,
+    );
+  });
+
+  it("spreads a contract over a part-month phase by how much of each month it covers", () => {
+    const withContract = computePlan(
+      {
+        ...plan,
+        phases: [
+          { phase: "pre", weeks: 6 },
+          { phase: "prod", months: 1 },
+          { phase: "launch", months: 1 },
+        ],
+        contracts: [{ node: "music", phase: "pre", amount: 1000 }],
+      },
+      org,
+      process,
+      rolesById,
+    );
+    // November in full, December for 12 of 31 days.
+    const [nov, dec] = withContract.months.map((row) => row.contracts);
+    expect((nov ?? 0) + (dec ?? 0)).toBe(1000);
+    expect(nov).toBe(Math.round(1000 / (1 + 12 / 31)));
+  });
+
+  it("runs the phases of a concurrent process side by side", () => {
+    const side = computePlan(
+      {
+        ...plan,
+        phases: [
+          { phase: "pre", months: 6 },
+          { phase: "prod", months: 6 },
+          { phase: "launch", months: 6 },
+        ],
+      },
+      org,
+      { ...process, concurrent: true },
+      rolesById,
+    );
+    expect(side.concurrent).toBe(true);
+    expect(side.phases.map((p) => p.start)).toEqual(["2027-11", "2027-11", "2027-11"]);
+    expect(side.end).toBe("2028-04");
+    // Everyone a phase needs is on from the first month.
+    expect(side.staff.find((s) => s.nodeId === "dev")?.joins).toBe("2027-11");
+    expect(side.phases.reduce((sum, p) => sum + p.cost, 0)).toBe(side.totals.spend);
+  });
+});
+
 describe("solo developer plan", () => {
   it("counts the solo dev once, with contractors only in their phases", () => {
     const dataDir = join(import.meta.dirname, "..", "..", "..", "data");

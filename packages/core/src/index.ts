@@ -63,7 +63,9 @@ export {
 } from "./plan";
 export {
   addListItem,
+  type PhaseDuration,
   removeListItem,
+  setPhaseDuration,
   setPhaseMonths,
   setRate,
   setRateForRole,
@@ -88,6 +90,7 @@ export {
 export {
   addPhase,
   copyProcess,
+  importPhases,
   movePhase,
   type PhasePatch,
   type ProcessPatch,

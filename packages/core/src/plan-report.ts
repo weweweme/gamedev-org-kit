@@ -1,5 +1,5 @@
 import type { Org, Plan, Process } from "@gamedev-org-kit/schema";
-import { addMonths, type PlanResult } from "./plan";
+import type { PlanPhase, PlanResult } from "./plan";
 import { stripPeople } from "./share";
 
 /**
@@ -55,6 +55,8 @@ export interface PlanLabels {
   month: (month: string) => string;
   /** A length in months, e.g. "18개월". */
   months: (count: number) => string;
+  /** A phase's length as entered, e.g. "4개월", "6주", "2주 × 10회". */
+  phaseLength: (phase: PlanPhase) => string;
   /** Column and heading texts. */
   text: {
     month: string;
@@ -160,10 +162,10 @@ export function planToMarkdown(
     mdTable(
       [text.phase, text.period, text.cost, text.share],
       result.phases
-        .filter((p) => p.months > 0)
+        .filter((p) => p.days > 0)
         .map((p) => [
           labels.phase(p.phaseId),
-          `${month(p.start)} – ${month(addMonths(p.start, p.months - 1))} (${months(p.months)})`,
+          `${month(p.start)} – ${month(p.end ?? p.start)} (${labels.phaseLength(p)})`,
           money(p.cost),
           `${Math.round((p.cost / total) * 100)}%`,
         ]),

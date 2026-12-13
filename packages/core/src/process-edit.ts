@@ -29,7 +29,7 @@ export function uniquePhaseId(process: Process, base: string): string {
   return `${base}-${n}`;
 }
 
-export type ProcessPatch = Partial<Pick<Process, "name" | "summary" | "style">>;
+export type ProcessPatch = Partial<Pick<Process, "name" | "summary" | "style" | "concurrent">>;
 
 export function updateProcess(process: Process, patch: ProcessPatch): Process {
   return { ...process, ...patch };
@@ -134,5 +134,60 @@ export function setPhaseRole(
       ? { ...phase.gate, decidedBy }
       : { criteria: phase.gate.criteria };
   }
+  return next;
+}
+
+const INVOLVEMENT_RANK: Record<PhaseRole["involvement"], number> = { support: 0, core: 1, lead: 2 };
+
+/**
+ * Brings phases from another process model into this one, to mix methods (for example stage-gate
+ * planning, scrum sprints in production, kanban after launch). The phases go after `after`, or
+ * at the end; clashing ids get a suffix.
+ *
+ * With `merge`, the picked phases become a single phase named after the source model that holds
+ * all their roles (at the highest involvement any of them asks). That suits a model whose phases
+ * run at the same time, like kanban states. The result is a sequential, "hybrid" process.
+ */
+export function importPhases(
+  process: Process,
+  source: Process,
+  phaseIds: readonly string[],
+  { merge = false, after }: { merge?: boolean; after?: string } = {},
+): Process {
+  const picked = source.phases.filter((phase) => phaseIds.includes(phase.id));
+  if (!picked.length) return process;
+  const next = clone(process);
+  let incoming: Phase[];
+  if (merge) {
+    const roles = new Map<string, PhaseRole["involvement"]>();
+    for (const phase of picked) {
+      for (const { role, involvement } of phase.roles ?? []) {
+        const current = roles.get(role);
+        if (!current || INVOLVEMENT_RANK[involvement] > INVOLVEMENT_RANK[current])
+          roles.set(role, involvement);
+      }
+    }
+    incoming = [
+      {
+        id: uniquePhaseId(next, source.id),
+        name: structuredClone(source.name),
+        goal: structuredClone(source.summary),
+        ...(picked.some((phase) => phase.repeats) ? { repeats: true } : {}),
+        roles: [...roles].map(([role, involvement]) => ({ role, involvement })),
+      },
+    ];
+  } else {
+    incoming = [];
+    for (const phase of picked) {
+      const copy = structuredClone(phase);
+      copy.id = uniquePhaseId({ ...next, phases: [...next.phases, ...incoming] }, phase.id);
+      incoming.push(copy);
+    }
+  }
+  const at =
+    after === undefined ? next.phases.length : next.phases.findIndex((p) => p.id === after) + 1;
+  next.phases.splice(at <= 0 ? next.phases.length : at, 0, ...incoming);
+  next.style = "hybrid";
+  delete next.concurrent;
   return next;
 }

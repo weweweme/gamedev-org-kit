@@ -3,6 +3,7 @@ import type { Process } from "@gamedev-org-kit/schema";
 import { useT } from "../../i18n";
 import { useProcessDocs } from "../../processDocStore";
 import { Field, inputClass, required } from "../fields";
+import { ImportPhasesPanel } from "./ImportPhasesPanel";
 
 export function ProcessHeaderEditor({ process }: { process: Process }) {
   const { t, lang } = useT();
@@ -51,6 +52,21 @@ export function ProcessHeaderEditor({ process }: { process: Process }) {
             aria-label={t("processEditor.summary")}
           />
         </Field>
+      </div>
+      <label className="flex items-start gap-2 text-sm text-slate-700 md:col-span-2">
+        <input
+          type="checkbox"
+          checked={process.concurrent ?? false}
+          onChange={(e) => edit((p) => updateProcess(p, { concurrent: e.target.checked }))}
+          className="mt-0.5"
+        />
+        <span>
+          {t("processEditor.concurrent")}
+          <span className="block text-xs text-slate-500">{t("processEditor.concurrentHint")}</span>
+        </span>
+      </label>
+      <div className="md:col-span-2">
+        <ImportPhasesPanel process={process} />
       </div>
     </div>
   );

@@ -1,8 +1,9 @@
-import { addMonths, type PlanIssue, type PlanResult, pickText } from "@gamedev-org-kit/core";
+import { type PlanIssue, type PlanResult, pickText } from "@gamedev-org-kit/core";
 import type { Org, OrgNode, Process, Role } from "@gamedev-org-kit/schema";
 import type { ReactNode } from "react";
 import { useT } from "../../i18n";
 import { formatMoney, formatMoneyShort, formatMonth } from "./money";
+import { phaseLengthLabel, phaseSpan } from "./PhaseDurationField";
 import { SPEND_PARTS } from "./PlanCharts";
 import { nodeName } from "./resolve";
 
@@ -155,15 +156,14 @@ export function PhaseCostTable({ result, process }: { result: PlanResult; proces
         </thead>
         <tbody>
           {result.phases
-            .filter((p) => p.months > 0)
+            .filter((p) => p.days > 0)
             .map((p) => (
               <tr key={p.phaseId} className="border-b border-slate-50">
                 <td className={td}>
                   {pickText(process.phases.find((ph) => ph.id === p.phaseId)?.name, lang)}
                 </td>
                 <td className={`${td} tabular-nums text-slate-600`}>
-                  {formatMonth(p.start)} – {formatMonth(addMonths(p.start, p.months - 1))} (
-                  {t("plan.tiles.months", { count: p.months })})
+                  {phaseSpan(p)} ({phaseLengthLabel(t, p)})
                 </td>
                 <td className={`${td} text-right tabular-nums`}>
                   {formatMoney(p.cost, result.currency, lang)}
