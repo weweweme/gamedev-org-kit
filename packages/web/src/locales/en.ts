@@ -228,6 +228,42 @@ export const en: Translation = {
       "Can't find the org chart or process this plan points to. Pick them again on the left.",
     empty: "Add phase lengths to see costs and money left here.",
   },
+  sync: {
+    button: "Sync",
+    title: "Sync across devices (GitHub Gist)",
+    explain:
+      "Keeps your charts, processes, and plans in one private Gist on your GitHub account, so your laptop and desktop show the same work. No server: this browser talks to GitHub directly.",
+    step1: "Create a token on GitHub (check only the gist scope)",
+    step2: "Paste it below and connect. Use the same token on your other devices.",
+    token: "GitHub token",
+    connect: "Connect",
+    privacy:
+      "The token stays in this browser. The Gist is secret, but anyone with its address can read it, so don't share the address.",
+    syncing: "Syncing…",
+    ready: "Connected. Syncing shortly.",
+    last: "Last synced: {{when}}",
+    justNow: "just now",
+    minutesAgo_one: "{{count}} minute ago",
+    minutesAgo_other: "{{count}} minutes ago",
+    summary: "Sent {{pushed}} · received {{pulled}} · deleted {{deleted}}",
+    conflicts_one:
+      "{{count}} document was changed on two devices. The newer one stays; the other is kept as a copy marked '(other device)' or '(this device)'.",
+    conflicts_other:
+      "{{count}} documents were changed on two devices. The newer ones stay; the others are kept as copies marked '(other device)' or '(this device)'.",
+    otherDevice: "other device",
+    thisDevice: "this device",
+    now: "Sync now",
+    openGist: "Open Gist",
+    disconnect: "Disconnect",
+    auto: "Syncs a few seconds after you edit, and when you come back to the window.",
+    errors: {
+      auth: "The token was rejected or lacks the gist scope. Disconnect and enter it again.",
+      "not-found": "Couldn't find the Gist. Disconnect and connect again.",
+      rate: "Hit GitHub's rate limit. Try again in a moment.",
+      network: "Couldn't reach GitHub. Check your connection.",
+      other: "Sync failed. Try again in a moment.",
+    },
+  },
   pwa: {
     offlineReady: "Ready to open without an internet connection.",
     needRefresh: "A new version is available. Your work is saved in this browser.",

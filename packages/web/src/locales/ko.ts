@@ -225,6 +225,42 @@ export const ko = {
     missingSource: "이 계획이 가리키는 조직도나 프로세스를 찾을 수 없다. 왼쪽에서 다시 고른다.",
     empty: "단계별 기간을 넣으면 여기에 비용과 남은 자금이 나온다.",
   },
+  sync: {
+    button: "동기화",
+    title: "기기 간 동기화 (GitHub Gist)",
+    explain:
+      "내 GitHub 계정의 비공개 Gist 하나에 조직도, 프로세스, 계획을 저장해 두고 노트북과 데스크톱처럼 여러 기기에서 같은 내용을 쓴다. 서버 없이 이 브라우저가 GitHub와 바로 주고받는다.",
+    step1: "GitHub에서 토큰 만들기 (gist 권한만 체크)",
+    step2: "만든 토큰을 아래에 붙여 넣고 연결한다. 다른 기기에서도 같은 토큰으로 연결하면 된다.",
+    token: "GitHub 토큰",
+    connect: "연결",
+    privacy:
+      "토큰은 이 브라우저에만 저장된다. Gist는 비공개지만 주소를 아는 사람은 볼 수 있으니 주소를 공유하지 않는다.",
+    syncing: "동기화하는 중…",
+    ready: "연결됐다. 곧 동기화한다.",
+    last: "마지막 동기화: {{when}}",
+    justNow: "방금",
+    minutesAgo_one: "{{count}}분 전",
+    minutesAgo_other: "{{count}}분 전",
+    summary: "올림 {{pushed}} · 받음 {{pulled}} · 삭제 {{deleted}}",
+    conflicts_one:
+      "두 기기에서 같은 문서를 고친 것이 {{count}}건 있었다. 최근 것을 남기고, 다른 쪽은 '(다른 기기)' 또는 '(이 기기)'를 붙인 사본으로 보관했다.",
+    conflicts_other:
+      "두 기기에서 같은 문서를 고친 것이 {{count}}건 있었다. 최근 것을 남기고, 다른 쪽은 '(다른 기기)' 또는 '(이 기기)'를 붙인 사본으로 보관했다.",
+    otherDevice: "다른 기기",
+    thisDevice: "이 기기",
+    now: "지금 동기화",
+    openGist: "Gist 열기",
+    disconnect: "연결 끊기",
+    auto: "고친 뒤 몇 초 지나면, 그리고 창으로 돌아올 때 자동으로 동기화한다.",
+    errors: {
+      auth: "토큰이 맞지 않거나 gist 권한이 없다. 연결을 끊고 토큰을 다시 넣는다.",
+      "not-found": "Gist를 찾지 못했다. 연결을 끊고 다시 연결한다.",
+      rate: "GitHub 요청 한도에 걸렸다. 잠시 뒤 다시 시도한다.",
+      network: "GitHub에 연결하지 못했다. 인터넷 연결을 확인한다.",
+      other: "동기화에 실패했다. 잠시 뒤 다시 시도한다.",
+    },
+  },
   pwa: {
     offlineReady: "이제 인터넷 없이도 열 수 있어요.",
     needRefresh: "새 버전이 있어요. 작업 중인 내용은 브라우저에 저장돼 있어요.",
