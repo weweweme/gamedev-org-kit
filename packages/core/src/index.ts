@@ -49,6 +49,26 @@ export {
   pickText,
 } from "./org-view";
 export {
+  addMonths,
+  computePlan,
+  createPlan,
+  DEFAULT_CURRENCY,
+  monthIndex,
+  monthLabel,
+  type PlanIssue,
+  type PlanMonthRow,
+  type PlanPhase,
+  type PlanResult,
+  type PlanStaff,
+} from "./plan";
+export {
+  checkPlan,
+  PLAN_SCHEMA_URL,
+  type PlanParseResult,
+  parsePlanYaml,
+  serializePlan,
+} from "./plan-file";
+export {
   addPhase,
   copyProcess,
   movePhase,

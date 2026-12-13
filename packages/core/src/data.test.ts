@@ -18,10 +18,14 @@ import { parse } from "yaml";
 import { checkReferences } from "./references";
 
 const dataDir = join(import.meta.dirname, "..", "..", "..", "data");
-const folders: Record<DocumentKind, string> = { role: "roles", org: "orgs", process: "processes" };
+const folders: Record<Exclude<DocumentKind, "plan">, string> = {
+  role: "roles",
+  org: "orgs",
+  process: "processes",
+};
 const validate = createSchemaValidator();
 
-function load(kind: DocumentKind) {
+function load(kind: keyof typeof folders) {
   const dir = join(dataDir, folders[kind]);
   if (!existsSync(dir)) return [];
   return readdirSync(dir)

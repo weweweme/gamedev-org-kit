@@ -3,6 +3,7 @@ import addFormatsModule from "ajv-formats";
 import localizeKoModule from "ajv-i18n/localize/ko/index.js";
 import commonSchema from "../schemas/common.schema.json" with { type: "json" };
 import orgSchema from "../schemas/org.schema.json" with { type: "json" };
+import planSchema from "../schemas/plan.schema.json" with { type: "json" };
 import processSchema from "../schemas/process.schema.json" with { type: "json" };
 import roleSchema from "../schemas/role.schema.json" with { type: "json" };
 import type { DocumentKind } from "./types";
@@ -17,6 +18,7 @@ export const schemas = {
   role: roleSchema,
   org: orgSchema,
   process: processSchema,
+  plan: planSchema,
 } as const;
 
 export interface SchemaIssue {
@@ -27,7 +29,7 @@ export interface SchemaIssue {
 export type SchemaValidator = (kind: DocumentKind, data: unknown) => SchemaIssue[];
 
 /**
- * Creates a validator for role / org / process documents. Returns [] when valid.
+ * Creates a validator for role / org / process / plan documents. Returns [] when valid.
  * `locale: "ko"` translates messages for the web UI; CI and tests use English.
  */
 export function createSchemaValidator({

@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/weweweme/gamedev-org-kit/schemas/plan.schema.json",
+  "title": "Project plan",
+  "description": "One project's numbers on top of an org chart and a process model: how long each phase runs, what people and contracts cost, and the money available. Amounts are whole units of the plan's currency.",
+  "type": "object",
+  "required": ["schemaVersion", "id", "name", "org", "process", "start", "phases"],
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "name": { "$ref": "common.schema.json#/$defs/localizedText" },
+    "org": {
+      "description": "Id of the org chart this plan staffs (a template or your own chart).",
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "process": {
+      "description": "Id of the process model whose phases this plan schedules.",
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "currency": {
+      "description": "ISO 4217 code. Defaults to KRW.",
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "start": { "description": "First month of the plan.", "$ref": "#/$defs/month" },
+    "phases": {
+      "description": "Months per process phase. Phases run one after another in process order; a phase left out takes no time.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["phase", "months"],
+        "properties": {
+          "phase": { "$ref": "common.schema.json#/$defs/id" },
+          "months": { "type": "integer", "minimum": 0, "maximum": 120 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "roleRates": {
+      "description": "Monthly cost per person for every node with this role, unless a node rate overrides it.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/roleRate" }
+    },
+    "nodeRates": {
+      "description": "Monthly cost per person for one node.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/nodeRate" }
+    },
+    "contracts": {
+      "description": "Fixed-price work by an (optional) node, paid evenly over the months of one phase.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["node", "phase", "amount"],
+        "properties": {
+          "node": { "$ref": "common.schema.json#/$defs/id" },
+          "phase": { "$ref": "common.schema.json#/$defs/id" },
+          "amount": { "$ref": "#/$defs/amount" },
+          "note": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "fixedCosts": {
+      "description": "Costs paid every month of the plan: tools, rent, equipment.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "monthly"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "monthly": { "$ref": "#/$defs/amount" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "funding": {
+      "description": "Money coming in: starting funds, grants, investment. Counted at the start of its month.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "amount", "month"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "amount": { "$ref": "#/$defs/amount" },
+          "month": { "$ref": "#/$defs/month" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "notes": { "type": "string" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "month": { "type": "string", "pattern": "^\\d{4}-(0[1-9]|1[0-2])$" },
+    "amount": { "type": "integer", "minimum": 0 },
+    "roleRate": {
+      "type": "object",
+      "required": ["role", "monthly"],
+      "properties": {
+        "role": { "$ref": "common.schema.json#/$defs/id" },
+        "monthly": { "$ref": "#/$defs/amount" }
+      },
+      "additionalProperties": false
+    },
+    "nodeRate": {
+      "type": "object",
+      "required": ["node", "monthly"],
+      "properties": {
+        "node": { "$ref": "common.schema.json#/$defs/id" },
+        "monthly": { "$ref": "#/$defs/amount" }
+      },
+      "additionalProperties": false
+    }
+  }
+}
