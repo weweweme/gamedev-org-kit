@@ -366,6 +366,29 @@ describe("weeks, cycles, and concurrent phases", () => {
     expect(nov).toBe(Math.round(1000 / (1 + 12 / 31)));
   });
 
+  it("adds a month from a late day without spilling into the month after", () => {
+    const late = computePlan(
+      {
+        ...plan,
+        start: "2027-01",
+        phases: [
+          { phase: "pre", weeks: 4 },
+          { phase: "prod", months: 1 },
+          { phase: "launch", months: 0 },
+        ],
+      },
+      org,
+      process,
+      rolesById,
+    );
+    // 2027-01-01 + 4 weeks = 01-29; one month later is clamped to 02-28, not March 1.
+    expect(late.phases.find((p) => p.phaseId === "prod")).toMatchObject({
+      startDate: "2027-01-29",
+      endDate: "2027-02-27",
+    });
+    expect(late.end).toBe("2027-02");
+  });
+
   it("runs the phases of a concurrent process side by side", () => {
     const side = computePlan(
       {

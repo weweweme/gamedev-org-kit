@@ -146,9 +146,14 @@ const daysInMonth = (year: number, month0: number) =>
 /** Days of a plan entry, counted from `from` (calendar months for months). */
 function entryDays(entry: Plan["phases"][number], from: Date): number {
   if (entry.months !== undefined) {
-    const end = new Date(
-      Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + entry.months, from.getUTCDate()),
+    // Same day N months later, clamped to the month's last day (Jan 31 + 1 month = Feb 28/29).
+    const year = from.getUTCFullYear();
+    const month = from.getUTCMonth() + entry.months;
+    const day = Math.min(
+      from.getUTCDate(),
+      daysInMonth(year + Math.floor(month / 12), ((month % 12) + 12) % 12),
     );
+    const end = new Date(Date.UTC(year, month, day));
     return Math.round((end.getTime() - from.getTime()) / DAY);
   }
   if (entry.weeks !== undefined) return entry.weeks * 7;

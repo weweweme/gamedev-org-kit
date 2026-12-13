@@ -28,6 +28,30 @@ export const en: Translation = {
       create: "Create",
       cancel: "Cancel",
       privacy: "Plans stay in this browser. Salaries and other numbers are never sent to a server.",
+      draft: "Draft from questions",
+      manual: "Pick it myself",
+    },
+    draft: {
+      size: "Team size",
+      sizes: {
+        solo: "Just me",
+        tiny: "2-4 people",
+        indie: "5-10 people",
+        mid: "Dozens (mid-size)",
+        large: "100+",
+      },
+      method: "Method",
+      methodHint:
+        "A method that suits the size is picked. Switch to another, or to a process you mixed yourself.",
+      devMonths: "Months to launch",
+      liveMonths: "Months of live ops",
+      salary: "Average monthly cost per person",
+      budget: "Starting funds",
+      optional: "Optional",
+      after:
+        "Phase lengths split the time to launch by what each phase is, with two-week sprints. Afterwards, refine salaries per position, contractors, and fixed costs.",
+      create: "Create draft",
+      fundingName: "Starting funds",
     },
     basics: {
       title: "Basics",
@@ -106,6 +130,7 @@ export const en: Translation = {
       runsOut: "Runs out {{month}}",
       short: "Up to {{amount}} short",
       left: "{{amount}} left",
+      lastsNone: "Not enough for another month at the same spend",
       lasts_one: "Lasts {{count}} more month at the same spend",
       lasts_other: "Lasts {{count}} more months at the same spend",
     },
