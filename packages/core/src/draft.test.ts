@@ -58,6 +58,23 @@ describe("draftPhases", () => {
     expect(sprint?.cycles).toBeGreaterThan(15);
   });
 
+  it("never runs past the months to launch, even with sprints", () => {
+    for (const id of ["scrum", "agile-stages"]) {
+      const process = processes.get(id);
+      const org = orgs.get("standard");
+      if (!process || !org) throw new Error(id);
+      for (const devMonths of [6, 12, 18, 24, 36]) {
+        const plan = draftPlan(
+          { size: "mid", devMonths, liveMonths: 0, start: "2027-01" },
+          { id: "d", name: { ko: "d" }, fundingName: "f", org, process, rolesById },
+        );
+        expect(computePlan(plan, org, process, rolesById).months.length).toBeLessThanOrEqual(
+          devMonths,
+        );
+      }
+    }
+  });
+
   it("gives every phase of a concurrent process the whole span", () => {
     const kanban = processes.get("kanban");
     if (!kanban) throw new Error("kanban");

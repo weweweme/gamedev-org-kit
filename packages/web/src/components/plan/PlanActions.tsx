@@ -3,8 +3,13 @@ import {
   type PlanResult,
   pickText,
   planHasCosts,
+  planTasks,
   planToCsv,
   planToMarkdown,
+  type TaskLabels,
+  tasksToIcs,
+  tasksToJiraCsv,
+  tasksToNotionCsv,
 } from "@gamedev-org-kit/core";
 import type { Org, OrgNode, Plan, Process, Role } from "@gamedev-org-kit/schema";
 import type { TFunction } from "i18next";
@@ -155,6 +160,62 @@ export function PlanActions({
     ? reportLabels(t, lang, ready.result.currency, ready.org, ready.process, roles)
     : undefined;
 
+  const taskLabels = (o: Org, p: Process): TaskLabels => {
+    const base = reportLabels(t, lang, plan.currency ?? "KRW", o, p, roles);
+    return {
+      phase: base.phase,
+      node: base.node,
+      role: (id) => pickText(roles.get(id)?.name, lang) || id,
+      pick: (text) => pickText(text, lang),
+      text: (key, values) => t(`plan.tasks.${key}`, { ...values }),
+      money: base.money,
+    };
+  };
+
+  const exportTasks = (kind: "notion" | "jira" | "ics") => {
+    exportMenu.setOpen(false);
+    if (!ready) return;
+    const tasks = planTasks(
+      plan,
+      ready.result,
+      ready.org,
+      ready.process,
+      taskLabels(ready.org, ready.process),
+    );
+    if (kind === "ics") {
+      const stamp = `${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`;
+      const text = tasksToIcs(tasks, {
+        calendar: pickText(plan.name, lang) || plan.id,
+        uidBase: plan.id,
+        stamp,
+      });
+      downloadBlob(new Blob([text], { type: "text/calendar" }), `${name}.ics`);
+      return;
+    }
+    const text =
+      kind === "notion"
+        ? tasksToNotionCsv(tasks, {
+            name: t("plan.tasks.head.name"),
+            type: t("plan.tasks.head.type"),
+            start: t("plan.tasks.head.start"),
+            end: t("plan.tasks.head.end"),
+            phase: t("plan.tasks.head.phase"),
+            roles: t("plan.tasks.head.roles"),
+            notes: t("plan.tasks.head.notes"),
+            ...Object.fromEntries(
+              (["phase", "sprint", "deliverable", "gate", "hire", "contract"] as const).map((k) => [
+                `kind.${k}`,
+                t(`plan.tasks.kind.${k}`),
+              ]),
+            ),
+          })
+        : tasksToJiraCsv(tasks);
+    downloadBlob(
+      new Blob([`\uFEFF${text}`], { type: "text/csv" }),
+      `${name}-${kind === "notion" ? "notion" : "jira"}.csv`,
+    );
+  };
+
   const exportAs = async (kind: "png" | "csv" | "md") => {
     exportMenu.setOpen(false);
     if (!ready || !labels) return;
@@ -218,6 +279,24 @@ export function PlanActions({
               title={t("plan.export.markdown")}
               hint={t("plan.export.markdownHint")}
               onClick={() => void exportAs("md")}
+            />
+            <div className="my-1 border-t border-slate-100 px-3 pt-2 text-xs font-medium text-slate-500">
+              {t("plan.tasks.menu")}
+            </div>
+            <MenuItem
+              title={t("plan.tasks.notion")}
+              hint={t("plan.tasks.notionHint")}
+              onClick={() => exportTasks("notion")}
+            />
+            <MenuItem
+              title={t("plan.tasks.jira")}
+              hint={t("plan.tasks.jiraHint")}
+              onClick={() => exportTasks("jira")}
+            />
+            <MenuItem
+              title={t("plan.tasks.ics")}
+              hint={t("plan.tasks.icsHint")}
+              onClick={() => exportTasks("ics")}
             />
           </Popover>
         ) : null}
