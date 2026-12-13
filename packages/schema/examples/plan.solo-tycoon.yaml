@@ -1,0 +1,23 @@
+schemaVersion: 1
+id: solo-tycoon
+name:
+  ko: 1인 타이쿤 (스팀, 18개월)
+org: solo
+process: milestone
+currency: KRW
+start: 2027-01
+phases:
+  - { phase: milestone-planning, months: 1 }
+  - { phase: vertical-slice, months: 4 }
+  - { phase: production-milestone, months: 10 }
+  - { phase: launch-prep, months: 3 }
+roleRates:
+  - { role: producer, monthly: 3000000 }
+contracts:
+  - { node: key-art, phase: launch-prep, amount: 2000000, note: 스토어 캡슐 아트 }
+  - { node: trailer, phase: launch-prep, amount: 3000000 }
+fixedCosts:
+  - { name: 툴·구독, monthly: 150000 }
+funding:
+  - { name: 개인 자금, amount: 40000000, month: 2027-01 }
+  - { name: 지원사업, amount: 30000000, month: 2027-07 }

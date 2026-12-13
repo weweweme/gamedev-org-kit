@@ -126,4 +126,27 @@ export interface Process {
   sources?: Source[];
 }
 
-export type DocumentKind = "role" | "org" | "process";
+/** A month as "YYYY-MM". */
+export type PlanMonth = string;
+
+export interface Plan {
+  schemaVersion: SchemaVersion;
+  id: string;
+  name: LocalizedText;
+  /** Org chart id (template or own chart). */
+  org: string;
+  /** Process model id. */
+  process: string;
+  /** ISO 4217 code; KRW when absent. */
+  currency?: string;
+  start: PlanMonth;
+  phases: { phase: string; months: number }[];
+  roleRates?: { role: string; monthly: number }[];
+  nodeRates?: { node: string; monthly: number }[];
+  contracts?: { node: string; phase: string; amount: number; note?: string }[];
+  fixedCosts?: { name: string; monthly: number }[];
+  funding?: { name: string; amount: number; month: PlanMonth }[];
+  notes?: string;
+}
+
+export type DocumentKind = "role" | "org" | "process" | "plan";
