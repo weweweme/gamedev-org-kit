@@ -8,6 +8,7 @@ import { useProcessDocs } from "../../processDocStore";
 import { useView } from "../../store";
 import { Field, inputClass } from "../fields";
 import { NoticeBanner } from "../NoticeBanner";
+import { DraftForm } from "./DraftForm";
 import { PLAN_RESULTS_ID, PlanActions } from "./PlanActions";
 import { BalanceChart, SpendChart } from "./PlanCharts";
 import { OrgSelect, PlanInputs, ProcessSelect } from "./PlanInputs";
@@ -34,6 +35,7 @@ function NewPlanForm({ onCancel }: { onCancel: (() => void) | undefined }) {
   const [orgId, setOrgId] = useState(view.orgId);
   const [processId, setProcessId] = useState(view.processId);
   const [start, setStart] = useState(addMonths(thisMonth(), 1));
+  const [mode, setMode] = useState<"draft" | "manual">("draft");
 
   const create = () => {
     const org = orgDocs[orgId] ?? orgs.find((o) => o.id === orgId);
@@ -52,48 +54,75 @@ function NewPlanForm({ onCancel }: { onCancel: (() => void) | undefined }) {
   };
 
   return (
-    <div className="mx-auto max-w-md space-y-4 px-6 py-10">
+    <div className="mx-auto max-w-lg space-y-4 px-6 py-10">
       <div>
         <h2 className="text-lg font-semibold text-slate-900">{t("plan.new.title")}</h2>
         <p className="mt-1 text-sm text-slate-500">{t("plan.new.hint")}</p>
       </div>
-      <Field label={t("plan.basics.name")}>
-        <input
-          aria-label={t("plan.basics.name")}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className={inputClass}
-        />
-      </Field>
-      <Field label={t("plan.basics.org")}>
-        <OrgSelect label={t("plan.basics.org")} value={orgId} onChange={setOrgId} />
-      </Field>
-      <Field label={t("plan.basics.process")}>
-        <ProcessSelect label={t("plan.basics.process")} value={processId} onChange={setProcessId} />
-      </Field>
-      <Field label={t("plan.basics.start")}>
-        <input
-          type="month"
-          aria-label={t("plan.basics.start")}
-          value={start}
-          onChange={(e) => e.target.value && setStart(e.target.value)}
-          className={inputClass}
-        />
-      </Field>
-      <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={create}
-          className="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-700"
-        >
-          {t("plan.new.create")}
-        </button>
-        {onCancel ? (
-          <button type="button" onClick={onCancel} className={buttonClass}>
-            {t("plan.new.cancel")}
+      <div className="flex rounded-lg bg-slate-100 p-0.5 text-sm" role="tablist">
+        {(["draft", "manual"] as const).map((option) => (
+          <button
+            key={option}
+            type="button"
+            role="tab"
+            aria-selected={mode === option}
+            onClick={() => setMode(option)}
+            className={[
+              "flex-1 rounded-md px-3 py-1",
+              mode === option ? "bg-white font-medium text-slate-900 shadow-sm" : "text-slate-600",
+            ].join(" ")}
+          >
+            {t(`plan.new.${option}`)}
           </button>
-        ) : null}
+        ))}
       </div>
+      {mode === "draft" ? (
+        <DraftForm onDone={() => onCancel?.()} />
+      ) : (
+        <>
+          <Field label={t("plan.basics.name")}>
+            <input
+              aria-label={t("plan.basics.name")}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className={inputClass}
+            />
+          </Field>
+          <Field label={t("plan.basics.org")}>
+            <OrgSelect label={t("plan.basics.org")} value={orgId} onChange={setOrgId} />
+          </Field>
+          <Field label={t("plan.basics.process")}>
+            <ProcessSelect
+              label={t("plan.basics.process")}
+              value={processId}
+              onChange={setProcessId}
+            />
+          </Field>
+          <Field label={t("plan.basics.start")}>
+            <input
+              type="month"
+              aria-label={t("plan.basics.start")}
+              value={start}
+              onChange={(e) => e.target.value && setStart(e.target.value)}
+              className={inputClass}
+            />
+          </Field>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={create}
+              className="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-700"
+            >
+              {t("plan.new.create")}
+            </button>
+            {onCancel ? (
+              <button type="button" onClick={onCancel} className={buttonClass}>
+                {t("plan.new.cancel")}
+              </button>
+            ) : null}
+          </div>
+        </>
+      )}
       <p className="text-xs text-slate-500">{t("plan.new.privacy")}</p>
     </div>
   );

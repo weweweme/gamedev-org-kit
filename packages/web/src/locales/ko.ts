@@ -26,6 +26,30 @@ export const ko = {
       create: "만들기",
       cancel: "취소",
       privacy: "계획은 이 브라우저에만 저장된다. 인건비 같은 숫자는 서버로 보내지 않는다.",
+      draft: "질문으로 초안 만들기",
+      manual: "직접 고르기",
+    },
+    draft: {
+      size: "팀 규모",
+      sizes: {
+        solo: "혼자",
+        tiny: "2~4명",
+        indie: "5~10명",
+        mid: "수십 명 (중형)",
+        large: "100명 이상",
+      },
+      method: "개발 방식",
+      methodHint:
+        "규모에 맞는 방식을 골라 두었다. 다른 방식이나 직접 섞은 내 프로세스로 바꿔도 된다.",
+      devMonths: "출시까지 (개월)",
+      liveMonths: "출시 후 운영 (개월)",
+      salary: "1인당 평균 월 인건비",
+      budget: "시작 자금",
+      optional: "비워도 됨",
+      after:
+        "단계별 기간은 출시까지의 기간을 단계 성격에 맞게 나눠 채우고, 스프린트는 2주 단위로 잡는다. 만든 뒤 자리별 인건비와 외주, 고정비를 다듬으면 된다.",
+      create: "초안 만들기",
+      fundingName: "시작 자금",
     },
     basics: {
       title: "기본",
@@ -104,6 +128,7 @@ export const ko = {
       runsOut: "{{month}} 소진",
       short: "최대 {{amount}} 부족",
       left: "{{amount}} 남음",
+      lastsNone: "같은 지출로는 한 달을 더 버티지 못한다",
       lasts_one: "같은 지출이면 {{count}}개월 더 버틴다",
       lasts_other: "같은 지출이면 {{count}}개월 더 버틴다",
     },

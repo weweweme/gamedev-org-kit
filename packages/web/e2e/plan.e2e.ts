@@ -9,6 +9,7 @@ test.beforeEach(async ({ page }) => {
 async function newSoloPlan(page: Page) {
   await openApp(page);
   await page.getByRole("button", { name: "계획", exact: true }).click();
+  await page.getByRole("tab", { name: "직접 고르기" }).click();
   await expect(page.getByRole("heading", { name: "새 계획" })).toBeVisible();
   await page.getByLabel("계획 이름").fill("1인 타이쿤");
   await page.getByLabel("조직도", { exact: true }).selectOption("solo");
@@ -86,6 +87,7 @@ test("saves a plan as YAML and opens it in a fresh profile", async ({ page, brow
   await useLegacyFilePickers(other);
   await openApp(other);
   await other.getByRole("button", { name: "계획", exact: true }).click();
+  await other.getByRole("tab", { name: "직접 고르기" }).click();
   await other.getByRole("button", { name: "만들기" }).click();
   const chooser = other.waitForEvent("filechooser");
   await other.getByRole("button", { name: "파일 열기" }).click();
@@ -143,6 +145,7 @@ test("a share link carries the schedule, and costs only when asked", async ({ pa
 test("plans sprints as cycles and shows them on the calendar", async ({ page }) => {
   await openApp(page);
   await page.getByRole("button", { name: "계획", exact: true }).click();
+  await page.getByRole("tab", { name: "직접 고르기" }).click();
   await page.getByLabel("조직도", { exact: true }).selectOption("indie");
   await page.getByLabel("프로세스", { exact: true }).selectOption("scrum");
   await page.getByLabel("시작 월").fill("2027-01");
@@ -162,6 +165,7 @@ test("plans sprints as cycles and shows them on the calendar", async ({ page }) 
 test("schedules a concurrent process as one span", async ({ page }) => {
   await openApp(page);
   await page.getByRole("button", { name: "계획", exact: true }).click();
+  await page.getByRole("tab", { name: "직접 고르기" }).click();
   await page.getByLabel("프로세스", { exact: true }).selectOption("kanban");
   await page.getByLabel("시작 월").fill("2027-01");
   await page.getByRole("button", { name: "만들기" }).click();
@@ -169,4 +173,26 @@ test("schedules a concurrent process as one span", async ({ page }) => {
   await page.getByLabel("전체 기간 기간(개월)").fill("6");
   await expect(page.getByText("2027.01 – 2027.06").first()).toBeVisible();
   await expect(page.getByText("6개월", { exact: true })).toBeVisible();
+});
+
+test("drafts a whole plan from a few answers", async ({ page }) => {
+  await openApp(page);
+  await page.getByRole("button", { name: "계획", exact: true }).click();
+  await page.getByRole("radio", { name: "5~10명" }).check({ force: true });
+  await expect(page.getByLabel("조직도", { exact: true })).toHaveValue("indie");
+  await expect(page.getByLabel("개발 방식")).toHaveValue("scrum");
+  await page.getByLabel("출시까지 (개월)").fill("12");
+  await page.getByLabel("시작 월").fill("2027-01");
+  await page.getByLabel("1인당 평균 월 인건비").fill("4000000");
+  await page.getByLabel("시작 자금").fill("300000000");
+  await page.getByRole("button", { name: "초안 만들기" }).click();
+
+  await expect(page.getByLabel("계획", { exact: true }).locator("option:checked")).toHaveText(
+    "인디 개발팀 (5~10명) · 스크럼",
+  );
+  // Sprints come as two-week cycles; every staff position has the average rate.
+  await expect(page.getByLabel("스프린트 한 주기(주)")).toHaveValue("2");
+  await expect(page.getByLabel("대표 / PD 월 비용")).toHaveValue("4,000,000");
+  await expect(page.getByText("확인할 것")).toHaveCount(0);
+  await expect(page.getByText(/남음|소진/).first()).toBeVisible();
 });

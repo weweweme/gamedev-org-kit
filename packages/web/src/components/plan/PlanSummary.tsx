@@ -69,9 +69,11 @@ export function PlanTiles({ result }: { result: PlanResult }) {
           label={t("plan.tiles.funds")}
           value={t("plan.tiles.left", { amount: short(lastBalance) })}
           sub={
-            result.monthsLeftAfterEnd !== undefined
-              ? t("plan.tiles.lasts", { count: result.monthsLeftAfterEnd })
-              : undefined
+            result.monthsLeftAfterEnd === 0
+              ? t("plan.tiles.lastsNone")
+              : result.monthsLeftAfterEnd !== undefined
+                ? t("plan.tiles.lasts", { count: result.monthsLeftAfterEnd })
+                : undefined
           }
         />
       )}
