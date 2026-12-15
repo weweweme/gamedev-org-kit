@@ -44,6 +44,7 @@ export default defineConfig({
     env: {
       VITE_SUPABASE_URL: CLOUD_URL,
       VITE_SUPABASE_ANON_KEY: "e2e-public-key",
+      VITE_AUTH_PROVIDERS: "github,google",
     },
   },
 });

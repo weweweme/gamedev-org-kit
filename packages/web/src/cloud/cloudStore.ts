@@ -5,7 +5,7 @@ import { flushDrafts } from "../drafts";
 import { onLocalChange, type SyncSummary, syncWith } from "../sync/engine";
 import { activeTeam, dropWorkspace, perWorkspace, switchWorkspace } from "../workspace";
 import { cloudClient } from "./client";
-import { cloudConfigured } from "./config";
+import { type AuthProvider, cloudConfigured } from "./config";
 import { CloudError, type CloudErrorKind, cloudError, teamRemote } from "./remote";
 
 /**
@@ -245,15 +245,15 @@ export async function startCloud(): Promise<void> {
   }
 }
 
-/** Leaves for GitHub's sign-in page and comes back here signed in. */
-export async function signIn(): Promise<void> {
+/** Leaves for the provider's sign-in page (GitHub or Google) and comes back here signed in. */
+export async function signIn(provider: AuthProvider = "github"): Promise<void> {
   const c = client ?? (await cloudClient());
   // The sign-in page reloads the app; keep the last edit.
   await flushDrafts();
   const back = new URL(window.location.href);
   back.hash = "";
   back.search = "";
-  await c.auth.signInWithOAuth({ provider: "github", options: { redirectTo: back.toString() } });
+  await c.auth.signInWithOAuth({ provider, options: { redirectTo: back.toString() } });
 }
 
 /** Signs out here. Documents stay in this browser and on the server; a team's copy is dropped. */

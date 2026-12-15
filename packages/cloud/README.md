@@ -39,6 +39,21 @@
 
 두 값이 없으면 앱은 지금처럼 계정 없이 동작하고, 로그인 메뉴도 나타나지 않는다.
 
+## Google 로그인 켜기 (선택)
+
+GitHub 계정이 없는 팀원을 위해 Google 로그인을 켤 수 있다.
+
+1. [Google Cloud Console](https://console.cloud.google.com/)에서 프로젝트를 만들거나 고른다.
+2. **APIs & Services → OAuth consent screen**에서 앱 이름과 지원 이메일을 넣는다. User type은 External로 한다.
+3. **APIs & Services → Credentials → Create credentials → OAuth client ID**에서 아래처럼 만든다.
+   - Application type: Web application
+   - Authorized JavaScript origins: `https://weweweme.github.io`
+   - Authorized redirect URIs: Supabase의 **Authentication → Sign In / Providers → Google**에 나오는 Callback URL (`https://<프로젝트ID>.supabase.co/auth/v1/callback`)
+4. 만들어진 Client ID와 Client secret을 Supabase의 Google Provider에 넣고 켠다.
+5. 저장소 Variables에 `VITE_AUTH_PROVIDERS` = `github,google`을 넣는다. 다음 배포부터 "Google로 로그인" 버튼이 보인다.
+
+`VITE_AUTH_PROVIDERS`가 없으면 GitHub 버튼만 보인다. Supabase에서 켜지 않은 방식을 넣으면 그 버튼은 눌렀을 때 오류가 난다.
+
 ## 스키마를 바꿀 때
 
 `supabase/migrations/`에 새 파일을 추가하고 테스트(`test/`)도 같이 고친다. main에 머지되면 `.github/workflows/migrate.yml`이 아직 실행되지 않은 파일만 Supabase에 실행한다. Actions 탭에서 손으로 돌릴 수도 있다.

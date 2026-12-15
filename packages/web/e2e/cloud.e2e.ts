@@ -72,4 +72,19 @@ test.describe("account sync", () => {
     await account.getByRole("button", { name: "로그아웃" }).click();
     await expect(account.getByRole("button", { name: "GitHub로 로그인" })).toBeVisible();
   });
+
+  test("signs in with Google too when the build turns it on", async ({ page }) => {
+    const cloud = fakeCloud();
+    await cloud.install(page);
+    await openApp(page);
+    await page.getByRole("button", { name: "동기화" }).click();
+    const account = page.getByRole("region", { name: "계정으로 동기화" });
+    await expect(account.getByRole("button", { name: "GitHub로 로그인" })).toBeVisible();
+    await account.getByRole("button", { name: "Google로 로그인" }).click();
+    await page.waitForURL(/[?&]code=/);
+    await expect(page).not.toHaveURL(/code=/);
+    expect(cloud.providers).toEqual(["google"]);
+    await page.getByRole("button", { name: "동기화" }).click();
+    await expect(account.getByRole("status")).toContainText("마지막 동기화");
+  });
 });
