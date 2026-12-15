@@ -369,6 +369,33 @@ export const ko = {
       other: "변경하지 못했다. 권한이 있는지, 인터넷이 연결됐는지 확인한다.",
     },
   },
+  history: {
+    open: "변경 기록",
+    title: "{{name}} 변경 기록",
+    explain:
+      "한 사람이 10분 안에 이어서 저장한 것은 한 줄로 묶는다. 문서마다 최근 50개까지 남는다. 되돌리기는 그 버전을 지금 문서에 덮어쓰고, 다른 편집처럼 저장된다.",
+    me: "나",
+    deleted: "삭제됨",
+    current: "지금 버전",
+    restore: "되돌리기",
+    restoreOne: "{{name}}을 v{{version}}으로 되돌리기",
+    restored: "{{name}}을 그 버전으로 되돌렸다. 곧 팀에 저장된다.",
+    empty: "아직 기록이 없다.",
+  },
+  importOwn: {
+    open: "내 공간에서 가져오기",
+    title: "내 공간 문서를 {{team}}로 가져오기",
+    explain: "고른 문서의 사본을 이 팀 공간에 만든다. 내 공간의 원본은 그대로 있다.",
+    empty: "내 공간에 저장된 문서가 없다.",
+    submit_one: "{{count}}개 가져오기",
+    submit_other: "{{count}}개 가져오기",
+    done_one: "{{count}}개를 가져왔다. 곧 팀에 저장된다.",
+    done_other: "{{count}}개를 가져왔다. 곧 팀에 저장된다.",
+  },
+  presence: {
+    label: "지금 함께 보는 사람",
+    on: "{{name}}: {{tab}} 보는 중",
+  },
   pwa: {
     offlineReady: "이제 인터넷 없이도 열 수 있어요.",
     needRefresh: "새 버전이 있어요. 작업 중인 내용은 브라우저에 저장돼 있어요.",

@@ -1,8 +1,10 @@
-import type { SyncKey, SyncState } from "@gamedev-org-kit/core";
+import type { SyncKey, SyncKind, SyncState } from "@gamedev-org-kit/core";
 import type { RealtimeChannel, SupabaseClient, User } from "@supabase/supabase-js";
 import { create } from "zustand";
 import { flushDrafts } from "../drafts";
-import { onLocalChange, type SyncSummary, syncWith } from "../sync/engine";
+import { usePlans } from "../planStore";
+import { type Tab, useView } from "../store";
+import { onLocalChange, putAsEdit, type SyncSummary, syncWith, validDoc } from "../sync/engine";
 import { activeTeam, dropWorkspace, perWorkspace, switchWorkspace } from "../workspace";
 import { cloudClient } from "./client";
 import { cloudConfigured } from "./config";
@@ -37,6 +39,13 @@ export interface Team {
   role: Role;
 }
 
+/** Someone else with the same team open right now, and which tab they are on. */
+export interface Viewer {
+  id: string;
+  name: string;
+  tab: Tab;
+}
+
 export interface Member {
   userId: string;
   role: Role;
@@ -62,6 +71,8 @@ interface CloudState extends Saved {
   /** An invite code from the address, waiting for sign-in. */
   pendingInvite: string | undefined;
   inviteError: boolean;
+  /** Others who have this workspace's team open (not this user, on any device). */
+  viewers: Viewer[];
 }
 
 const empty: Saved = {
@@ -107,6 +118,7 @@ export const useCloud = create<CloudState>()(() => ({
   teams: [],
   pendingInvite: loadInvite(),
   inviteError: false,
+  viewers: [],
 }));
 useCloud.subscribe(({ userId, teamId, base, updated, lastSync }) => {
   try {
@@ -163,17 +175,38 @@ async function loadTeams(c: SupabaseClient, userId: string): Promise<Team[]> {
     .sort((a, b) => Number(b.personal) - Number(a.personal) || a.name.localeCompare(b.name));
 }
 
-function listen(c: SupabaseClient, team: string) {
+let stopTabTracking: (() => void) | undefined;
+
+function listen(c: SupabaseClient, team: string, user: CloudUser) {
   if (channel) void c.removeChannel(channel);
-  // Someone (or this user on another device) saved a document of this team: catch up soon.
-  channel = c
-    .channel(`documents:${team}`)
+  stopTabTracking?.();
+  const live = c.channel(`documents:${team}`, { config: { presence: { key: user.id } } });
+  const announce = () =>
+    void live.track({ name: user.name, tab: useView.getState().tab }).catch(() => {});
+  channel = live
+    // Someone (or this user on another device) saved a document of this team: catch up soon.
     .on(
       "postgres_changes",
       { event: "*", schema: "public", table: "documents", filter: `team_id=eq.${team}` },
       () => schedule(LIVE_DELAY),
     )
-    .subscribe();
+    // Who else has the team open.
+    .on("presence", { event: "sync" }, () => {
+      const state = live.presenceState<{ name: string; tab: Tab }>();
+      const viewers = Object.entries(state)
+        .filter(([id]) => id !== user.id)
+        .map(([id, metas]) => {
+          const last = metas[metas.length - 1];
+          return { id, name: last?.name ?? "", tab: last?.tab ?? "org" };
+        });
+      useCloud.setState({ viewers });
+    })
+    .subscribe((status) => {
+      if (status === "SUBSCRIBED") announce();
+    });
+  stopTabTracking = useView.subscribe((state, prev) => {
+    if (state.tab !== prev.tab) announce();
+  });
 }
 
 function signedIn(user: User) {
@@ -193,12 +226,15 @@ function signedOut() {
   clearTimeout(timer);
   if (channel && client) void client.removeChannel(channel);
   channel = undefined;
+  stopTabTracking?.();
+  stopTabTracking = undefined;
   useCloud.setState({
     user: undefined,
     status: "signed-out",
     error: undefined,
     summary: undefined,
     teams: [],
+    viewers: [],
   });
 }
 
@@ -285,7 +321,7 @@ export async function runCloudSync(): Promise<void> {
       }
       throw new CloudError("other", "no personal team");
     }
-    if (!channel) listen(c, team.id);
+    if (!channel) listen(c, team.id, state.user);
     let result: Awaited<ReturnType<typeof syncWith>> | undefined;
     // A conflict means someone saved in between: read again and merge once more.
     for (let attempt = 0; !result; attempt++) {
@@ -406,4 +442,79 @@ export async function leaveTeam(team: string): Promise<void> {
   await removeMember(team, user.id);
   dropWorkspace(team);
   await switchWorkspace(undefined);
+}
+
+// --- history ---
+
+export interface HistoryEntry {
+  id: number;
+  kind: SyncKind;
+  slug: string;
+  version: number;
+  deleted: boolean;
+  changedAt: string;
+  changedBy: string | null;
+  /** The document's name at that version (by language). */
+  name: Record<string, string> | null;
+}
+
+/** The team's newest changes, newest first (several saves in a row by one person are one entry). */
+export async function loadHistory(team: string): Promise<HistoryEntry[]> {
+  const { data, error, status } = await api()
+    .from("document_history")
+    .select("id, kind, slug, version, deleted, changed_at, changed_by, name:content->name")
+    .eq("team_id", team)
+    .order("changed_at", { ascending: false })
+    .limit(100);
+  if (error) throw cloudError(error, status);
+  return (
+    (data ?? []) as unknown as {
+      id: number;
+      kind: SyncKind;
+      slug: string;
+      version: number;
+      deleted: boolean;
+      changed_at: string;
+      changed_by: string | null;
+      name: Record<string, string> | null;
+    }[]
+  ).map((row) => ({
+    id: row.id,
+    kind: row.kind,
+    slug: row.slug,
+    version: row.version,
+    deleted: row.deleted,
+    changedAt: row.changed_at,
+    changedBy: row.changed_by,
+    name: row.name,
+  }));
+}
+
+/** Brings back a version: it replaces the document here and is saved like any edit. */
+export async function restoreVersion(entry: HistoryEntry): Promise<void> {
+  const { data, error, status } = await api()
+    .from("document_history")
+    .select("content")
+    .eq("id", entry.id)
+    .single();
+  if (error) throw cloudError(error, status);
+  const content = (data as { content: unknown }).content;
+  if (!validDoc(entry.kind, content)) throw new CloudError("other", "invalid document");
+  putAsEdit(entry.kind, { ...content, id: entry.slug }, { replace: true });
+  openDocument(entry.kind, entry.slug);
+}
+
+/** Shows a document in its tab. */
+export function openDocument(kind: SyncKind, id: string): void {
+  const view = useView.getState();
+  if (kind === "plan") {
+    usePlans.getState().open(id);
+    view.setTab("plan");
+  } else if (kind === "process") {
+    view.setProcess(id);
+    view.setTab("process");
+  } else {
+    view.setOrg(id);
+    view.setTab("org");
+  }
 }

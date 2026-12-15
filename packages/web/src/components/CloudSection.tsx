@@ -11,6 +11,8 @@ import {
 } from "../cloud/cloudStore";
 import { useT } from "../i18n";
 import { activeTeam } from "../workspace";
+import { HistoryDialog } from "./HistoryDialog";
+import { ImportOwnDialog } from "./ImportOwnDialog";
 import { since } from "./since";
 import { TeamDialog } from "./TeamDialog";
 
@@ -113,7 +115,7 @@ function Workspaces() {
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [managing, setManaging] = useState(false);
+  const [dialog, setDialog] = useState<"team" | "history" | "import" | undefined>();
   const team = currentTeam(cloud);
   if (!cloud.teams.length) return null;
 
@@ -155,10 +157,28 @@ function Workspaces() {
         {team && !team.personal ? (
           <button
             type="button"
-            onClick={() => setManaging(true)}
+            onClick={() => setDialog("team")}
             className="rounded-md border border-slate-300 bg-white px-2 py-1 hover:bg-slate-100"
           >
             {t("teams.manage")}
+          </button>
+        ) : null}
+        {team ? (
+          <button
+            type="button"
+            onClick={() => setDialog("history")}
+            className="rounded-md border border-slate-300 bg-white px-2 py-1 hover:bg-slate-100"
+          >
+            {t("history.open")}
+          </button>
+        ) : null}
+        {team && !team.personal && team.role !== "viewer" ? (
+          <button
+            type="button"
+            onClick={() => setDialog("import")}
+            className="rounded-md border border-slate-300 bg-white px-2 py-1 hover:bg-slate-100"
+          >
+            {t("importOwn.open")}
           </button>
         ) : null}
         <button
@@ -196,7 +216,15 @@ function Workspaces() {
       ) : null}
       {failed ? <p className="text-xs text-red-700">{t("cloud.errors.other")}</p> : null}
       {creating ? <p className="text-xs text-slate-500">{t("teams.createHint")}</p> : null}
-      {managing && team ? <TeamDialog team={team} onClose={() => setManaging(false)} /> : null}
+      {dialog === "team" && team ? (
+        <TeamDialog team={team} onClose={() => setDialog(undefined)} />
+      ) : null}
+      {dialog === "history" && team ? (
+        <HistoryDialog team={team} onClose={() => setDialog(undefined)} />
+      ) : null}
+      {dialog === "import" && team ? (
+        <ImportOwnDialog team={team.name} onClose={() => setDialog(undefined)} />
+      ) : null}
     </div>
   );
 }

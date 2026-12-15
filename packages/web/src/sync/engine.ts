@@ -111,6 +111,19 @@ function keepCopy(key: SyncKey, doc: Doc, suffix: string): SyncKey {
   return copyKey;
 }
 
+/**
+ * Puts a document here as if the user had made it (copied from another workspace, or an earlier
+ * version brought back), so it is saved and synced like any edit. A new document whose id is taken
+ * gets a fresh id; `replace` overwrites the document with the same id instead.
+ */
+export function putAsEdit(kind: SyncKind, doc: Doc, options: { replace?: boolean } = {}): SyncKey {
+  const taken = Object.keys(stores[kind].getState().docs);
+  const id = options.replace || !taken.includes(doc.id) ? doc.id : uniqueDocId(doc.id, taken);
+  const key = syncKey(kind, id);
+  putDoc(key, { ...doc, id } as Doc);
+  return key;
+}
+
 type ChangeListener = (keys: SyncKey[]) => void;
 const listeners = new Set<ChangeListener>();
 let tracking = false;

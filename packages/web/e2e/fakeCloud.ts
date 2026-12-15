@@ -1,4 +1,4 @@
-import { expect, type Page, type Route } from "@playwright/test";
+import { expect, type Page, type Route, type WebSocketRoute } from "@playwright/test";
 import { CLOUD_URL } from "../playwright.config";
 
 type Role = "owner" | "editor" | "viewer";
@@ -11,6 +11,25 @@ interface Row {
   version: number;
   deleted: boolean;
   updated_at: string;
+}
+
+interface HistoryRow {
+  id: number;
+  team_id: string;
+  kind: string;
+  slug: string;
+  version: number;
+  content: unknown;
+  deleted: boolean;
+  changed_at: string;
+  changed_by: string;
+}
+
+/** A Phoenix (Supabase Realtime) socket as the fake server sees it. */
+interface Socket {
+  ws: WebSocketRoute;
+  /** topic → presence key and the team its postgres_changes filter names */
+  joined: Map<string, { key: string; team: string | undefined }>;
 }
 
 interface FakeTeam {
@@ -44,7 +63,149 @@ export function fakeCloud() {
   const teams = new Map<string, FakeTeam>();
   const invites = new Map<string, { team: string; role: Role }>();
   const saves: string[] = [];
+  const history: HistoryRow[] = [];
+  const sockets = new Set<Socket>();
+  /** topic → presence key → metas */
+  const presence = new Map<string, Map<string, unknown[]>>();
   let down = false;
+  let refs = 0;
+
+  const send = (
+    socket: Socket,
+    topic: string,
+    event: string,
+    payload: unknown,
+    ref?: string,
+    joinRef?: string,
+  ) => socket.ws.send(JSON.stringify([joinRef ?? null, ref ?? null, topic, event, payload]));
+  const broadcast = (topic: string, event: string, payload: unknown) => {
+    for (const socket of sockets) if (socket.joined.has(topic)) send(socket, topic, event, payload);
+  };
+  const presenceOf = (topic: string) => {
+    const state = presence.get(topic) ?? new Map<string, unknown[]>();
+    presence.set(topic, state);
+    return state;
+  };
+  const presenceState = (topic: string) =>
+    Object.fromEntries([...presenceOf(topic)].map(([key, metas]) => [key, { metas }]));
+
+  const realtime = (ws: WebSocketRoute) => {
+    const socket: Socket = { ws, joined: new Map() };
+    sockets.add(socket);
+    ws.onMessage((raw) => {
+      const [joinRef, ref, topic, event, payload] = JSON.parse(String(raw)) as [
+        string | null,
+        string,
+        string,
+        string,
+        Record<string, unknown>,
+      ];
+      const ok = (response: unknown = {}) =>
+        send(socket, topic, "phx_reply", { status: "ok", response }, ref, joinRef ?? undefined);
+      if (event === "phx_join") {
+        const config = (payload.config ?? {}) as {
+          postgres_changes?: { filter?: string }[];
+          presence?: { key?: string };
+        };
+        const changes = config.postgres_changes ?? [];
+        socket.joined.set(topic, {
+          key: config.presence?.key || `anon-${++refs}`,
+          team: changes[0]?.filter?.replace("team_id=eq.", ""),
+        });
+        ok({ postgres_changes: changes.map((change, i) => ({ ...change, id: i + 1 })) });
+        send(
+          socket,
+          topic,
+          "presence_state",
+          presenceState(topic),
+          undefined,
+          joinRef ?? undefined,
+        );
+      } else if (event === "presence") {
+        const join = socket.joined.get(topic);
+        const body = payload as { event: string; payload?: unknown };
+        if (join && body.event === "track") {
+          const meta = { ...(body.payload as object), phx_ref: `ref${++refs}` };
+          const before = presenceOf(topic).get(join.key);
+          presenceOf(topic).set(join.key, [meta]);
+          broadcast(topic, "presence_diff", {
+            joins: { [join.key]: { metas: [meta] } },
+            leaves: before ? { [join.key]: { metas: before } } : {},
+          });
+        }
+        ok();
+      } else if (event === "phx_leave") {
+        leave(socket, topic);
+        ok();
+      } else {
+        ok(); // heartbeat, access_token
+      }
+    });
+    ws.onClose(() => {
+      for (const topic of [...socket.joined.keys()]) leave(socket, topic);
+      sockets.delete(socket);
+    });
+  };
+  const leave = (socket: Socket, topic: string) => {
+    const join = socket.joined.get(topic);
+    socket.joined.delete(topic);
+    const metas = join && presenceOf(topic).get(join.key);
+    if (join && metas) {
+      presenceOf(topic).delete(join.key);
+      broadcast(topic, "presence_diff", { joins: {}, leaves: { [join.key]: { metas } } });
+    }
+  };
+  /** Tells every socket watching `team` that a document changed (Postgres changes). */
+  const notify = (team: string, row: unknown) => {
+    for (const socket of sockets) {
+      for (const [topic, join] of socket.joined) {
+        if (join.team !== team) continue;
+        send(socket, topic, "postgres_changes", {
+          ids: [1],
+          data: {
+            schema: "public",
+            table: "documents",
+            commit_timestamp: new Date().toISOString(),
+            type: "UPDATE",
+            record: row,
+            old_record: {},
+            columns: [],
+            errors: null,
+          },
+        });
+      }
+    }
+  };
+  /** Same folding rule as the record_document_history trigger. */
+  const record = (row: Row, by: string) => {
+    const latest = history.find(
+      (h) => h.team_id === row.team_id && h.kind === row.kind && h.slug === row.slug,
+    );
+    if (
+      latest &&
+      latest.changed_by === by &&
+      latest.deleted === row.deleted &&
+      Date.parse(row.updated_at) - Date.parse(latest.changed_at) < 10 * 60_000
+    ) {
+      Object.assign(latest, {
+        version: row.version,
+        content: row.content,
+        changed_at: row.updated_at,
+      });
+    } else {
+      history.unshift({
+        id: history.length + 1,
+        team_id: row.team_id,
+        kind: row.kind,
+        slug: row.slug,
+        version: row.version,
+        content: row.content,
+        deleted: row.deleted,
+        changed_at: row.updated_at,
+        changed_by: by,
+      });
+    }
+  };
 
   const addTeam = (name: string, owner: string, personal: boolean) => {
     const team: FakeTeam = {
@@ -88,8 +249,8 @@ export function fakeCloud() {
   const install = async (page: Page, who: UserName = "alice") => {
     const me = USERS[who];
     const roleIn = (team: string) => teams.get(team)?.members.get(me);
-    // Live updates: accept the socket and stay quiet.
-    await page.routeWebSocket(/\/realtime\/v1\//, () => {});
+    // Live updates and presence over a fake Supabase Realtime socket.
+    await page.routeWebSocket(/\/realtime\/v1\//, realtime);
     await page.route(`${CLOUD_URL}/**`, async (route) => {
       const request = route.request();
       const method = request.method();
@@ -164,6 +325,26 @@ export function fakeCloud() {
           })),
         });
       }
+      if (path === "/rest/v1/document_history") {
+        const select = url.searchParams.get("select") ?? "";
+        const id = eq(url, "id");
+        if (id) {
+          const row = history.find((h) => String(h.id) === id);
+          if (!row || !roleIn(row.team_id))
+            return route.fulfill({ status: 406, json: { message: "none" } });
+          return route.fulfill({ json: { content: row.content } });
+        }
+        const team = eq(url, "team_id") ?? "";
+        if (!roleIn(team) || !select) return route.fulfill({ json: [] });
+        return route.fulfill({
+          json: history
+            .filter((h) => h.team_id === team)
+            .map(({ content, ...rest }) => ({
+              ...rest,
+              name: (content as { name?: unknown } | null)?.name ?? null,
+            })),
+        });
+      }
       if (path === "/rest/v1/documents") {
         const team = teams.get(eq(url, "team_id") ?? "");
         if (!team || !roleIn(team.id)) return route.fulfill({ json: [] });
@@ -178,7 +359,7 @@ export function fakeCloud() {
         const row = team.docs.get(key);
         if ((row?.version ?? null) !== b.expected_version) return fail(route, "conflict");
         const version = (row?.version ?? 0) + 1;
-        team.docs.set(key, {
+        const saved: Row = {
           team_id: team.id,
           kind: b.doc_kind as string,
           slug: b.doc_slug as string,
@@ -186,7 +367,10 @@ export function fakeCloud() {
           version,
           deleted: false,
           updated_at: new Date().toISOString(),
-        });
+        };
+        team.docs.set(key, saved);
+        record(saved, me);
+        notify(team.id, saved);
         saves.push(key);
         return route.fulfill({ json: version });
       }
@@ -200,6 +384,7 @@ export function fakeCloud() {
     personal,
     teams,
     saves,
+    history,
     install,
     teamNamed: (name: string) => [...teams.values()].find((team) => team.name === name),
     setDown: (value: boolean) => {
