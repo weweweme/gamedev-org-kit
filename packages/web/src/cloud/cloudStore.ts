@@ -266,6 +266,14 @@ export async function startCloud(): Promise<void> {
     if (user && (!lastSync || Date.now() - lastSync > FOCUS_INTERVAL)) void runCloudSync();
   });
   window.addEventListener("online", () => schedule(0));
+  // Leaving the page: leave the team's channel so others stop seeing this user at once.
+  window.addEventListener("pagehide", () => {
+    if (channel && client) void client.removeChannel(channel);
+    channel = undefined;
+  });
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) schedule(0); // back from the cache: rejoin and catch up
+  });
 
   const c = await cloudClient();
   client = c;

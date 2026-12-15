@@ -65,8 +65,11 @@ test.describe("team polish", () => {
     await planName(bob).fill("팀 계획 (밥)");
     await expect(planName(page)).toHaveValue("팀 계획 (밥)", { timeout: 15_000 });
 
-    await close();
+    // Bob signs out: he leaves the team's channel and disappears from Alice's header.
+    const bobAccount = await accountPanel(bob);
+    await bobAccount.getByRole("button", { name: "로그아웃" }).click();
     await expect(here).toHaveCount(0, { timeout: 10_000 });
+    await close();
   });
 
   test("lists the team's changes and restores an earlier version", async ({ page, browser }) => {
