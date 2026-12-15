@@ -1,0 +1,69 @@
+name: Apply database migrations
+
+# Runs new files in packages/cloud/supabase/migrations on the account server when they reach main.
+# Needs repository secrets SUPABASE_ACCESS_TOKEN and SUPABASE_DB_PASSWORD, and the variable
+# VITE_SUPABASE_URL (the project's address, from which the project id is taken).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "packages/cloud/supabase/**"
+      - ".github/workflows/migrate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: migrate
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      URL: ${{ vars.VITE_SUPABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check settings
+        id: settings
+        run: |
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ] || [ -z "$SUPABASE_DB_PASSWORD" ] || [ -z "$URL" ]; then
+            echo "Missing SUPABASE_ACCESS_TOKEN, SUPABASE_DB_PASSWORD or VITE_SUPABASE_URL; nothing to do."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          ref="${URL#https://}"
+          ref="${ref%%.*}"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - uses: supabase/setup-cli@v1
+        if: steps.settings.outputs.ready == 'true'
+        with:
+          version: latest
+
+      - name: Link the project
+        if: steps.settings.outputs.ready == 'true'
+        working-directory: packages/cloud
+        run: supabase link --project-ref "${{ steps.settings.outputs.ref }}" --password "$SUPABASE_DB_PASSWORD"
+
+      - name: Mark migrations run by hand as applied
+        if: steps.settings.outputs.ready == 'true'
+        working-directory: packages/cloud
+        run: |
+          versions=$(grep -E '^[0-9]+$' supabase/applied-by-hand.txt | tr '\n' ' ')
+          if [ -n "$versions" ]; then
+            supabase migration repair --status applied $versions --password "$SUPABASE_DB_PASSWORD"
+          fi
+
+      - name: Apply new migrations
+        if: steps.settings.outputs.ready == 'true'
+        working-directory: packages/cloud
+        run: |
+          supabase db push --password "$SUPABASE_DB_PASSWORD"
+          supabase migration list --password "$SUPABASE_DB_PASSWORD"
