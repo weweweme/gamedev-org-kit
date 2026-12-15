@@ -9,6 +9,7 @@ import {
   signOut,
   useCloud,
 } from "../cloud/cloudStore";
+import { cloudProviders } from "../cloud/config";
 import { useT } from "../i18n";
 import { activeTeam } from "../workspace";
 import { HistoryDialog } from "./HistoryDialog";
@@ -33,13 +34,18 @@ export function CloudSection() {
         ) : (
           <p className="leading-relaxed text-slate-600">{t("cloud.explain")}</p>
         )}
-        <button
-          type="button"
-          onClick={() => void signIn()}
-          className="rounded-md bg-slate-900 px-3 py-1 text-sm font-medium text-white hover:bg-slate-700"
-        >
-          {t("cloud.signIn")}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          {cloudProviders.map((provider) => (
+            <button
+              key={provider}
+              type="button"
+              onClick={() => void signIn(provider)}
+              className="rounded-md bg-slate-900 px-3 py-1 text-sm font-medium text-white hover:bg-slate-700"
+            >
+              {t(`cloud.signInWith.${provider}`)}
+            </button>
+          ))}
+        </div>
         <p className="text-xs text-slate-500">{t("cloud.localFirst")}</p>
       </section>
     );

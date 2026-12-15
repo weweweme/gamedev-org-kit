@@ -207,6 +207,9 @@ export function fakeCloud() {
     }
   };
 
+  /** The provider of each sign-in started (github, google). */
+  const providers: string[] = [];
+
   const addTeam = (name: string, owner: string, personal: boolean) => {
     const team: FakeTeam = {
       id: newId(),
@@ -259,6 +262,7 @@ export function fakeCloud() {
       const body = () => request.postDataJSON() as Record<string, unknown>;
 
       if (path === "/auth/v1/authorize") {
+        providers.push(url.searchParams.get("provider") ?? "");
         // GitHub's sign-in page, approved at once: back to the app with a code.
         const back = new URL(url.searchParams.get("redirect_to") ?? "/");
         back.searchParams.set("code", "e2e-code");
@@ -386,6 +390,7 @@ export function fakeCloud() {
     saves,
     history,
     install,
+    providers,
     teamNamed: (name: string) => [...teams.values()].find((team) => team.name === name),
     setDown: (value: boolean) => {
       down = value;

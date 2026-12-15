@@ -314,8 +314,8 @@ export const en: Translation = {
   cloud: {
     title: "Sync with an account",
     explain:
-      "Sign in with GitHub to keep your charts, processes, and plans in your account, the same on every device. Later you can invite teammates to edit them with you.",
-    signIn: "Sign in with GitHub",
+      "Sign in to keep your charts, processes, and plans in your account, the same on every device. You can also invite teammates to edit them with you.",
+    signInWith: { github: "Sign in with GitHub", google: "Sign in with Google" },
     localFirst:
       "Your work is always saved in this browser first. It keeps working while the server is out of reach and catches up once it is back.",
     signedInAs: "{{name}}",
@@ -357,14 +357,14 @@ export const en: Translation = {
     copy: "Copy",
     copied: "Copied",
     inviteHelp:
-      "The link works for 7 days and up to 10 people. Whoever opens it and signs in with GitHub joins the team.",
+      "The link works for 7 days and up to 10 people. Whoever opens it and signs in joins the team.",
     leave: "Leave team",
     leaveConfirm: "This also removes the team's copy from this device.",
     leaveYes: "Leave",
     cancel: "Cancel",
     viewerNotice:
       "You can only view this team. Edits here are not saved to the team and are replaced by the team's version at the next sync.",
-    invitedSignIn: "You opened a team invite. Sign in with GitHub to join the team.",
+    invitedSignIn: "You opened a team invite. Sign in to join the team.",
     inviteInvalid: "This invite link has expired or is used up. Ask the team owner for a new one.",
     dismiss: "Dismiss",
     errors: {

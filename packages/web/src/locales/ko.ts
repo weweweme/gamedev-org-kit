@@ -311,8 +311,8 @@ export const ko = {
   cloud: {
     title: "계정으로 동기화",
     explain:
-      "GitHub 계정으로 로그인하면 조직도, 프로세스, 계획이 내 계정 공간에 저장돼 어느 기기에서든 같은 내용을 쓴다. 나중에 팀원을 초대해 함께 고칠 수도 있다.",
-    signIn: "GitHub로 로그인",
+      "로그인하면 조직도, 프로세스, 계획이 내 계정 공간에 저장돼 어느 기기에서든 같은 내용을 쓴다. 팀원을 초대해 함께 고칠 수도 있다.",
+    signInWith: { github: "GitHub로 로그인", google: "Google로 로그인" },
     localFirst:
       "작업 내용은 언제나 이 브라우저에 먼저 저장된다. 서버에 닿지 않는 동안에도 그대로 쓰고, 연결되면 다시 맞춘다.",
     signedInAs: "{{name}}",
@@ -352,15 +352,14 @@ export const ko = {
     link: "초대 링크",
     copy: "복사",
     copied: "복사됨",
-    inviteHelp:
-      "링크는 7일 동안, 10명까지 쓸 수 있다. 받은 사람이 열고 GitHub로 로그인하면 팀에 들어온다.",
+    inviteHelp: "링크는 7일 동안, 10명까지 쓸 수 있다. 받은 사람이 열고 로그인하면 팀에 들어온다.",
     leave: "팀 나가기",
     leaveConfirm: "이 기기의 팀 문서 사본도 지운다.",
     leaveYes: "나가기",
     cancel: "취소",
     viewerNotice:
       "이 팀에서는 보기 권한이다. 여기서 고친 내용은 팀에 저장되지 않고, 다음 동기화 때 팀 내용으로 돌아간다.",
-    invitedSignIn: "팀 초대 링크로 들어왔다. GitHub로 로그인하면 팀에 들어간다.",
+    invitedSignIn: "팀 초대 링크로 들어왔다. 로그인하면 팀에 들어간다.",
     inviteInvalid: "초대 링크가 만료됐거나 더 쓸 수 없다. 팀 소유자에게 새 링크를 부탁한다.",
     dismiss: "닫기",
     errors: {
