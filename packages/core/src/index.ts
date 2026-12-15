@@ -76,6 +76,8 @@ export {
   addListItem,
   type PhaseDuration,
   removeListItem,
+  setActualSpend,
+  setPhaseDone,
   setPhaseDuration,
   setPhaseMonths,
   setRate,
@@ -89,6 +91,13 @@ export {
   parsePlanYaml,
   serializePlan,
 } from "./plan-file";
+export {
+  comparePlanProgress,
+  type PlanProgressReport,
+  type ProgressPhase,
+  type ProgressSpendRow,
+  type ProgressStatus,
+} from "./plan-progress";
 export {
   bundlePlan,
   type PlanBundle,

@@ -161,6 +161,18 @@ export interface Plan {
   fixedCosts?: { name: string; monthly: number }[];
   funding?: { name: string; amount: number; month: PlanMonth }[];
   notes?: string;
+  /** What actually happened, to compare with the plan. */
+  progress?: PlanProgress;
+}
+
+/** "YYYY-MM-DD" */
+export type PlanDate = string;
+
+export interface PlanProgress {
+  /** The day each finished phase really ended. */
+  phases?: { phase: string; done: PlanDate }[];
+  /** Money really spent in a month. */
+  spending?: { month: PlanMonth; amount: number }[];
 }
 
 export type DocumentKind = "role" | "org" | "process" | "plan";

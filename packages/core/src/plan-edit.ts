@@ -101,3 +101,28 @@ export function removeListItem<K extends ListKey>(plan: Plan, key: K, index: num
     ((plan[key] ?? []) as Item<K>[]).filter((_, i) => i !== index),
   );
 }
+
+/** Records the day a phase really finished, or clears it with undefined. */
+export function setPhaseDone(plan: Plan, phase: string, done: string | undefined): Plan {
+  const others = (plan.progress?.phases ?? []).filter((entry) => entry.phase !== phase);
+  const phases = done ? [...others, { phase, done }] : others;
+  return withProgress(plan, { ...plan.progress, phases });
+}
+
+/** Records what was really spent in a month, or clears it with undefined. */
+export function setActualSpend(plan: Plan, month: string, amount: number | undefined): Plan {
+  const others = (plan.progress?.spending ?? []).filter((entry) => entry.month !== month);
+  const spending =
+    amount === undefined
+      ? others
+      : [...others, { month, amount }].sort((a, b) => a.month.localeCompare(b.month));
+  return withProgress(plan, { ...plan.progress, spending });
+}
+
+function withProgress(plan: Plan, progress: NonNullable<Plan["progress"]>): Plan {
+  const tidy: NonNullable<Plan["progress"]> = {};
+  if (progress.phases?.length) tidy.phases = progress.phases;
+  if (progress.spending?.length) tidy.spending = progress.spending;
+  const { progress: _old, ...rest } = plan;
+  return tidy.phases || tidy.spending ? { ...rest, progress: tidy } : rest;
+}

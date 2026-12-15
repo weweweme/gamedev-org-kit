@@ -21,3 +21,10 @@ fixedCosts:
 funding:
   - { name: 개인 자금, amount: 40000000, month: 2027-01 }
   - { name: 지원사업, amount: 30000000, month: 2027-07 }
+# What actually happened so far: planning ran a week over, and spending to date.
+progress:
+  phases:
+    - { phase: milestone-planning, done: 2027-02-07 }
+  spending:
+    - { month: 2027-01, amount: 3400000 }
+    - { month: 2027-02, amount: 3150000 }
