@@ -6,6 +6,7 @@ import { startDraftSync } from "./drafts";
 import { importSharedFromLocation } from "./files";
 import { importSharedPlanFromLocation } from "./planFiles";
 import { startSyncTracking } from "./sync/syncStore";
+import { activeTeam } from "./workspace";
 import "./i18n";
 import "./index.css";
 
@@ -20,7 +21,8 @@ const importShared = async () => {
 void startDraftSync()
   .then(importShared)
   .then(() => {
-    startSyncTracking();
+    // The gist holds the user's own documents; a team's workspace syncs only with the team.
+    if (!activeTeam) startSyncTracking();
     return startCloud();
   });
 window.addEventListener("hashchange", () => void importShared());

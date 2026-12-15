@@ -4,6 +4,7 @@ import type { StoreApi, UseBoundStore } from "zustand";
 import { clearHistory, useDocs } from "./docStore";
 import { clearPlanHistory, usePlans } from "./planStore";
 import { clearProcessHistory, useProcessDocs } from "./processDocStore";
+import { perWorkspace } from "./workspace";
 
 /**
  * Browser autosave for user org charts (ADR 0001: IndexedDB is a cache, not the source of truth).
@@ -11,7 +12,8 @@ import { clearProcessHistory, useProcessDocs } from "./processDocStore";
  * Every call is wrapped: storage can be unavailable (private mode, blocked, quota).
  */
 
-const DB_NAME = "gamedev-org-kit";
+/** Each workspace (own, or a team's) has its own database. */
+const DB_NAME = perWorkspace("gamedev-org-kit", "--");
 const STORE = "drafts";
 const PROCESS_STORE = "processDrafts";
 const PLAN_STORE = "planDrafts";
