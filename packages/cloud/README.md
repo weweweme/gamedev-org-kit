@@ -41,7 +41,16 @@
 
 ## 스키마를 바꿀 때
 
-`supabase/migrations/`에 새 파일을 추가하고, Supabase **SQL Editor**에서 **그 파일만** 실행한다. 이미 실행한 파일은 다시 돌리지 않는다. 테스트(`test/`)도 같이 고친다.
+`supabase/migrations/`에 새 파일을 추가하고 테스트(`test/`)도 같이 고친다. main에 머지되면 `.github/workflows/migrate.yml`이 아직 실행되지 않은 파일만 Supabase에 실행한다. Actions 탭에서 손으로 돌릴 수도 있다.
+
+필요한 저장소 설정:
+
+- Secrets: `SUPABASE_ACCESS_TOKEN`(Supabase 계정 → Access Tokens), `SUPABASE_DB_PASSWORD`(DB 비밀번호)
+- Variables: `VITE_SUPABASE_URL`(여기서 프로젝트 ID를 꺼낸다)
+
+토큰 권한은 Project settings 읽기, Migrations 읽기·쓰기, Connection pooling 읽기, Database config 읽기면 된다.
+
+SQL Editor에서 손으로 실행한 파일이 있으면 `supabase/applied-by-hand.txt`에 버전 번호를 적는다. 그래야 자동 실행이 같은 파일을 다시 돌리지 않는다.
 
 ## 쉬는 프로젝트 깨우기
 

@@ -1,0 +1,5 @@
+# Migrations that were run by hand in the Supabase SQL Editor before migrations were automated.
+# The migrate workflow marks these as applied so it does not run them a second time.
+# Add a line here only if you run a migration by hand again.
+20261214000000
+20261215000000

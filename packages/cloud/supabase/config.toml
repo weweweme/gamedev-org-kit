@@ -1,0 +1,3 @@
+# Minimal Supabase CLI config: the CLI needs this file to link the project and push migrations
+# (.github/workflows/migrate.yml). Local development settings are left at their defaults.
+project_id = "gamedev-org-kit"
