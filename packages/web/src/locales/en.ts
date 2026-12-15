@@ -372,6 +372,13 @@ export const en: Translation = {
       other: "Could not make the change. Check your permission and connection.",
     },
   },
+  pwa: {
+    offlineReady: "Ready to open without an internet connection.",
+    needRefresh: "A new version is available. Your work is saved in this browser.",
+    reload: "Reload",
+    later: "Later",
+    close: "Close",
+  },
   progress: {
     view: "Show",
     views: { plan: "Plan", progress: "Progress" },
@@ -419,13 +426,6 @@ export const en: Translation = {
       month: "Month",
       actualOf: "Actual spending in {{month}}",
     },
-  },
-  pwa: {
-    offlineReady: "Ready to open without an internet connection.",
-    needRefresh: "A new version is available. Your work is saved in this browser.",
-    reload: "Reload",
-    later: "Later",
-    close: "Close",
   },
   common: {
     team: "Team",

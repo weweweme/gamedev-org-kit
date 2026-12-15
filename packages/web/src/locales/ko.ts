@@ -369,6 +369,13 @@ export const ko = {
       other: "변경하지 못했다. 권한이 있는지, 인터넷이 연결됐는지 확인한다.",
     },
   },
+  pwa: {
+    offlineReady: "이제 인터넷 없이도 열 수 있어요.",
+    needRefresh: "새 버전이 있어요. 작업 중인 내용은 브라우저에 저장돼 있어요.",
+    reload: "새로고침",
+    later: "나중에",
+    close: "닫기",
+  },
   progress: {
     view: "결과 보기",
     views: { plan: "계획", progress: "진행 상황" },
@@ -410,13 +417,6 @@ export const ko = {
       month: "월",
       actualOf: "{{month}} 실제 지출",
     },
-  },
-  pwa: {
-    offlineReady: "이제 인터넷 없이도 열 수 있어요.",
-    needRefresh: "새 버전이 있어요. 작업 중인 내용은 브라우저에 저장돼 있어요.",
-    reload: "새로고침",
-    later: "나중에",
-    close: "닫기",
   },
   common: {
     team: "팀",
