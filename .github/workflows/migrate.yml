@@ -45,12 +45,13 @@ jobs:
       - uses: supabase/setup-cli@v1
         if: steps.settings.outputs.ready == 'true'
         with:
-          version: latest
+          # Pinned: CLI flags change between major versions (3.x targets the local DB by default).
+          version: 3.6.0
 
       - name: Link the project
         if: steps.settings.outputs.ready == 'true'
         working-directory: packages/cloud
-        run: supabase link --project-ref "${{ steps.settings.outputs.ref }}" --password "$SUPABASE_DB_PASSWORD"
+        run: supabase link --project-ref "${{ steps.settings.outputs.ref }}"
 
       - name: Mark migrations run by hand as applied
         if: steps.settings.outputs.ready == 'true'
@@ -58,12 +59,12 @@ jobs:
         run: |
           versions=$(grep -E '^[0-9]+$' supabase/applied-by-hand.txt | tr '\n' ' ')
           if [ -n "$versions" ]; then
-            supabase migration repair --status applied $versions --password "$SUPABASE_DB_PASSWORD"
+            supabase migration repair --status applied $versions --remote --password "$SUPABASE_DB_PASSWORD"
           fi
 
       - name: Apply new migrations
         if: steps.settings.outputs.ready == 'true'
         working-directory: packages/cloud
         run: |
-          supabase db push --password "$SUPABASE_DB_PASSWORD"
-          supabase migration list --password "$SUPABASE_DB_PASSWORD"
+          supabase db push --remote --password "$SUPABASE_DB_PASSWORD"
+          supabase migration list --remote --password "$SUPABASE_DB_PASSWORD"
