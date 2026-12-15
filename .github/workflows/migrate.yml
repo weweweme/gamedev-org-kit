@@ -53,18 +53,19 @@ jobs:
         working-directory: packages/cloud
         run: supabase link --project-ref "${{ steps.settings.outputs.ref }}"
 
+      # CI cannot answer the CLI's confirmation prompts; merging to main is the confirmation.
       - name: Mark migrations run by hand as applied
         if: steps.settings.outputs.ready == 'true'
         working-directory: packages/cloud
         run: |
           versions=$(grep -E '^[0-9]+$' supabase/applied-by-hand.txt | tr '\n' ' ')
           if [ -n "$versions" ]; then
-            supabase migration repair --status applied $versions --remote --password "$SUPABASE_DB_PASSWORD"
+            supabase migration repair --status applied $versions --remote --yes --password "$SUPABASE_DB_PASSWORD"
           fi
 
       - name: Apply new migrations
         if: steps.settings.outputs.ready == 'true'
         working-directory: packages/cloud
         run: |
-          supabase db push --remote --password "$SUPABASE_DB_PASSWORD"
+          supabase db push --remote --yes --password "$SUPABASE_DB_PASSWORD"
           supabase migration list --remote --password "$SUPABASE_DB_PASSWORD"
