@@ -372,6 +372,34 @@ export const en: Translation = {
       other: "Could not make the change. Check your permission and connection.",
     },
   },
+  history: {
+    open: "History",
+    title: "{{name}} history",
+    explain:
+      "Saves by one person within 10 minutes are one line. Each document keeps its latest 50. Restoring puts that version in place of the current one and saves it like any edit.",
+    me: "you",
+    deleted: "deleted",
+    current: "current",
+    restore: "Restore",
+    restoreOne: "Restore {{name}} to v{{version}}",
+    restored: "Restored {{name}} to that version. It will be saved to the team shortly.",
+    empty: "No history yet.",
+  },
+  importOwn: {
+    open: "Copy from my workspace",
+    title: "Copy documents from my workspace to {{team}}",
+    explain:
+      "Makes copies of the chosen documents in this team. The originals stay in your workspace.",
+    empty: "Your workspace has no saved documents.",
+    submit_one: "Copy {{count}}",
+    submit_other: "Copy {{count}}",
+    done_one: "Copied {{count}}. It will be saved to the team shortly.",
+    done_other: "Copied {{count}}. They will be saved to the team shortly.",
+  },
+  presence: {
+    label: "Here now",
+    on: "{{name}} is on {{tab}}",
+  },
   pwa: {
     offlineReady: "Ready to open without an internet connection.",
     needRefresh: "A new version is available. Your work is saved in this browser.",

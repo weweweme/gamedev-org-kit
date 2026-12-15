@@ -129,6 +129,8 @@ test.describe("teams", () => {
     await signIn(bob);
     const bobAccount = await accountPanel(bob);
     await bobAccount.getByLabel("작업 공간").selectOption({ label: "스튜디오 · 보기" });
+    // Switching reloads the app: wait for the team's workspace before opening the panel.
+    await expect(bob.getByRole("button", { name: /동기화.*스튜디오/ })).toBeVisible();
     const bobPanel = await accountPanel(bob);
     await expect(bobPanel).toContainText("보기 권한이다");
     await bob.keyboard.press("Escape");

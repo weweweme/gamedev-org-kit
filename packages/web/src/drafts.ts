@@ -63,6 +63,34 @@ async function loadAll<T>(store: string, guard: (value: unknown) => value is T):
 
 export const loadDrafts = () => loadAll(STORE, looksLikeOrg);
 
+export interface WorkspaceDocs {
+  orgs: Org[];
+  processes: Process[];
+  plans: Plan[];
+}
+
+/** The documents saved in the user's own workspace, read from another workspace (to copy them). */
+export async function readOwnWorkspace(): Promise<WorkspaceDocs> {
+  const empty: WorkspaceDocs = { orgs: [], processes: [], plans: [] };
+  try {
+    // Open without a version: never create or upgrade the own database from a team's workspace.
+    const own = await openDB("gamedev-org-kit");
+    try {
+      const read = async <T>(store: string, guard: (value: unknown) => value is T) =>
+        own.objectStoreNames.contains(store) ? (await own.getAll(store)).filter(guard) : [];
+      return {
+        orgs: await read(STORE, looksLikeOrg),
+        processes: await read(PROCESS_STORE, looksLikeProcess),
+        plans: await read(PLAN_STORE, looksLikePlan),
+      };
+    } finally {
+      own.close();
+    }
+  } catch {
+    return empty;
+  }
+}
+
 async function saveDraft(store: string, value: { id: string }) {
   try {
     await (await db()).put(store, value);

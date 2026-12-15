@@ -219,3 +219,69 @@ describe("member list", () => {
     expect(await t.as(dave, () => t.rows("select * from team_members_of($1)", [team]))).toEqual([]);
   });
 });
+
+describe("document history", () => {
+  const history = (who: string, team: string) =>
+    t.as(who, () =>
+      t.rows<{ version: number; changed_by: string; deleted: boolean }>(
+        "select version, changed_by, deleted from document_history where team_id = $1 order by changed_at desc, id desc",
+        [team],
+      ),
+    );
+
+  it("folds quick saves by one person, keeps others apart, and is for members only", async () => {
+    const team =
+      (await t.as(alice, () => t.one<{ id: string }>("select create_team('Studio') as id")))?.id ??
+      "";
+    await t.db.query(
+      "insert into team_members (team_id, user_id, role) values ($1, $2, 'editor')",
+      [team, bob],
+    );
+    await t.as(alice, () => save(team, "p", { a: 1 }, null));
+    await t.as(alice, () => save(team, "p", { a: 2 }, 1));
+    expect(await history(alice, team)).toEqual([{ version: 2, changed_by: alice, deleted: false }]);
+
+    await t.as(bob, () => save(team, "p", { a: 3 }, 2));
+    expect((await history(alice, team)).map((h) => [h.version, h.changed_by])).toEqual([
+      [3, bob],
+      [2, alice],
+    ]);
+
+    // Ten minutes later the same person starts a new entry.
+    await t.db.query("update document_history set changed_at = changed_at - interval '11 minutes'");
+    await t.as(bob, () => save(team, "p", { a: 4 }, 3));
+    expect((await history(bob, team)).map((h) => h.version)).toEqual([4, 3, 2]);
+
+    // A deletion is its own entry.
+    await t.as(bob, () => t.one("select delete_document($1, 'plan', 'p', 4)", [team]));
+    expect((await history(bob, team))[0]).toMatchObject({ version: 5, deleted: true });
+
+    // Outsiders see nothing, and nobody writes history directly.
+    const carol = await t.signUp("carol@example.com");
+    expect(await history(carol, team)).toEqual([]);
+    await expect(
+      t.as(alice, () =>
+        t.rows(
+          "insert into document_history (team_id, kind, slug, version, content, deleted, changed_at) values ($1, 'plan', 'x', 1, '{}', false, now())",
+          [team],
+        ),
+      ),
+    ).rejects.toThrow("permission denied");
+  });
+
+  it("keeps the 50 newest entries of a document", async () => {
+    await t.db.query(
+      "insert into team_members (team_id, user_id, role) values ($1, $2, 'editor')",
+      [aliceTeam, bob],
+    );
+    let version: number | null = null;
+    for (let i = 0; i < 56; i++) {
+      // Alternate people so no save is folded into the one before.
+      const who = i % 2 ? bob : alice;
+      version = (await t.as(who, () => save(aliceTeam, "long", { i }, version)))?.v ?? null;
+    }
+    const rows = await history(alice, aliceTeam);
+    expect(rows).toHaveLength(50);
+    expect(rows[0]?.version).toBe(56);
+  });
+});
