@@ -1,0 +1,38 @@
+# @gamedev-org-kit/cloud
+
+계정, 팀, 공동 편집을 위한 Supabase 스키마다. 설계 배경은 [결정 0007](../../docs/decisions/0007-accounts-and-collaboration.md)에 있다.
+
+- `supabase/migrations/`: 테이블, 행 단위 권한(RLS), 저장·삭제·초대 함수
+- `test/`: PGlite(브라우저·Node용 Postgres)에 마이그레이션을 올려 권한 규칙을 검사하는 테스트. Supabase 없이 `pnpm --filter @gamedev-org-kit/cloud test`로 돌린다.
+
+## 구조
+
+| 테이블         | 내용                                                                             |
+| -------------- | -------------------------------------------------------------------------------- |
+| `teams`        | 팀. 가입하면 개인 팀(`personal = true`)이 하나 생긴다.                           |
+| `team_members` | 팀원과 역할(`owner` / `editor` / `viewer`). 마지막 owner는 나갈 수 없다.         |
+| `team_invites` | 초대 코드. owner만 만들고, 기본 7일·10회까지 쓸 수 있다.                         |
+| `documents`    | 조직도·프로세스·계획(JSON)과 버전 번호. 삭제는 `deleted = true`인 묘비로 남긴다. |
+
+| 함수                                                         | 하는 일                                                                                    |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| `save_document(team, kind, slug, content, expected_version)` | 마지막으로 본 버전과 같을 때만 저장하고 새 버전 번호를 돌려준다. 다르면 `conflict`를 낸다. |
+| `delete_document(team, kind, slug, expected_version)`        | 같은 방식으로 묘비를 남긴다.                                                               |
+| `create_team(name)`                                          | 팀을 만들고 만든 사람을 owner로 넣는다.                                                    |
+| `accept_invite(code, name)`                                  | 초대 코드로 팀에 들어간다.                                                                 |
+
+문서는 함수로만 쓸 수 있다. 테이블에 직접 insert·update하는 권한은 주지 않았다.
+
+## Supabase 프로젝트 준비 (저장소 관리자)
+
+1. [supabase.com](https://supabase.com)에서 프로젝트를 만든다. 무료 플랜으로 시작할 수 있다.
+2. **SQL Editor**에서 `supabase/migrations/` 안의 파일을 이름 순서대로 실행한다. Supabase CLI를 쓰면 `supabase db push`로 실행할 수 있다.
+3. **Authentication → Providers**에서 GitHub와 Google을 켠다. 각 서비스에서 OAuth 앱을 만들고 콜백 주소를 Supabase가 알려 주는 값으로 넣는다.
+4. **Authentication → URL Configuration**에 사이트 주소를 넣는다. 예: `https://weweweme.github.io/gamedev-org-kit/`. 로컬 개발 주소 `http://localhost:5173`도 추가한다.
+5. **Project Settings → API**에서 Project URL과 `anon` public key를 복사해 저장소의 GitHub Actions 변수로 넣는다.
+   - `VITE_SUPABASE_URL`
+   - `VITE_SUPABASE_ANON_KEY`
+
+   `anon` 키는 브라우저에 공개되는 키라 비밀이 아니다. 보안은 RLS가 맡는다. `service_role` 키는 절대 넣지 않는다.
+
+두 값이 없으면 앱은 지금처럼 계정 없이 동작하고, 로그인 메뉴도 나타나지 않는다.
