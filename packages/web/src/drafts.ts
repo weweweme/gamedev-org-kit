@@ -77,6 +77,13 @@ async function deleteDraft(store: string, id: string) {
   }
 }
 
+const flushers: (() => Promise<void>)[] = [];
+
+/** Writes any change still waiting in the pause below, e.g. before leaving the page. */
+export async function flushDrafts(): Promise<void> {
+  await Promise.all(flushers.map((flush) => flush()));
+}
+
 /** Writes changed and removed docs to IndexedDB, batched after a short pause. */
 function syncStore<T extends { id: string }>(
   store: string,
@@ -84,17 +91,25 @@ function syncStore<T extends { id: string }>(
 ) {
   let pending: ReturnType<typeof setTimeout> | undefined;
   let lastSaved = docsStore.getState().docs;
-  docsStore.subscribe(({ docs }) => {
+  const write = async () => {
     clearTimeout(pending);
-    pending = setTimeout(() => {
-      for (const [id, doc] of Object.entries(docs)) {
-        if (lastSaved[id] !== doc) void saveDraft(store, doc);
-      }
-      for (const id of Object.keys(lastSaved)) {
-        if (!(id in docs)) void deleteDraft(store, id);
-      }
-      lastSaved = docs;
-    }, 400);
+    pending = undefined;
+    const { docs } = docsStore.getState();
+    const before = lastSaved;
+    lastSaved = docs;
+    const writes: Promise<void>[] = [];
+    for (const [id, doc] of Object.entries(docs)) {
+      if (before[id] !== doc) writes.push(saveDraft(store, doc));
+    }
+    for (const id of Object.keys(before)) {
+      if (!(id in docs)) writes.push(deleteDraft(store, id));
+    }
+    await Promise.all(writes);
+  };
+  flushers.push(() => (pending ? write() : Promise.resolve()));
+  docsStore.subscribe(() => {
+    clearTimeout(pending);
+    pending = setTimeout(() => void write(), 400);
   });
 }
 
@@ -127,4 +142,6 @@ export async function startDraftSync(): Promise<void> {
   syncStore(STORE, useDocs);
   syncStore(PROCESS_STORE, useProcessDocs);
   syncStore(PLAN_STORE, usePlans);
+  // Leaving the page within the pause would otherwise drop the last edit.
+  window.addEventListener("pagehide", () => void flushDrafts());
 }

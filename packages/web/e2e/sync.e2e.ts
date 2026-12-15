@@ -70,7 +70,10 @@ function fakeGitHub() {
 
 async function connect(page: Page) {
   await page.getByRole("button", { name: "동기화" }).click();
-  const panel = page.getByRole("region", { name: "기기 간 동기화 (GitHub Gist)" });
+  const panel = page.getByRole("region", { name: "동기화", exact: true });
+  // With an account server in the build, the gist part starts folded under the account part.
+  if (!(await panel.getByLabel("GitHub 토큰").isVisible()))
+    await panel.getByText("기기 간 동기화 (GitHub Gist)").click();
   await panel.getByLabel("GitHub 토큰").fill("ghp_test");
   await panel.getByRole("button", { name: "연결" }).click();
   await expect(panel.getByRole("status")).toContainText("마지막 동기화");
@@ -118,13 +121,11 @@ test("syncs a plan to a private gist and opens it on another device", async ({ p
   await other.getByLabel("계획 이름").fill("다른 기기에서 고친 계획");
   await other.getByRole("button", { name: "동기화" }).click();
   await other.getByRole("button", { name: "지금 동기화" }).click();
-  const otherPanel = other.getByRole("region", { name: "기기 간 동기화 (GitHub Gist)" });
+  const otherPanel = other.getByRole("region", { name: "동기화", exact: true });
   await expect(otherPanel).toContainText("올림 1");
 
   await page.getByRole("button", { name: "지금 동기화" }).click();
-  await expect(page.getByRole("region", { name: "기기 간 동기화 (GitHub Gist)" })).toContainText(
-    "받음 1",
-  );
+  await expect(page.getByRole("region", { name: "동기화", exact: true })).toContainText("받음 1");
   await expect(page.getByLabel("계획", { exact: true }).locator("option:checked")).toHaveText(
     "다른 기기에서 고친 계획",
   );
@@ -137,6 +138,7 @@ test("explains a rejected token", async ({ page }) => {
   await github.install(page);
   await openApp(page);
   await page.getByRole("button", { name: "동기화" }).click();
+  await page.getByText("기기 간 동기화 (GitHub Gist)").click();
   await page.getByLabel("GitHub 토큰").fill("ghp_wrong");
   await page.getByRole("button", { name: "연결" }).click();
   await expect(page.getByRole("status")).toContainText("토큰이 맞지 않거나");

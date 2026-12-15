@@ -32,6 +32,9 @@ jobs:
       - run: pnpm --filter @gamedev-org-kit/web build
         env:
           GITHUB_PAGES: "true"
+          # The account server; without these the site runs without accounts.
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
 
       - uses: actions/upload-pages-artifact@v3
         with:
