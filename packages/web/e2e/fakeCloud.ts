@@ -44,9 +44,10 @@ export function fakeCloud() {
   const teams = new Map<string, FakeTeam>();
   const invites = new Map<string, { team: string; role: Role }>();
   const saves: string[] = [];
+  let down = false;
+
   /** The provider of each sign-in started (github, google). */
   const providers: string[] = [];
-  let down = false;
 
   const addTeam = (name: string, owner: string, personal: boolean) => {
     const team: FakeTeam = {
@@ -203,8 +204,8 @@ export function fakeCloud() {
     personal,
     teams,
     saves,
-    providers,
     install,
+    providers,
     teamNamed: (name: string) => [...teams.values()].find((team) => team.name === name),
     setDown: (value: boolean) => {
       down = value;
