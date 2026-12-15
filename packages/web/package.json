@@ -16,6 +16,7 @@
   "dependencies": {
     "@gamedev-org-kit/core": "workspace:*",
     "@gamedev-org-kit/schema": "workspace:*",
+    "@supabase/supabase-js": "^2.120.0",
     "@xyflow/react": "^13.0.3",
     "browser-fs-access": "^0.39.0",
     "elkjs": "^0.12.2",

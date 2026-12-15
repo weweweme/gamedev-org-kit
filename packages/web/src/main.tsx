@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
+import { startCloud } from "./cloud/cloudStore";
 import { startDraftSync } from "./drafts";
 import { importSharedFromLocation } from "./files";
 import { importSharedPlanFromLocation } from "./planFiles";
@@ -18,7 +19,10 @@ const importShared = async () => {
 };
 void startDraftSync()
   .then(importShared)
-  .then(() => startSyncTracking());
+  .then(() => {
+    startSyncTracking();
+    return startCloud();
+  });
 window.addEventListener("hashchange", () => void importShared());
 
 createRoot(root).render(

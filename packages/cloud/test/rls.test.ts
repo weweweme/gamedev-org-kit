@@ -170,3 +170,17 @@ describe("teams and invites", () => {
     });
   });
 });
+
+describe("keepalive", () => {
+  it("answers anyone, even signed out, without showing any document", async () => {
+    await t.db.exec("set role anon");
+    try {
+      expect((await t.one<{ k: boolean }>("select keepalive() as k"))?.k).toBe(false);
+      await expect(t.rows("select * from documents")).rejects.toThrow("permission denied");
+    } finally {
+      await t.db.exec("reset role");
+    }
+    await t.as(alice, () => save(aliceTeam, "p", { a: 1 }, null));
+    expect((await t.one<{ k: boolean }>("select keepalive() as k"))?.k).toBe(true);
+  });
+});

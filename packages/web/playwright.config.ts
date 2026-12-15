@@ -5,6 +5,7 @@ import { defineConfig, devices } from "@playwright/test";
  * Locally, set CHROME_PATH to use an installed Chrome instead of Playwright's download.
  */
 const PORT = 4173;
+export const CLOUD_URL = "https://e2e.supabase.test";
 
 export default defineConfig({
   testDir: "e2e",
@@ -39,5 +40,10 @@ export default defineConfig({
     port: PORT,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    // A fake account server address, so the account UI is built in; cloud.e2e.ts answers for it.
+    env: {
+      VITE_SUPABASE_URL: CLOUD_URL,
+      VITE_SUPABASE_ANON_KEY: "e2e-public-key",
+    },
   },
 });

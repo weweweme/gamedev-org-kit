@@ -311,6 +311,23 @@ export const en: Translation = {
       other: "Sync failed. Try again in a moment.",
     },
   },
+  cloud: {
+    title: "Sync with an account",
+    explain:
+      "Sign in with GitHub to keep your charts, processes, and plans in your account, the same on every device. Later you can invite teammates to edit them with you.",
+    signIn: "Sign in with GitHub",
+    localFirst:
+      "Your work is always saved in this browser first. It keeps working while the server is out of reach and catches up once it is back.",
+    signedInAs: "{{name}}",
+    signOut: "Sign out",
+    auto: "Syncs a few seconds after you edit, right away when another device saves, and when you come back to the window.",
+    errors: {
+      unreachable:
+        "Could not reach the server. You may be offline, or the server may be paused. Your work stays in this browser and is merged once it is reachable.",
+      forbidden: "Your sign-in has expired or lacks permission. Sign out and sign in again.",
+      other: "Sync failed. Try again in a moment.",
+    },
+  },
   pwa: {
     offlineReady: "Ready to open without an internet connection.",
     needRefresh: "A new version is available. Your work is saved in this browser.",
