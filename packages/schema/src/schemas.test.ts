@@ -74,3 +74,34 @@ describe("org schema custom roles", () => {
     ).not.toEqual([]);
   });
 });
+
+describe("plan progress", () => {
+  const plan = {
+    schemaVersion: 1,
+    id: "p",
+    name: { ko: "p" },
+    org: "solo",
+    process: "milestone",
+    start: "2027-01",
+    phases: [{ phase: "a", months: 1 }],
+  };
+  it("accepts finished phases and monthly spending", () => {
+    expect(
+      validate("plan", {
+        ...plan,
+        progress: {
+          phases: [{ phase: "a", done: "2027-02-03" }],
+          spending: [{ month: "2027-01", amount: 1000 }],
+        },
+      }),
+    ).toEqual([]);
+  });
+  it.each([
+    ["a date without a day", { phases: [{ phase: "a", done: "2027-02" }] }],
+    ["a month out of range", { spending: [{ month: "2027-13", amount: 1 }] }],
+    ["a negative amount", { spending: [{ month: "2027-01", amount: -1 }] }],
+    ["an unknown field", { forecast: "late" }],
+  ])("rejects %s", (_label, progress) => {
+    expect(validate("plan", { ...plan, progress })).not.toEqual([]);
+  });
+});

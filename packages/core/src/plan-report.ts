@@ -22,9 +22,13 @@ export function stripPlanCosts(plan: Plan): Plan {
     contracts: _contracts,
     fixedCosts: _fixedCosts,
     funding: _funding,
+    progress,
     ...schedule
   } = plan;
-  return schedule;
+  // Finish dates are schedule; actual spending is money and goes with the costs.
+  return progress?.phases?.length
+    ? { ...schedule, progress: { phases: progress.phases } }
+    : schedule;
 }
 
 export const planHasCosts = (plan: Plan) =>
@@ -33,7 +37,8 @@ export const planHasCosts = (plan: Plan) =>
       plan.nodeRates?.length ||
       plan.contracts?.length ||
       plan.fixedCosts?.length ||
-      plan.funding?.length,
+      plan.funding?.length ||
+      plan.progress?.spending?.length,
   );
 
 /** Bundle for a share link. Own charts travel without people; costs only when asked. */

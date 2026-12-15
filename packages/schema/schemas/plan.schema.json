@@ -105,10 +105,44 @@
         "additionalProperties": false
       }
     },
-    "notes": { "type": "string" }
+    "notes": { "type": "string" },
+    "progress": {
+      "description": "What actually happened, to compare with the plan: when phases really finished and what was really spent.",
+      "type": "object",
+      "properties": {
+        "phases": {
+          "description": "The day each finished phase really ended.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["phase", "done"],
+            "properties": {
+              "phase": { "$ref": "common.schema.json#/$defs/id" },
+              "done": { "$ref": "#/$defs/date" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "spending": {
+          "description": "Money really spent in a month (salaries, contracts and costs together).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["month", "amount"],
+            "properties": {
+              "month": { "$ref": "#/$defs/month" },
+              "amount": { "$ref": "#/$defs/amount" }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
   },
   "additionalProperties": false,
   "$defs": {
+    "date": { "type": "string", "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$" },
     "month": { "type": "string", "pattern": "^\\d{4}-(0[1-9]|1[0-2])$" },
     "amount": { "type": "integer", "minimum": 0 },
     "roleRate": {

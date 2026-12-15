@@ -21,6 +21,7 @@ import { DraftForm } from "./DraftForm";
 import { PLAN_RESULTS_ID, PlanActions } from "./PlanActions";
 import { BalanceChart, SpendChart } from "./PlanCharts";
 import { OrgSelect, PlanInputs, ProcessSelect } from "./PlanInputs";
+import { PlanProgress } from "./PlanProgress";
 import { HiringTable, MonthTable, PhaseCostTable, PlanIssues, PlanTiles } from "./PlanSummary";
 import { usePlanSources } from "./resolve";
 
@@ -146,6 +147,7 @@ export function PlanView() {
   const remove = usePlans((s) => s.remove);
   const plan = useCurrentPlan();
   const [creating, setCreating] = useState(false);
+  const [resultView, setResultView] = useState<"plan" | "progress">("plan");
   const [comparing, setComparing] = useState(false);
   const put = usePlans((s) => s.put);
   const canUndo = useCanUndoPlan();
@@ -240,15 +242,35 @@ export function PlanView() {
             </p>
           ) : result?.months.length ? (
             <>
-              <PlanTiles result={result} />
-              <PlanIssues issues={result.issues} org={org} process={process} roles={roles} />
-              <BalanceChart result={result} process={process} />
-              <SpendChart result={result} process={process} />
-              <div className="grid gap-4 2xl:grid-cols-2">
-                <PhaseCostTable result={result} process={process} />
-                <HiringTable result={result} org={org} roles={roles} />
-              </div>
-              <MonthTable result={result} />
+              <fieldset className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 text-sm">
+                <legend className="sr-only">{t("progress.view")}</legend>
+                {(["plan", "progress"] as const).map((view) => (
+                  <button
+                    key={view}
+                    type="button"
+                    aria-pressed={resultView === view}
+                    onClick={() => setResultView(view)}
+                    className={`rounded-md px-3 py-1 ${resultView === view ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"}`}
+                  >
+                    {t(`progress.views.${view}`)}
+                  </button>
+                ))}
+              </fieldset>
+              {resultView === "progress" ? (
+                <PlanProgress plan={plan} process={process} result={result} />
+              ) : (
+                <>
+                  <PlanTiles result={result} />
+                  <PlanIssues issues={result.issues} org={org} process={process} roles={roles} />
+                  <BalanceChart result={result} process={process} />
+                  <SpendChart result={result} process={process} />
+                  <div className="grid gap-4 2xl:grid-cols-2">
+                    <PhaseCostTable result={result} process={process} />
+                    <HiringTable result={result} org={org} roles={roles} />
+                  </div>
+                  <MonthTable result={result} />
+                </>
+              )}
             </>
           ) : (
             <p className="rounded-xl border border-slate-200 bg-white px-4 py-6 text-center text-sm text-slate-500">

@@ -7,7 +7,7 @@ import { phaseLengthLabel, phaseSpan } from "./PhaseDurationField";
 import { SPEND_PARTS } from "./PlanCharts";
 import { nodeName } from "./resolve";
 
-function Tile({
+export function Tile({
   label,
   value,
   sub,
@@ -16,7 +16,7 @@ function Tile({
   label: string;
   value: string;
   sub?: ReactNode;
-  tone?: "bad" | "good";
+  tone?: "bad" | "good" | undefined;
 }) {
   return (
     <div className="rounded-xl border border-slate-200 bg-white px-4 py-3">
