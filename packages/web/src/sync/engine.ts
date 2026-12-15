@@ -139,9 +139,11 @@ export async function syncWith(
   remote: Remote,
   base: SyncState,
   updated: Record<SyncKey, number>,
+  options: { readOnly?: boolean } = {},
 ): Promise<SyncResult> {
   const snapshot = await remote.read();
   const remoteState = snapshot.state;
+  if (options.readOnly) return mirror(snapshot, updated);
 
   const docs = localDocs();
   const local: SyncState = {};
@@ -218,4 +220,43 @@ export async function syncWith(
 
   if (puts.size || deletes.length) await remote.write(puts, deletes, next);
   return { base: next, updated: nextUpdated, summary };
+}
+
+/** Read only (a viewer of a team): make this browser hold exactly what the remote holds. */
+function mirror(snapshot: RemoteSnapshot, updated: Record<SyncKey, number>): SyncResult {
+  const summary: SyncSummary = { pushed: 0, pulled: 0, deleted: 0, conflicts: 0 };
+  const nextUpdated = { ...updated };
+  const docs = localDocs();
+  let pulledAny = false;
+  applying = true;
+  try {
+    for (const [key, state] of Object.entries(snapshot.state) as [SyncKey, SyncState[SyncKey]][]) {
+      const theirs = snapshot.docs.get(key);
+      const mine = docs.get(key);
+      if (!state?.hash || !validDoc(splitSyncKey(key).kind, theirs)) continue;
+      if (!mine || contentHash(mine) !== state.hash) {
+        putDoc(key, theirs);
+        nextUpdated[key] = state.updatedAt;
+        summary.pulled++;
+        pulledAny = true;
+      }
+    }
+    for (const key of docs.keys()) {
+      if (!snapshot.state[key]?.hash) {
+        removeDoc(key);
+        delete nextUpdated[key];
+        summary.deleted++;
+      }
+    }
+  } finally {
+    applying = false;
+  }
+  if (pulledAny || summary.deleted) {
+    clearHistory();
+    clearProcessHistory();
+    clearPlanHistory();
+    const plans = usePlans.getState();
+    if (!plans.planId || !plans.docs[plans.planId]) plans.open(Object.keys(plans.docs)[0]);
+  }
+  return { base: { ...snapshot.state }, updated: nextUpdated, summary };
 }

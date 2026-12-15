@@ -184,3 +184,38 @@ describe("keepalive", () => {
     expect((await t.one<{ k: boolean }>("select keepalive() as k"))?.k).toBe(true);
   });
 });
+
+describe("member list", () => {
+  it("shows names to members only, preferring the name given when joining", async () => {
+    const carol = await t.signUp("carol@example.com", { user_name: "carol-gh" });
+    const team =
+      (await t.as(alice, () => t.one<{ id: string }>("select create_team('Studio') as id")))?.id ??
+      "";
+    const code =
+      (
+        await t.as(alice, () =>
+          t.one<{ code: string }>(
+            "insert into team_invites (team_id, role, created_by) values ($1, 'editor', $2) returning code",
+            [team, alice],
+          ),
+        )
+      )?.code ?? "";
+    await t.as(bob, () => t.one("select accept_invite($1, 'Bobby')", [code]));
+    await t.as(carol, () => t.one("select accept_invite($1)", [code]));
+
+    const list = await t.as(bob, () =>
+      t.rows<{ role: string; display_name: string | null }>(
+        "select role, display_name from team_members_of($1)",
+        [team],
+      ),
+    );
+    expect(list.map((m) => [m.role, m.display_name])).toEqual([
+      ["owner", null],
+      ["editor", "Bobby"],
+      ["editor", "carol-gh"],
+    ]);
+    // Not a member: nothing, and no error that would confirm the team exists.
+    const dave = await t.signUp("dave@example.com");
+    expect(await t.as(dave, () => t.rows("select * from team_members_of($1)", [team]))).toEqual([]);
+  });
+});

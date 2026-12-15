@@ -12,7 +12,7 @@ export async function freshDb() {
     create role authenticated nologin;
     create role anon nologin;
     create schema auth;
-    create table auth.users (id uuid primary key, email text);
+    create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb);
     create function auth.uid() returns uuid language sql stable as $$
       select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
     $$;
@@ -24,9 +24,13 @@ export async function freshDb() {
   for (const file of readdirSync(dir).sort()) await db.exec(readFileSync(join(dir, file), "utf8"));
 
   /** Signs a user up (the personal-team trigger runs) and returns their id. */
-  const signUp = async (email: string) => {
+  const signUp = async (email: string, meta: Record<string, string> = {}) => {
     const id = crypto.randomUUID();
-    await db.query("insert into auth.users (id, email) values ($1, $2)", [id, email]);
+    await db.query("insert into auth.users (id, email, raw_user_meta_data) values ($1, $2, $3)", [
+      id,
+      email,
+      meta,
+    ]);
     return id;
   };
 

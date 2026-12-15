@@ -3,26 +3,44 @@ import type { RealtimeChannel, SupabaseClient, User } from "@supabase/supabase-j
 import { create } from "zustand";
 import { flushDrafts } from "../drafts";
 import { onLocalChange, type SyncSummary, syncWith } from "../sync/engine";
+import { activeTeam, dropWorkspace, perWorkspace, switchWorkspace } from "../workspace";
 import { cloudClient } from "./client";
 import { cloudConfigured } from "./config";
 import { CloudError, type CloudErrorKind, cloudError, teamRemote } from "./remote";
 
 /**
- * Signing in to the account server and keeping this browser's documents in step with the
- * user's team there. Local first: documents are always saved in this browser, and the server is
- * brought up to date in the background. When the server cannot be reached (offline, or a free
- * project that is paused), work goes on here and is merged the next time it can be reached.
+ * Signing in to the account server and keeping this browser's documents in step with a team
+ * there: the user's personal team in their own workspace, or the open team's. Local first:
+ * documents are always saved in this browser, and the server is brought up to date in the
+ * background. When the server cannot be reached (offline, or a free project that is paused), work
+ * goes on here and is merged the next time it can be reached.
  */
 
-const STORAGE = "gamedev-org-kit:cloud";
+const STORAGE = perWorkspace("gamedev-org-kit:cloud");
+const INVITE = "gamedev-org-kit:invite";
 const AUTO_DELAY = 4_000;
 const LIVE_DELAY = 1_000;
 const FOCUS_INTERVAL = 60_000;
+
+export type Role = "owner" | "editor" | "viewer";
 
 export interface CloudUser {
   id: string;
   name: string;
   avatar: string | undefined;
+}
+
+export interface Team {
+  id: string;
+  name: string;
+  personal: boolean;
+  role: Role;
+}
+
+export interface Member {
+  userId: string;
+  role: Role;
+  name: string | null;
 }
 
 interface Saved {
@@ -39,6 +57,11 @@ interface CloudState extends Saved {
   status: "off" | "signed-out" | "idle" | "syncing" | "error";
   error: Exclude<CloudErrorKind, "conflict"> | undefined;
   summary: SyncSummary | undefined;
+  /** The teams the user belongs to, the personal one first. */
+  teams: Team[];
+  /** An invite code from the address, waiting for sign-in. */
+  pendingInvite: string | undefined;
+  inviteError: boolean;
 }
 
 const empty: Saved = {
@@ -58,12 +81,32 @@ function load(): Saved {
   }
 }
 
+function loadInvite(): string | undefined {
+  try {
+    return localStorage.getItem(INVITE) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function saveInvite(code: string | undefined) {
+  try {
+    if (code) localStorage.setItem(INVITE, code);
+    else localStorage.removeItem(INVITE);
+  } catch {
+    // Without storage the invite lasts for this page only.
+  }
+}
+
 export const useCloud = create<CloudState>()(() => ({
   ...load(),
   user: undefined,
   status: "off",
   error: undefined,
   summary: undefined,
+  teams: [],
+  pendingInvite: loadInvite(),
+  inviteError: false,
 }));
 useCloud.subscribe(({ userId, teamId, base, updated, lastSync }) => {
   try {
@@ -72,6 +115,13 @@ useCloud.subscribe(({ userId, teamId, base, updated, lastSync }) => {
     // Storage can be off (private mode); sync then starts over on the next visit.
   }
 });
+
+/** The team whose documents this workspace shows, once the teams are known. */
+export function currentTeam(state: Pick<CloudState, "teams"> = useCloud.getState()) {
+  return activeTeam
+    ? state.teams.find((team) => team.id === activeTeam)
+    : state.teams.find((team) => team.personal);
+}
 
 const toUser = (user: User): CloudUser => {
   const meta = user.user_metadata as Record<string, string | undefined>;
@@ -92,17 +142,25 @@ function schedule(delay: number) {
   timer = setTimeout(() => void runCloudSync(), delay);
 }
 
-async function personalTeam(c: SupabaseClient, userId: string): Promise<string> {
+function api(): SupabaseClient {
+  if (!client) throw new CloudError("other", "not started");
+  return client;
+}
+
+async function loadTeams(c: SupabaseClient, userId: string): Promise<Team[]> {
   const { data, error, status } = await c
-    .from("teams")
-    .select("id")
-    .eq("personal", true)
-    .eq("created_by", userId)
-    .limit(1);
+    .from("team_members")
+    .select("role, team:teams(id, name, personal)")
+    .eq("user_id", userId);
   if (error) throw cloudError(error, status);
-  const id = (data as { id: string }[] | null)?.[0]?.id;
-  if (!id) throw new CloudError("other", "no personal team");
-  return id;
+  const rows = (data ?? []) as unknown as {
+    role: Role;
+    team: { id: string; name: string; personal: boolean } | null;
+  }[];
+  return rows
+    .filter((row) => row.team)
+    .map((row) => ({ ...(row.team as NonNullable<typeof row.team>), role: row.role }))
+    .sort((a, b) => Number(b.personal) - Number(a.personal) || a.name.localeCompare(b.name));
 }
 
 function listen(c: SupabaseClient, team: string) {
@@ -127,7 +185,8 @@ function signedIn(user: User) {
     status: "idle",
     error: undefined,
   });
-  if (fresh || !state.user) void runCloudSync();
+  if (useCloud.getState().pendingInvite) void acceptPendingInvite();
+  else if (fresh || !state.user) void runCloudSync();
 }
 
 function signedOut() {
@@ -139,6 +198,7 @@ function signedOut() {
     status: "signed-out",
     error: undefined,
     summary: undefined,
+    teams: [],
   });
 }
 
@@ -146,6 +206,17 @@ function signedOut() {
 export async function startCloud(): Promise<void> {
   if (!cloudConfigured) return;
   useCloud.setState({ status: "signed-out" });
+
+  // An invite link (?invite=…): keep the code until the user is signed in.
+  const url = new URL(window.location.href);
+  const invite = url.searchParams.get("invite");
+  if (invite) {
+    saveInvite(invite);
+    useCloud.setState({ pendingInvite: invite, inviteError: false });
+    url.searchParams.delete("invite");
+    window.history.replaceState(window.history.state, "", url);
+  }
+
   onLocalChange((keys) => {
     if (!useCloud.getState().user) return;
     const now = Date.now();
@@ -167,7 +238,6 @@ export async function startCloud(): Promise<void> {
     setTimeout(() => (session?.user ? signedIn(session.user) : signedOut()), 0);
   });
   // Back from the sign-in page: the code in the address has been exchanged; drop it.
-  const url = new URL(window.location.href);
   if (url.searchParams.has("code")) {
     await c.auth.getSession();
     url.searchParams.delete("code");
@@ -186,38 +256,154 @@ export async function signIn(): Promise<void> {
   await c.auth.signInWithOAuth({ provider: "github", options: { redirectTo: back.toString() } });
 }
 
-/** Signs out here. Documents stay in this browser and on the server. */
+/** Signs out here. Documents stay in this browser and on the server; a team's copy is dropped. */
 export async function signOut(): Promise<void> {
   signedOut();
   await client?.auth.signOut();
+  if (activeTeam) {
+    dropWorkspace(activeTeam);
+    await switchWorkspace(undefined);
+  }
 }
 
-/** One full sync with the user's team on the server. */
+/** One full sync with the current team on the server. */
 export async function runCloudSync(): Promise<void> {
   const state = useCloud.getState();
   const c = client;
   if (!c || !state.user || state.status === "syncing") return;
   useCloud.setState({ status: "syncing", error: undefined });
   try {
-    const team = state.teamId ?? (await personalTeam(c, state.user.id));
-    if (!channel) listen(c, team);
+    const teams = await loadTeams(c, state.user.id);
+    useCloud.setState({ teams });
+    const team = currentTeam({ teams });
+    if (!team) {
+      // Removed from the team (or it was deleted): back to the user's own workspace.
+      if (activeTeam) {
+        dropWorkspace(activeTeam);
+        await switchWorkspace(undefined);
+        return;
+      }
+      throw new CloudError("other", "no personal team");
+    }
+    if (!channel) listen(c, team.id);
     let result: Awaited<ReturnType<typeof syncWith>> | undefined;
     // A conflict means someone saved in between: read again and merge once more.
     for (let attempt = 0; !result; attempt++) {
       try {
         const now = useCloud.getState();
-        result = await syncWith(teamRemote(c, team), now.base, now.updated);
+        result = await syncWith(teamRemote(c, team.id), now.base, now.updated, {
+          readOnly: team.role === "viewer",
+        });
       } catch (e) {
         if (!(e instanceof CloudError && e.kind === "conflict") || attempt >= 2) throw e;
       }
     }
     if (!useCloud.getState().user) return;
-    useCloud.setState({ teamId: team, ...result, lastSync: Date.now(), status: "idle" });
+    useCloud.setState({ teamId: team.id, ...result, lastSync: Date.now(), status: "idle" });
   } catch (e) {
     const kind = e instanceof CloudError ? e.kind : "other";
-    useCloud.setState({
-      status: "error",
-      error: kind === "conflict" ? "other" : kind,
-    });
+    useCloud.setState({ status: "error", error: kind === "conflict" ? "other" : kind });
   }
+}
+
+// --- teams ---
+
+/** Opens a team's workspace (undefined = the user's own). */
+export function openWorkspace(team: string | undefined): Promise<void> {
+  return switchWorkspace(team, flushDrafts);
+}
+
+async function acceptPendingInvite() {
+  const { pendingInvite, user } = useCloud.getState();
+  if (!pendingInvite || !user) return;
+  const { data, error } = await api().rpc("accept_invite", {
+    invite_code: pendingInvite,
+    name: user.name || null,
+  });
+  saveInvite(undefined);
+  useCloud.setState({ pendingInvite: undefined });
+  if (error || !data) {
+    useCloud.setState({ inviteError: true });
+    void runCloudSync();
+    return;
+  }
+  await openWorkspace(data as string);
+}
+
+export function dismissInviteError(): void {
+  useCloud.setState({ inviteError: false });
+}
+
+/** Creates a team (the user is its owner) and opens it. */
+export async function createTeam(name: string): Promise<void> {
+  const { data, error, status } = await api().rpc("create_team", { team_name: name });
+  if (error) throw cloudError(error, status);
+  await openWorkspace(data as string);
+}
+
+export async function renameTeam(team: string, name: string): Promise<void> {
+  const { error, status } = await api().from("teams").update({ name }).eq("id", team);
+  if (error) throw cloudError(error, status);
+  useCloud.setState({
+    teams: useCloud.getState().teams.map((t) => (t.id === team ? { ...t, name } : t)),
+  });
+}
+
+/** A link that lets whoever opens it join `team` with `role`, for 7 days and up to 10 people. */
+export async function createInviteLink(team: string, role: Exclude<Role, "owner">) {
+  const user = useCloud.getState().user;
+  if (!user) throw new CloudError("forbidden", "signed out");
+  const { data, error, status } = await api()
+    .from("team_invites")
+    .insert({ team_id: team, role, created_by: user.id })
+    .select("code")
+    .single();
+  if (error) throw cloudError(error, status);
+  const link = new URL(window.location.href);
+  link.hash = "";
+  link.search = "";
+  link.searchParams.set("invite", (data as { code: string }).code);
+  return link.toString();
+}
+
+export async function loadMembers(team: string): Promise<Member[]> {
+  const { data, error, status } = await api().rpc("team_members_of", { team });
+  if (error) throw cloudError(error, status);
+  return ((data ?? []) as { user_id: string; role: Role; display_name: string | null }[]).map(
+    (row) => ({ userId: row.user_id, role: row.role, name: row.display_name }),
+  );
+}
+
+/** Thrown when a change would leave a team without an owner. */
+export const LAST_OWNER = "last_owner";
+
+function memberError(error: { message: string; code?: string }, status: number): Error {
+  return error.message.includes(LAST_OWNER) ? new Error(LAST_OWNER) : cloudError(error, status);
+}
+
+export async function setMemberRole(team: string, userId: string, role: Role): Promise<void> {
+  const { error, status } = await api()
+    .from("team_members")
+    .update({ role })
+    .eq("team_id", team)
+    .eq("user_id", userId);
+  if (error) throw memberError(error, status);
+}
+
+export async function removeMember(team: string, userId: string): Promise<void> {
+  const { error, status } = await api()
+    .from("team_members")
+    .delete()
+    .eq("team_id", team)
+    .eq("user_id", userId);
+  if (error) throw memberError(error, status);
+}
+
+/** Leaves the open team and returns to the user's own workspace. */
+export async function leaveTeam(team: string): Promise<void> {
+  const user = useCloud.getState().user;
+  if (!user) return;
+  await removeMember(team, user.id);
+  dropWorkspace(team);
+  await switchWorkspace(undefined);
 }
