@@ -150,7 +150,11 @@
                 "description": "Org chart node that owns the item.",
                 "$ref": "common.schema.json#/$defs/id"
               },
-              "status": { "enum": ["todo", "doing", "done"] }
+              "status": { "enum": ["todo", "doing", "done"] },
+              "due": {
+                "description": "When the item should be done, if it has its own deadline.",
+                "$ref": "#/$defs/date"
+              }
             },
             "additionalProperties": false
           }

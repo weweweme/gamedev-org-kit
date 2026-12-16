@@ -136,6 +136,31 @@ describe("webhooks", () => {
     expect((await posts())[1]?.message).toContain("1 day past the planned end.");
   });
 
+  it("tell when work items run past their own due date, again only when more do", async () => {
+    const withDue = (due: string[]) => {
+      const copy = structuredClone(digest);
+      copy.phases[1].tasks.due = due;
+      return copy;
+    };
+    await t.as(alice, () =>
+      t.rows("update plan_digests set digest = $1 where slug = 'solo'", [withDue(["2027-03-01"])]),
+    );
+    await addWebhook("slack", SLACK);
+    // Tuesday March 2, 9:05 in Seoul.
+    expect((await run("2027-03-02T00:05:00Z"))?.n).toBe(1);
+    expect((await posts())[0]?.message).toBe(
+      ["*1인 타이쿤 (스팀, 18개월)*", "• ⚠ 버티컬 슬라이스: 기한이 지난 할 일 1개."].join("\n"),
+    );
+    expect((await run("2027-03-03T00:05:00Z"))?.n).toBe(0);
+    await t.as(alice, () =>
+      t.rows("update plan_digests set digest = $1 where slug = 'solo'", [
+        withDue(["2027-03-01", "2027-03-03"]),
+      ]),
+    );
+    expect((await run("2027-03-04T00:05:00Z"))?.n).toBe(1);
+    expect((await posts())[1]?.message).toContain("기한이 지난 할 일 2개.");
+  });
+
   it("leave out deleted plans, and say so when nothing is tracked", async () => {
     const hook = await addWebhook("slack", SLACK);
     await t.as(alice, () => t.rows("select delete_document($1, 'plan', 'solo', 1)", [team]));

@@ -1,13 +1,21 @@
-import type { LocalizedText, Org, OrgNode, Plan, Process } from "@gamedev-org-kit/schema";
+import type {
+  LocalizedText,
+  Org,
+  OrgNode,
+  Plan,
+  Process,
+  WorkStatus,
+} from "@gamedev-org-kit/schema";
 import type { PlanResult } from "./plan";
 
 /**
  * Turns a plan into dated work items for task tools and calendars: each phase, each sprint of a
  * phase planned as cycles, deliverables and gates at the phase's end, hires before people start,
- * and contracted work. Text comes from the caller in the UI language.
+ * contracted work, and the work items recorded under progress (due on their own date, or at
+ * their phase's end). Text comes from the caller in the UI language.
  */
 
-export type TaskKind = "phase" | "sprint" | "deliverable" | "gate" | "hire" | "contract";
+export type TaskKind = "phase" | "sprint" | "deliverable" | "work" | "gate" | "hire" | "contract";
 
 export interface PlanTask {
   kind: TaskKind;
@@ -20,6 +28,9 @@ export interface PlanTask {
   /** Role names involved. */
   roles: string[];
   notes: string;
+  /** Work items: who owns it (the org node's name) and how far along it is. */
+  owner?: string;
+  status?: WorkStatus;
 }
 
 export interface TaskLabels {
@@ -109,6 +120,25 @@ export function planTasks(
     }
   }
 
+  // Work items, due on their own date or at their phase's end.
+  for (const item of plan.progress?.tasks ?? []) {
+    const info = result.phases.find((p) => p.phaseId === item.phase);
+    const due = item.due ?? info?.endDate;
+    if (!due) continue;
+    const node = item.owner ? nodes.get(item.owner) : undefined;
+    tasks.push({
+      kind: "work",
+      title: item.title,
+      start: due,
+      end: due,
+      phase: labels.phase(item.phase),
+      roles: node ? [labels.role(node.role)] : [],
+      notes: "",
+      ...(item.owner ? { owner: labels.node(item.owner) } : {}),
+      status: item.status,
+    });
+  }
+
   // Hiring: everyone on staff who starts after the first month, due the day they start.
   for (const staff of result.staff) {
     if (staff.optional || !staff.joins || staff.joins === result.start) continue;
@@ -140,7 +170,7 @@ export function planTasks(
     });
   }
 
-  const order: TaskKind[] = ["phase", "sprint", "contract", "deliverable", "gate", "hire"];
+  const order: TaskKind[] = ["phase", "sprint", "contract", "deliverable", "work", "gate", "hire"];
   return tasks.sort(
     (a, b) => a.start.localeCompare(b.start) || order.indexOf(a.kind) - order.indexOf(b.kind),
   );
@@ -160,6 +190,8 @@ export function tasksToNotionCsv(tasks: PlanTask[], head: Record<string, string>
       head.end ?? "End",
       head.phase ?? "Phase",
       head.roles ?? "Roles",
+      head.owner ?? "Owner",
+      head.status ?? "Status",
       head.notes ?? "Notes",
     ],
     ...tasks.map((t) => [
@@ -169,6 +201,8 @@ export function tasksToNotionCsv(tasks: PlanTask[], head: Record<string, string>
       t.end,
       t.phase ?? "",
       t.roles.join(", "),
+      t.owner ?? "",
+      t.status ? (head[`status.${t.status}`] ?? t.status) : "",
       t.notes,
     ]),
   ]);
@@ -178,23 +212,37 @@ const JIRA_TYPE: Record<TaskKind, string> = {
   phase: "Epic",
   sprint: "Task",
   deliverable: "Story",
+  work: "Task",
   gate: "Task",
   hire: "Task",
   contract: "Task",
+};
+
+const JIRA_STATUS: Record<WorkStatus, string> = {
+  todo: "To Do",
+  doing: "In Progress",
+  done: "Done",
 };
 
 /** Jira: map the columns in Jira's CSV importer (English headers it recognizes). */
 export function tasksToJiraCsv(tasks: PlanTask[]): string {
   const label = (value: string) => value.trim().replace(/\s+/g, "-");
   return csv([
-    ["Summary", "Issue Type", "Description", "Start date", "Due date", "Labels"],
+    ["Summary", "Issue Type", "Description", "Start date", "Due date", "Labels", "Status"],
     ...tasks.map((t) => [
       t.title,
       JIRA_TYPE[t.kind],
-      [t.notes, t.roles.length ? `Roles: ${t.roles.join(", ")}` : ""].filter(Boolean).join("\n\n"),
+      [
+        t.notes,
+        t.owner ? `Owner: ${t.owner}` : "",
+        t.roles.length ? `Roles: ${t.roles.join(", ")}` : "",
+      ]
+        .filter(Boolean)
+        .join("\n\n"),
       t.start,
       t.end,
       [t.kind, t.phase ? label(t.phase) : ""].filter(Boolean).join(" "),
+      t.status ? JIRA_STATUS[t.status] : "",
     ]),
   ]);
 }
@@ -246,8 +294,10 @@ export function tasksToIcs(
         `DTSTART;VALUE=DATE:${compact(t.start)}`,
         `DTEND;VALUE=DATE:${compact(iso(day(t.end) + DAY))}`,
         `SUMMARY:${icsText(t.title)}`,
-        ...(t.notes || t.roles.length
-          ? [`DESCRIPTION:${icsText([t.notes, t.roles.join(", ")].filter(Boolean).join("\n"))}`]
+        ...(t.notes || t.roles.length || t.owner
+          ? [
+              `DESCRIPTION:${icsText([t.notes, t.owner ?? "", t.roles.join(", ")].filter(Boolean).join("\n"))}`,
+            ]
           : []),
         `CATEGORIES:${t.kind.toUpperCase()}`,
         "END:VEVENT",

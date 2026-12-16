@@ -123,17 +123,17 @@ describe("planTasks", () => {
 describe("task exports", () => {
   it("writes Notion CSV with translated headers and kinds", () => {
     const lines = tasksToNotionCsv(tasks, { name: "이름", "kind.gate": "게이트" }).split("\n");
-    expect(lines[0]).toBe("이름,Type,Start,End,Phase,Roles,Notes");
-    expect(lines).toContain("게이트: 기획,게이트,2027-02-28,2027-02-28,기획,PD,- 재미 검증");
+    expect(lines[0]).toBe("이름,Type,Start,End,Phase,Roles,Owner,Status,Notes");
+    expect(lines).toContain("게이트: 기획,게이트,2027-02-28,2027-02-28,기획,PD,,,- 재미 검증");
   });
 
   it("writes Jira CSV with epics for phases and labels", () => {
     const lines = tasksToJiraCsv(tasks).split("\n");
-    expect(lines[0]).toBe("Summary,Issue Type,Description,Start date,Due date,Labels");
+    expect(lines[0]).toBe("Summary,Issue Type,Description,Start date,Due date,Labels,Status");
     const text = tasksToJiraCsv(tasks);
-    expect(text).toContain('기획,Epic,"재미 찾기\n\nRoles: PD",2027-01-01,2027-02-28,phase 기획');
+    expect(text).toContain('기획,Epic,"재미 찾기\n\nRoles: PD",2027-01-01,2027-02-28,phase 기획,');
     expect(text).toContain(
-      '스프린트 1/3,Task,"Roles: PD, DEV",2027-03-01,2027-03-14,sprint 스프린트',
+      '스프린트 1/3,Task,"Roles: PD, DEV",2027-03-01,2027-03-14,sprint 스프린트,',
     );
   });
 
@@ -146,5 +146,63 @@ describe("task exports", () => {
     expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(8);
     for (const line of ics.split("\r\n"))
       expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(75);
+  });
+});
+
+describe("work items in exports", () => {
+  const tracked: Plan = {
+    ...plan,
+    progress: {
+      tasks: [
+        {
+          id: "task-1",
+          phase: "pre",
+          title: "콘셉트",
+          owner: "coder",
+          status: "doing",
+          due: "2027-01-20",
+        },
+        { id: "task-2", phase: "sprint", title: "빌드", status: "todo" },
+      ],
+    },
+  };
+  const items = planTasks(tracked, result, org, process, labels);
+  const work = items.filter((t) => t.kind === "work");
+
+  it("are due on their own date, or at their phase's end, with owner and status", () => {
+    expect(work).toEqual([
+      {
+        kind: "work",
+        title: "콘셉트",
+        start: "2027-01-20",
+        end: "2027-01-20",
+        phase: "기획",
+        roles: ["DEV"],
+        notes: "",
+        owner: "프로그래머",
+        status: "doing",
+      },
+      {
+        kind: "work",
+        title: "빌드",
+        start: "2027-04-11",
+        end: "2027-04-11",
+        phase: "스프린트",
+        roles: [],
+        notes: "",
+        status: "todo",
+      },
+    ]);
+  });
+
+  it("carry owner and status into Notion and Jira, and owner into the calendar", () => {
+    expect(tasksToNotionCsv(work, { "status.doing": "진행 중" })).toContain(
+      "콘셉트,work,2027-01-20,2027-01-20,기획,DEV,프로그래머,진행 중,",
+    );
+    expect(tasksToJiraCsv(work)).toContain(
+      '콘셉트,Task,"Owner: 프로그래머\n\nRoles: DEV",2027-01-20,2027-01-20,work 기획,In Progress',
+    );
+    const ics = tasksToIcs(work, { calendar: "c", uidBase: "p", stamp: "20270101T000000Z" });
+    expect(ics).toContain("SUMMARY:콘셉트\r\nDESCRIPTION:프로그래머\\nDEV");
   });
 });

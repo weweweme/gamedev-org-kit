@@ -40,6 +40,8 @@ function alertMessage(item: PlanAlertItem, t: TFunction, lang: "ko" | "en"): str
       return alert.days <= 0
         ? t("alerts.phaseEndsToday", { phase: phase(alert.phase) })
         : t("alerts.phaseEnding", { phase: phase(alert.phase), count: alert.days });
+    case "tasks-late":
+      return t("alerts.tasksLate", { phase: phase(alert.phase), count: alert.count });
   }
 }
 

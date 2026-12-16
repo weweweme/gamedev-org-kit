@@ -136,11 +136,16 @@ export function addPhaseTasks(plan: Plan, phase: string, titles: string[], owner
   return withProgress(plan, { ...plan.progress, tasks });
 }
 
-/** Changes a work item's title, owner (undefined clears it) or status. */
+/** Changes a work item's title, owner or due date (undefined clears those two), or status. */
 export function updatePhaseTask(
   plan: Plan,
   id: string,
-  change: { title?: string; owner?: string | undefined; status?: WorkItem["status"] },
+  change: {
+    title?: string;
+    owner?: string | undefined;
+    status?: WorkItem["status"];
+    due?: string | undefined;
+  },
 ): Plan {
   const tasks = (plan.progress?.tasks ?? []).map((task) => {
     if (task.id !== id) return task;
@@ -151,6 +156,10 @@ export function updatePhaseTask(
     if ("owner" in change) {
       delete next.owner;
       if (change.owner) next.owner = change.owner;
+    }
+    if ("due" in change) {
+      delete next.due;
+      if (change.due && /^\d{4}-\d{2}-\d{2}$/.test(change.due)) next.due = change.due;
     }
     return next;
   });

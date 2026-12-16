@@ -28,6 +28,8 @@ export interface TaskCounts {
   total: number;
   done: number;
   doing: number;
+  /** Not done, and past their own due date. */
+  late: number;
 }
 
 export interface ProgressSpendRow {
@@ -80,16 +82,17 @@ export function comparePlanProgress(
 
   const counts = new Map<string, TaskCounts>();
   for (const task of plan.progress?.tasks ?? []) {
-    const c = counts.get(task.phase) ?? { total: 0, done: 0, doing: 0 };
+    const c = counts.get(task.phase) ?? { total: 0, done: 0, doing: 0, late: 0 };
     c.total++;
     if (task.status === "done") c.done++;
     if (task.status === "doing") c.doing++;
+    if (task.status !== "done" && task.due && task.due < today) c.late++;
     counts.set(task.phase, c);
   }
 
   const phases: ProgressPhase[] = result.phases.map((phase) => ({
     ...phaseStatus(phase.phaseId, phase.startDate, phase.endDate),
-    tasks: counts.get(phase.phaseId) ?? { total: 0, done: 0, doing: 0 },
+    tasks: counts.get(phase.phaseId) ?? { total: 0, done: 0, doing: 0, late: 0 },
   }));
   function phaseStatus(
     phaseId: string,
@@ -195,8 +198,9 @@ export function comparePlanProgress(
         total: sum.total + p.tasks.total,
         done: sum.done + p.tasks.done,
         doing: sum.doing + p.tasks.doing,
+        late: sum.late + p.tasks.late,
       }),
-      { total: 0, done: 0, doing: 0 },
+      { total: 0, done: 0, doing: 0, late: 0 },
     ),
     hasProgress: doneOf.size > 0 || actualOf.size > 0 || counts.size > 0,
   };
