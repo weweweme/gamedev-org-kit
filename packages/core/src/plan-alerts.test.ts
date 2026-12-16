@@ -95,3 +95,12 @@ describe("weekSummary", () => {
     });
   });
 });
+
+describe("phases in order", () => {
+  it("does not start the next phase while the one before it is unfinished", () => {
+    // Vertical slice was due 2027-05-31 and is not done; production was planned from June.
+    const out = report(example, "2027-07-10");
+    expect(out.phases.map((p) => p.status).slice(0, 3)).toEqual(["done", "overdue", "upcoming"]);
+    expect(weekSummary(out).current).toEqual([{ phase: "vertical-slice", daysLeft: -40 }]);
+  });
+});
