@@ -1,0 +1,97 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import type { Org, Plan, Process, Role } from "@gamedev-org-kit/schema";
+import { describe, expect, it } from "vitest";
+import { parse as parseYaml } from "yaml";
+import { computePlan } from "./plan";
+import { alertKey, planAlerts, weekSummary } from "./plan-alerts";
+import { setActualSpend } from "./plan-edit";
+import { parsePlanYaml } from "./plan-file";
+import { comparePlanProgress } from "./plan-progress";
+
+// The solo tycoon example: planning (Jan 2027), vertical slice (Feb–May), production
+// (Jun 2027–Mar 2028), launch prep (Apr–Jun 2028). Its progress: planning ended Feb 7, a week
+// late; Jan and Feb spending recorded. Each month plans 3,000,000 salary + 150,000 tools.
+const dataDir = join(import.meta.dirname, "..", "..", "..", "data");
+const read = (path: string) => parseYaml(readFileSync(join(dataDir, path), "utf8"));
+const roles = new Map(
+  readdirSync(join(dataDir, "roles"))
+    .filter((file) => file.endsWith(".yaml"))
+    .map((file) => read(`roles/${file}`) as Role)
+    .map((r) => [r.id, r] as const),
+);
+const solo = read("orgs/solo.yaml") as Org;
+const milestone = read("processes/milestone.yaml") as Process;
+const parsed = parsePlanYaml(
+  readFileSync(
+    join(import.meta.dirname, "..", "..", "schema", "examples", "plan.solo-tycoon.yaml"),
+    "utf8",
+  ),
+);
+if (!parsed.ok) throw new Error("example plan should parse");
+const example = parsed.plan;
+const report = (plan: Plan, today: string) =>
+  comparePlanProgress(plan, computePlan(plan, solo, milestone, roles), today);
+
+describe("planAlerts", () => {
+  const kinds = (plan: Plan, today: string) => planAlerts(report(plan, today)).map((a) => a.kind);
+
+  it("says the launch moved when a phase finished late", () => {
+    const alerts = planAlerts(report(example, "2027-03-15"));
+    expect(alerts).toContainEqual({ kind: "launch-later", days: 7, projectedEnd: "2028-07-07" });
+    // 4% over the plan is not worth an alert.
+    expect(alerts.map((a) => a.kind)).not.toContain("over-budget");
+  });
+
+  it("reminds about last month's spending once spending is being recorded", () => {
+    expect(planAlerts(report(example, "2027-04-10"))).toContainEqual({
+      kind: "spending-missing",
+      month: "2027-03",
+    });
+  });
+
+  it("mentions a phase ending within a week, and a phase running over first", () => {
+    expect(planAlerts(report(example, "2027-05-27"))).toContainEqual({
+      kind: "phase-ending",
+      phase: "vertical-slice",
+      plannedEnd: "2027-05-31",
+      days: 4,
+    });
+    const late = kinds(example, "2027-07-10");
+    expect(late.indexOf("overdue")).toBeLessThan(late.indexOf("launch-later"));
+  });
+
+  it("flags spending more than 10% over the plan, and money running out before launch", () => {
+    const heavy = setActualSpend(example, "2027-01", 50_000_000);
+    const alerts = planAlerts(report(heavy, "2027-03-15"));
+    expect(alerts).toContainEqual(expect.objectContaining({ kind: "over-budget", months: 2 }));
+    const out = report(heavy, "2027-03-15");
+    if ((out.projectedBalanceAtEnd ?? 0) < 0 && (out.plannedBalanceAtEnd ?? 0) >= 0)
+      expect(alerts[0]?.kind).toBe("runs-out");
+  });
+
+  it("stays quiet for a plan whose progress is not recorded", () => {
+    const { progress: _p, ...fresh } = example;
+    expect(kinds(fresh, "2027-07-10")).toEqual([]);
+  });
+
+  it("keys an alert by what it says, so a dismissed one returns when its news changes", () => {
+    const a = { kind: "launch-later", days: 7, projectedEnd: "2028-07-07" } as const;
+    expect(alertKey("p", a)).toBe(alertKey("p", { ...a, days: 7 }));
+    expect(alertKey("p", a)).not.toBe(alertKey("p", { ...a, projectedEnd: "2028-07-20" }));
+  });
+});
+
+describe("weekSummary", () => {
+  it("covers Monday to Sunday with the running phase, the next end and what finished", () => {
+    expect(weekSummary(report(example, "2027-02-07"))).toEqual({
+      from: "2027-02-01",
+      to: "2027-02-07",
+      current: [{ phase: "vertical-slice", daysLeft: 113 }],
+      next: { phase: "vertical-slice", plannedEnd: "2027-05-31" },
+      finished: ["milestone-planning"],
+      slipDays: 7,
+      spendingVariance: 250_000 / 6_300_000,
+    });
+  });
+});
