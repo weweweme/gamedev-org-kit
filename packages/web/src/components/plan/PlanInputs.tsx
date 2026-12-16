@@ -132,12 +132,15 @@ export function PlanInputs({
   process,
   roles,
   result,
+  hideCosts = false,
 }: {
   plan: Plan;
   org: Org | undefined;
   process: Process | undefined;
   roles: ReadonlyMap<string, Role>;
   result: PlanResult | undefined;
+  /** A plan shared without its costs: leave out every money section. */
+  hideCosts?: boolean;
 }) {
   const { t, lang } = useT();
   const apply = usePlans((s) => s.apply);
@@ -267,240 +270,248 @@ export function PlanInputs({
         )}
       </Section>
 
-      <Section title={t("plan.staff.title")} hint={t("plan.staff.hint")}>
-        <ul className="space-y-3">
-          {staff.map((s) => {
-            const node = nodes.get(s.nodeId);
-            const own = nodeRate.get(s.nodeId);
-            const fromRole = roleRate.get(s.roleId);
-            const others = sameRole(s.roleId);
-            const name = nodeName(node, roles, lang);
-            return (
-              <li key={s.nodeId} className="space-y-1">
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="truncate text-sm text-slate-800">
-                    {name}
-                    {s.people > 1 ? (
-                      <span className="ml-1 text-xs text-slate-500">×{s.people}</span>
-                    ) : null}
-                  </span>
-                  <span className="shrink-0 text-xs text-slate-500 tabular-nums">
-                    {s.joins ? t("plan.staff.joins", { month: formatMonth(s.joins) }) : ""}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <MoneyInput
-                    label={t("plan.staff.rate", { name })}
-                    value={own ?? fromRole}
-                    placeholder={t("plan.staff.ratePlaceholder")}
-                    onChange={(value) => edit((p) => setRate(p, { node: s.nodeId }, value))}
-                  />
-                  {own !== undefined && others.length > 1 ? (
-                    <button
-                      type="button"
-                      onClick={() => edit((p) => setRateForRole(p, s.roleId, others, own))}
-                      className="shrink-0 rounded-md px-2 py-1 text-xs text-slate-600 hover:bg-slate-100"
-                    >
-                      {t("plan.staff.applyRole", { count: others.length })}
-                    </button>
-                  ) : null}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      </Section>
-
-      <Section title={t("plan.contract.title")} hint={t("plan.contract.hint")}>
-        {optional.length === 0 ? (
-          <p className="text-xs text-slate-500">{t("plan.contract.none")}</p>
-        ) : (
-          <ul className="space-y-4">
-            {optional.map((s) => {
-              const node = nodes.get(s.nodeId);
-              const name = nodeName(node, roles, lang);
-              const mine = contracts.filter(({ contract }) => contract.node === s.nodeId);
-              return (
-                <li key={s.nodeId} className="space-y-2">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="truncate text-sm text-slate-800">{name}</span>
-                    <span className="shrink-0 text-xs text-slate-500">
-                      {s.phases.length
-                        ? s.phases.map(phaseName).join(", ")
-                        : t("plan.contract.noPhase")}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2 text-xs text-slate-600">
-                    <span className="w-16 shrink-0">{t("plan.contract.monthly")}</span>
-                    <MoneyInput
-                      label={t("plan.staff.rate", { name })}
-                      value={nodeRate.get(s.nodeId) ?? roleRate.get(s.roleId)}
-                      placeholder={t("plan.contract.monthlyPlaceholder")}
-                      onChange={(value) => edit((p) => setRate(p, { node: s.nodeId }, value))}
-                    />
-                  </div>
-                  {mine.map(({ contract, index }) => (
-                    <div key={index} className="flex items-center gap-2 text-xs text-slate-600">
-                      <select
-                        aria-label={t("plan.contract.phase", { name })}
-                        value={contract.phase}
-                        onChange={(e) =>
-                          edit((p) =>
-                            updateListItem(p, "contracts", index, { phase: e.target.value }),
-                          )
-                        }
-                        className={`${fieldClass} w-32 shrink-0`}
-                      >
-                        {process?.phases.map((phase) => (
-                          <option key={phase.id} value={phase.id}>
-                            {pickText(phase.name, lang)}
-                          </option>
-                        ))}
-                      </select>
+      {hideCosts ? null : (
+        <>
+          <Section title={t("plan.staff.title")} hint={t("plan.staff.hint")}>
+            <ul className="space-y-3">
+              {staff.map((s) => {
+                const node = nodes.get(s.nodeId);
+                const own = nodeRate.get(s.nodeId);
+                const fromRole = roleRate.get(s.roleId);
+                const others = sameRole(s.roleId);
+                const name = nodeName(node, roles, lang);
+                return (
+                  <li key={s.nodeId} className="space-y-1">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="truncate text-sm text-slate-800">
+                        {name}
+                        {s.people > 1 ? (
+                          <span className="ml-1 text-xs text-slate-500">×{s.people}</span>
+                        ) : null}
+                      </span>
+                      <span className="shrink-0 text-xs text-slate-500 tabular-nums">
+                        {s.joins ? t("plan.staff.joins", { month: formatMonth(s.joins) }) : ""}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
                       <MoneyInput
-                        label={t("plan.contract.amount", { name })}
-                        value={contract.amount}
-                        onChange={(value) =>
-                          edit((p) => updateListItem(p, "contracts", index, { amount: value ?? 0 }))
-                        }
+                        label={t("plan.staff.rate", { name })}
+                        value={own ?? fromRole}
+                        placeholder={t("plan.staff.ratePlaceholder")}
+                        onChange={(value) => edit((p) => setRate(p, { node: s.nodeId }, value))}
                       />
+                      {own !== undefined && others.length > 1 ? (
+                        <button
+                          type="button"
+                          onClick={() => edit((p) => setRateForRole(p, s.roleId, others, own))}
+                          className="shrink-0 rounded-md px-2 py-1 text-xs text-slate-600 hover:bg-slate-100"
+                        >
+                          {t("plan.staff.applyRole", { count: others.length })}
+                        </button>
+                      ) : null}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </Section>
+
+          <Section title={t("plan.contract.title")} hint={t("plan.contract.hint")}>
+            {optional.length === 0 ? (
+              <p className="text-xs text-slate-500">{t("plan.contract.none")}</p>
+            ) : (
+              <ul className="space-y-4">
+                {optional.map((s) => {
+                  const node = nodes.get(s.nodeId);
+                  const name = nodeName(node, roles, lang);
+                  const mine = contracts.filter(({ contract }) => contract.node === s.nodeId);
+                  return (
+                    <li key={s.nodeId} className="space-y-2">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="truncate text-sm text-slate-800">{name}</span>
+                        <span className="shrink-0 text-xs text-slate-500">
+                          {s.phases.length
+                            ? s.phases.map(phaseName).join(", ")
+                            : t("plan.contract.noPhase")}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 text-xs text-slate-600">
+                        <span className="w-16 shrink-0">{t("plan.contract.monthly")}</span>
+                        <MoneyInput
+                          label={t("plan.staff.rate", { name })}
+                          value={nodeRate.get(s.nodeId) ?? roleRate.get(s.roleId)}
+                          placeholder={t("plan.contract.monthlyPlaceholder")}
+                          onChange={(value) => edit((p) => setRate(p, { node: s.nodeId }, value))}
+                        />
+                      </div>
+                      {mine.map(({ contract, index }) => (
+                        <div key={index} className="flex items-center gap-2 text-xs text-slate-600">
+                          <select
+                            aria-label={t("plan.contract.phase", { name })}
+                            value={contract.phase}
+                            onChange={(e) =>
+                              edit((p) =>
+                                updateListItem(p, "contracts", index, { phase: e.target.value }),
+                              )
+                            }
+                            className={`${fieldClass} w-32 shrink-0`}
+                          >
+                            {process?.phases.map((phase) => (
+                              <option key={phase.id} value={phase.id}>
+                                {pickText(phase.name, lang)}
+                              </option>
+                            ))}
+                          </select>
+                          <MoneyInput
+                            label={t("plan.contract.amount", { name })}
+                            value={contract.amount}
+                            onChange={(value) =>
+                              edit((p) =>
+                                updateListItem(p, "contracts", index, { amount: value ?? 0 }),
+                              )
+                            }
+                          />
+                          <button
+                            type="button"
+                            onClick={() => edit((p) => removeListItem(p, "contracts", index))}
+                            className={removeButton}
+                            aria-label={t("plan.remove")}
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      ))}
                       <button
                         type="button"
-                        onClick={() => edit((p) => removeListItem(p, "contracts", index))}
-                        className={removeButton}
-                        aria-label={t("plan.remove")}
+                        className={smallButton}
+                        onClick={() =>
+                          edit((p) =>
+                            addListItem(p, "contracts", {
+                              node: s.nodeId,
+                              phase: s.phases[0] ?? process?.phases[0]?.id ?? "",
+                              amount: 0,
+                            }),
+                          )
+                        }
                       >
-                        ✕
+                        {t("plan.contract.add")}
                       </button>
-                    </div>
-                  ))}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </Section>
+
+          <Section title={t("plan.fixed.title")} hint={t("plan.fixed.hint")}>
+            <ul className="space-y-2">
+              {(plan.fixedCosts ?? []).map((cost, index) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: rows have no id and keep their order
+                <li key={index} className="flex items-center gap-2">
+                  <input
+                    aria-label={t("plan.fixed.name")}
+                    value={cost.name}
+                    onChange={(e) =>
+                      edit((p) => updateListItem(p, "fixedCosts", index, { name: e.target.value }))
+                    }
+                    className={`${fieldClass} min-w-0 flex-1`}
+                  />
+                  <MoneyInput
+                    label={t("plan.fixed.monthly", { name: cost.name })}
+                    value={cost.monthly}
+                    className="w-36"
+                    onChange={(value) =>
+                      edit((p) => updateListItem(p, "fixedCosts", index, { monthly: value ?? 0 }))
+                    }
+                  />
                   <button
                     type="button"
-                    className={smallButton}
-                    onClick={() =>
-                      edit((p) =>
-                        addListItem(p, "contracts", {
-                          node: s.nodeId,
-                          phase: s.phases[0] ?? process?.phases[0]?.id ?? "",
-                          amount: 0,
-                        }),
-                      )
-                    }
+                    onClick={() => edit((p) => removeListItem(p, "fixedCosts", index))}
+                    className={removeButton}
+                    aria-label={t("plan.remove")}
                   >
-                    {t("plan.contract.add")}
+                    ✕
                   </button>
                 </li>
-              );
-            })}
-          </ul>
-        )}
-      </Section>
+              ))}
+            </ul>
+            <button
+              type="button"
+              className={smallButton}
+              onClick={() =>
+                edit((p) =>
+                  addListItem(p, "fixedCosts", { name: t("plan.fixed.newName"), monthly: 0 }),
+                )
+              }
+            >
+              {t("plan.fixed.add")}
+            </button>
+          </Section>
 
-      <Section title={t("plan.fixed.title")} hint={t("plan.fixed.hint")}>
-        <ul className="space-y-2">
-          {(plan.fixedCosts ?? []).map((cost, index) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: rows have no id and keep their order
-            <li key={index} className="flex items-center gap-2">
-              <input
-                aria-label={t("plan.fixed.name")}
-                value={cost.name}
-                onChange={(e) =>
-                  edit((p) => updateListItem(p, "fixedCosts", index, { name: e.target.value }))
-                }
-                className={`${fieldClass} min-w-0 flex-1`}
-              />
-              <MoneyInput
-                label={t("plan.fixed.monthly", { name: cost.name })}
-                value={cost.monthly}
-                className="w-36"
-                onChange={(value) =>
-                  edit((p) => updateListItem(p, "fixedCosts", index, { monthly: value ?? 0 }))
-                }
-              />
-              <button
-                type="button"
-                onClick={() => edit((p) => removeListItem(p, "fixedCosts", index))}
-                className={removeButton}
-                aria-label={t("plan.remove")}
-              >
-                ✕
-              </button>
-            </li>
-          ))}
-        </ul>
-        <button
-          type="button"
-          className={smallButton}
-          onClick={() =>
-            edit((p) => addListItem(p, "fixedCosts", { name: t("plan.fixed.newName"), monthly: 0 }))
-          }
-        >
-          {t("plan.fixed.add")}
-        </button>
-      </Section>
-
-      <Section title={t("plan.funding.title")} hint={t("plan.funding.hint")}>
-        <ul className="space-y-2">
-          {(plan.funding ?? []).map((fund, index) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: rows have no id and keep their order
-            <li key={index} className="space-y-1.5 rounded-lg bg-slate-50 p-2">
-              <div className="flex items-center gap-2">
-                <input
-                  aria-label={t("plan.funding.name")}
-                  value={fund.name}
-                  onChange={(e) =>
-                    edit((p) => updateListItem(p, "funding", index, { name: e.target.value }))
-                  }
-                  className={`${fieldClass} min-w-0 flex-1`}
-                />
-                <button
-                  type="button"
-                  onClick={() => edit((p) => removeListItem(p, "funding", index))}
-                  className={removeButton}
-                  aria-label={t("plan.remove")}
-                >
-                  ✕
-                </button>
-              </div>
-              <div className="flex items-center gap-2">
-                <input
-                  type="month"
-                  aria-label={t("plan.funding.month", { name: fund.name })}
-                  value={fund.month}
-                  onChange={(e) => {
-                    const month = e.target.value;
-                    if (/^\d{4}-\d{2}$/.test(month))
-                      edit((p) => updateListItem(p, "funding", index, { month }));
-                  }}
-                  className={`${fieldClass} w-40`}
-                />
-                <MoneyInput
-                  label={t("plan.funding.amount", { name: fund.name })}
-                  value={fund.amount}
-                  onChange={(value) =>
-                    edit((p) => updateListItem(p, "funding", index, { amount: value ?? 0 }))
-                  }
-                />
-              </div>
-            </li>
-          ))}
-        </ul>
-        <button
-          type="button"
-          className={smallButton}
-          onClick={() =>
-            edit((p) =>
-              addListItem(p, "funding", {
-                name: t("plan.funding.newName"),
-                amount: 0,
-                month: p.start,
-              }),
-            )
-          }
-        >
-          {t("plan.funding.add")}
-        </button>
-      </Section>
+          <Section title={t("plan.funding.title")} hint={t("plan.funding.hint")}>
+            <ul className="space-y-2">
+              {(plan.funding ?? []).map((fund, index) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: rows have no id and keep their order
+                <li key={index} className="space-y-1.5 rounded-lg bg-slate-50 p-2">
+                  <div className="flex items-center gap-2">
+                    <input
+                      aria-label={t("plan.funding.name")}
+                      value={fund.name}
+                      onChange={(e) =>
+                        edit((p) => updateListItem(p, "funding", index, { name: e.target.value }))
+                      }
+                      className={`${fieldClass} min-w-0 flex-1`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => edit((p) => removeListItem(p, "funding", index))}
+                      className={removeButton}
+                      aria-label={t("plan.remove")}
+                    >
+                      ✕
+                    </button>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="month"
+                      aria-label={t("plan.funding.month", { name: fund.name })}
+                      value={fund.month}
+                      onChange={(e) => {
+                        const month = e.target.value;
+                        if (/^\d{4}-\d{2}$/.test(month))
+                          edit((p) => updateListItem(p, "funding", index, { month }));
+                      }}
+                      className={`${fieldClass} w-40`}
+                    />
+                    <MoneyInput
+                      label={t("plan.funding.amount", { name: fund.name })}
+                      value={fund.amount}
+                      onChange={(value) =>
+                        edit((p) => updateListItem(p, "funding", index, { amount: value ?? 0 }))
+                      }
+                    />
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              className={smallButton}
+              onClick={() =>
+                edit((p) =>
+                  addListItem(p, "funding", {
+                    name: t("plan.funding.newName"),
+                    amount: 0,
+                    month: p.start,
+                  }),
+                )
+              }
+            >
+              {t("plan.funding.add")}
+            </button>
+          </Section>
+        </>
+      )}
     </div>
   );
 }

@@ -293,3 +293,51 @@ export function MonthTable({ result }: { result: PlanResult }) {
     </details>
   );
 }
+
+/** When each phase runs, without any money: for a plan shared without its costs. */
+export function ScheduleTable({ result, process }: { result: PlanResult; process: Process }) {
+  const { t, lang } = useT();
+  const months = result.months.length;
+  return (
+    <div className="space-y-4">
+      <p className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
+        {t("plan.scheduleOnly.notice")}
+      </p>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+        <Tile
+          label={t("plan.tiles.schedule")}
+          value={t("plan.tiles.months", { count: months })}
+          sub={result.end ? `${formatMonth(result.start)} – ${formatMonth(result.end)}` : undefined}
+        />
+      </div>
+      <section className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <h3 className="px-4 pt-3 text-sm font-semibold text-slate-800">
+          {t("plan.scheduleOnly.title")}
+        </h3>
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-slate-200 text-left text-xs text-slate-500">
+              <th className="px-4 py-2 font-medium">{t("plan.table.phase")}</th>
+              <th className="px-4 py-2 font-medium">{t("plan.scheduleOnly.period")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {result.phases
+              .filter((phase) => phase.startDate && phase.endDate)
+              .map((phase) => (
+                <tr key={phase.phaseId} className="border-b border-slate-100 last:border-0">
+                  <td className="px-4 py-2">
+                    {pickText(process.phases.find((p) => p.id === phase.phaseId)?.name, lang) ||
+                      phase.phaseId}
+                  </td>
+                  <td className="px-4 py-2 tabular-nums text-slate-600">
+                    {phase.startDate} – {phase.endDate}
+                  </td>
+                </tr>
+              ))}
+          </tbody>
+        </table>
+      </section>
+    </div>
+  );
+}

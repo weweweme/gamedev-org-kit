@@ -2,6 +2,7 @@ import { pickText } from "@gamedev-org-kit/core";
 import { ReactFlowProvider } from "@xyflow/react";
 import { useEffect } from "react";
 import { EditorPanel } from "./components/editor/EditorPanel";
+import { LiveBanner } from "./components/LiveBanner";
 import { OrgChart } from "./components/OrgChart";
 import { OrgToolbar } from "./components/OrgToolbar";
 import { PlanView } from "./components/plan/PlanView";
@@ -14,6 +15,7 @@ import { useCurrentOrg, useEditing } from "./currentOrg";
 import { redo, undo } from "./docStore";
 import { saveOrg } from "./files";
 import { languages, setLang, useT } from "./i18n";
+import { liveToken } from "./live";
 import { redoPlan, undoPlan } from "./planStore";
 import { redoProcess, undoProcess, useCurrentProcess, useEditingProcess } from "./processDocStore";
 import { saveProcess } from "./processFiles";
@@ -115,7 +117,7 @@ export function App() {
             </button>
           ))}
         </fieldset>
-        <SyncButton />
+        {liveToken ? null : <SyncButton />}
         <a
           href="https://github.com/weweweme/gamedev-org-kit"
           className="text-sm text-slate-500 hover:text-slate-900"
@@ -125,6 +127,7 @@ export function App() {
           GitHub
         </a>
       </header>
+      {liveToken ? <LiveBanner /> : null}
 
       {tab === "org" ? <OrgToolbar /> : null}
 

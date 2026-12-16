@@ -35,11 +35,14 @@ export function PlanProgress({
   process,
   result,
   today = localToday(),
+  hideCosts = false,
 }: {
   plan: Plan;
   process: Process;
   result: PlanResult;
   today?: string;
+  /** A plan shared without its costs: dates only. */
+  hideCosts?: boolean;
 }) {
   const { t, lang } = useT();
   const apply = usePlans((s) => s.apply);
@@ -76,37 +79,43 @@ export function PlanProgress({
               : undefined
           }
         />
-        <Tile
-          label={t("progress.tiles.spent")}
-          value={report.recordedMonths ? short(report.actualToDate) : "–"}
-          sub={
-            report.recordedMonths
-              ? t(report.plannedToDate ? "progress.spentSub" : "progress.spentSubNoPlan", {
-                  diff: `${variance > 0 ? "+" : variance < 0 ? "−" : "±"}${short(Math.abs(variance))}`,
-                  percent: report.plannedToDate
-                    ? `${variance >= 0 ? "+" : "−"}${Math.round((Math.abs(variance) / report.plannedToDate) * 100)}%`
-                    : "",
-                  count: report.recordedMonths,
-                })
-              : t("progress.noSpending")
-          }
-        />
-        <Tile
-          label={t("progress.tiles.left")}
-          tone={(report.projectedBalanceAtEnd ?? 0) < 0 ? "bad" : undefined}
-          value={
-            report.projectedBalanceAtEnd === undefined ? "–" : short(report.projectedBalanceAtEnd)
-          }
-          sub={
-            report.plannedBalanceAtEnd === undefined
-              ? undefined
-              : `${t("progress.planned", { value: short(report.plannedBalanceAtEnd) })}${
-                  report.extraCost
-                    ? ` · ${t("progress.extraCost", { amount: short(report.extraCost) })}`
-                    : ""
-                }`
-          }
-        />
+        {hideCosts ? null : (
+          <>
+            <Tile
+              label={t("progress.tiles.spent")}
+              value={report.recordedMonths ? short(report.actualToDate) : "–"}
+              sub={
+                report.recordedMonths
+                  ? t(report.plannedToDate ? "progress.spentSub" : "progress.spentSubNoPlan", {
+                      diff: `${variance > 0 ? "+" : variance < 0 ? "−" : "±"}${short(Math.abs(variance))}`,
+                      percent: report.plannedToDate
+                        ? `${variance >= 0 ? "+" : "−"}${Math.round((Math.abs(variance) / report.plannedToDate) * 100)}%`
+                        : "",
+                      count: report.recordedMonths,
+                    })
+                  : t("progress.noSpending")
+              }
+            />
+            <Tile
+              label={t("progress.tiles.left")}
+              tone={(report.projectedBalanceAtEnd ?? 0) < 0 ? "bad" : undefined}
+              value={
+                report.projectedBalanceAtEnd === undefined
+                  ? "–"
+                  : short(report.projectedBalanceAtEnd)
+              }
+              sub={
+                report.plannedBalanceAtEnd === undefined
+                  ? undefined
+                  : `${t("progress.planned", { value: short(report.plannedBalanceAtEnd) })}${
+                      report.extraCost
+                        ? ` · ${t("progress.extraCost", { amount: short(report.extraCost) })}`
+                        : ""
+                    }`
+              }
+            />
+          </>
+        )}
       </div>
 
       <section
@@ -166,70 +175,78 @@ export function PlanProgress({
         </div>
       </section>
 
-      <ProgressChart result={result} process={process} report={report} />
+      {hideCosts ? null : (
+        <>
+          <ProgressChart result={result} process={process} report={report} />
 
-      <section
-        aria-label={t("progress.spending.title")}
-        className="rounded-xl border border-slate-200 bg-white px-4 py-3"
-      >
-        <h3 className="mb-1 text-sm font-semibold text-slate-800">
-          {t("progress.spending.title")}
-        </h3>
-        <p className="mb-2 text-xs text-slate-500">{t("progress.spending.explain")}</p>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-slate-200 text-left text-xs text-slate-500">
-                <th className="py-1.5 pr-3 font-medium">{t("progress.spending.month")}</th>
-                <th className="py-1.5 pr-3 text-right font-medium">
-                  {t("progress.chart.planned")}
-                </th>
-                <th className="py-1.5 pr-3 text-right font-medium">{t("progress.chart.actual")}</th>
-                <th className="py-1.5 text-right font-medium">{t("progress.phases.diff")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {report.spending.map((row) => {
-                const current = row.month === today.slice(0, 7);
-                const diff = row.actual === undefined ? undefined : row.actual - row.planned;
-                return (
-                  <tr
-                    key={row.month}
-                    className={`border-b border-slate-100 last:border-0 ${current ? "bg-indigo-50/50" : ""}`}
-                  >
-                    <td className="py-1 pr-3">
-                      {formatMonth(row.month)}
-                      {current ? (
-                        <span className="ml-1.5 text-xs text-indigo-700">
-                          {t("progress.chart.today")}
-                        </span>
-                      ) : null}
-                    </td>
-                    <td className="py-1 pr-3 text-right tabular-nums text-slate-600">
-                      {money(row.planned)}
-                    </td>
-                    <td className="py-1 pr-3">
-                      <MoneyInput
-                        label={t("progress.spending.actualOf", { month: formatMonth(row.month) })}
-                        value={row.actual}
-                        onChange={(amount) => edit((p) => setActualSpend(p, row.month, amount))}
-                        className="ml-auto w-36"
-                      />
-                    </td>
-                    <td
-                      className={`py-1 text-right tabular-nums ${(diff ?? 0) > 0 ? "text-red-600" : "text-slate-600"}`}
-                    >
-                      {diff === undefined
-                        ? ""
-                        : `${diff > 0 ? "+" : diff < 0 ? "−" : ""}${money(Math.abs(diff))}`}
-                    </td>
+          <section
+            aria-label={t("progress.spending.title")}
+            className="rounded-xl border border-slate-200 bg-white px-4 py-3"
+          >
+            <h3 className="mb-1 text-sm font-semibold text-slate-800">
+              {t("progress.spending.title")}
+            </h3>
+            <p className="mb-2 text-xs text-slate-500">{t("progress.spending.explain")}</p>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200 text-left text-xs text-slate-500">
+                    <th className="py-1.5 pr-3 font-medium">{t("progress.spending.month")}</th>
+                    <th className="py-1.5 pr-3 text-right font-medium">
+                      {t("progress.chart.planned")}
+                    </th>
+                    <th className="py-1.5 pr-3 text-right font-medium">
+                      {t("progress.chart.actual")}
+                    </th>
+                    <th className="py-1.5 text-right font-medium">{t("progress.phases.diff")}</th>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </section>
+                </thead>
+                <tbody>
+                  {report.spending.map((row) => {
+                    const current = row.month === today.slice(0, 7);
+                    const diff = row.actual === undefined ? undefined : row.actual - row.planned;
+                    return (
+                      <tr
+                        key={row.month}
+                        className={`border-b border-slate-100 last:border-0 ${current ? "bg-indigo-50/50" : ""}`}
+                      >
+                        <td className="py-1 pr-3">
+                          {formatMonth(row.month)}
+                          {current ? (
+                            <span className="ml-1.5 text-xs text-indigo-700">
+                              {t("progress.chart.today")}
+                            </span>
+                          ) : null}
+                        </td>
+                        <td className="py-1 pr-3 text-right tabular-nums text-slate-600">
+                          {money(row.planned)}
+                        </td>
+                        <td className="py-1 pr-3">
+                          <MoneyInput
+                            label={t("progress.spending.actualOf", {
+                              month: formatMonth(row.month),
+                            })}
+                            value={row.actual}
+                            onChange={(amount) => edit((p) => setActualSpend(p, row.month, amount))}
+                            className="ml-auto w-36"
+                          />
+                        </td>
+                        <td
+                          className={`py-1 text-right tabular-nums ${(diff ?? 0) > 0 ? "text-red-600" : "text-slate-600"}`}
+                        >
+                          {diff === undefined
+                            ? ""
+                            : `${diff > 0 ? "+" : diff < 0 ? "−" : ""}${money(Math.abs(diff))}`}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </>
+      )}
     </div>
   );
 }

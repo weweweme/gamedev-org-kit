@@ -4,6 +4,7 @@ import { App } from "./App";
 import { startCloud } from "./cloud/cloudStore";
 import { startDraftSync } from "./drafts";
 import { importSharedFromLocation } from "./files";
+import { liveToken, startLiveView } from "./live";
 import { importSharedPlanFromLocation } from "./planFiles";
 import { startSyncTracking } from "./sync/syncStore";
 import { activeTeam } from "./workspace";
@@ -18,14 +19,19 @@ const importShared = async () => {
   await importSharedFromLocation();
   await importSharedPlanFromLocation();
 };
-void startDraftSync()
-  .then(importShared)
-  .then(() => {
-    // The gist holds the user's own documents; a team's workspace syncs only with the team.
-    if (!activeTeam) startSyncTracking();
-    return startCloud();
-  });
-window.addEventListener("hashchange", () => void importShared());
+if (liveToken) {
+  // A live share link: show the shared document only; keep nothing in this browser.
+  void startLiveView();
+} else {
+  void startDraftSync()
+    .then(importShared)
+    .then(() => {
+      // The gist holds the user's own documents; a team's workspace syncs only with the team.
+      if (!activeTeam) startSyncTracking();
+      return startCloud();
+    });
+  window.addEventListener("hashchange", () => void importShared());
+}
 
 createRoot(root).render(
   <StrictMode>

@@ -1,8 +1,9 @@
-import { addMonths, computePlan, createPlan, pickText } from "@gamedev-org-kit/core";
+import { addMonths, computePlan, createPlan, pickText, planHasCosts } from "@gamedev-org-kit/core";
 import { useMemo, useState } from "react";
 import { orgs, processes } from "../../data";
 import { uniqueDocId, useDocs } from "../../docStore";
 import { useT } from "../../i18n";
+import { liveToken } from "../../live";
 import {
   clearPlanHistory,
   redoPlan,
@@ -22,7 +23,14 @@ import { PLAN_RESULTS_ID, PlanActions } from "./PlanActions";
 import { BalanceChart, SpendChart } from "./PlanCharts";
 import { OrgSelect, PlanInputs, ProcessSelect } from "./PlanInputs";
 import { PlanProgress } from "./PlanProgress";
-import { HiringTable, MonthTable, PhaseCostTable, PlanIssues, PlanTiles } from "./PlanSummary";
+import {
+  HiringTable,
+  MonthTable,
+  PhaseCostTable,
+  PlanIssues,
+  PlanTiles,
+  ScheduleTable,
+} from "./PlanSummary";
 import { usePlanSources } from "./resolve";
 
 const buttonClass =
@@ -148,6 +156,8 @@ export function PlanView() {
   const plan = useCurrentPlan();
   const [creating, setCreating] = useState(false);
   const [resultView, setResultView] = useState<"plan" | "progress">("plan");
+  // A live share link without costs shows the schedule only, not money that reads as zero.
+  const hideCosts = Boolean(liveToken) && plan !== undefined && !planHasCosts(plan);
   const [comparing, setComparing] = useState(false);
   const put = usePlans((s) => s.put);
   const canUndo = useCanUndoPlan();
@@ -228,7 +238,14 @@ export function PlanView() {
       <NoticeBanner />
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <aside className="overflow-y-auto border-slate-200 lg:w-[400px] lg:shrink-0 lg:border-r">
-          <PlanInputs plan={plan} org={org} process={process} roles={roles} result={result} />
+          <PlanInputs
+            plan={plan}
+            org={org}
+            process={process}
+            roles={roles}
+            result={result}
+            hideCosts={hideCosts}
+          />
         </aside>
         <section
           id={PLAN_RESULTS_ID}
@@ -257,7 +274,9 @@ export function PlanView() {
                 ))}
               </fieldset>
               {resultView === "progress" ? (
-                <PlanProgress plan={plan} process={process} result={result} />
+                <PlanProgress plan={plan} process={process} result={result} hideCosts={hideCosts} />
+              ) : hideCosts ? (
+                <ScheduleTable result={result} process={process} />
               ) : (
                 <>
                   <PlanTiles result={result} />

@@ -526,3 +526,80 @@ export function openDocument(kind: SyncKind, id: string): void {
     view.setTab("org");
   }
 }
+
+// --- live share links ---
+
+export interface ShareLink {
+  token: string;
+  kind: SyncKind;
+  slug: string;
+  includeCosts: boolean;
+  includePeople: boolean;
+  createdAt: string;
+}
+
+/** The address that opens a live share link. */
+export function shareLinkUrl(token: string): string {
+  const url = new URL(window.location.href);
+  url.hash = "";
+  url.search = "";
+  url.searchParams.set("live", token);
+  return url.toString();
+}
+
+export async function listShareLinks(team: string): Promise<ShareLink[]> {
+  const { data, error, status } = await api()
+    .from("share_links")
+    .select("token, kind, slug, include_costs, include_people, created_at")
+    .eq("team_id", team)
+    .order("created_at", { ascending: false });
+  if (error) throw cloudError(error, status);
+  return (
+    (data ?? []) as {
+      token: string;
+      kind: SyncKind;
+      slug: string;
+      include_costs: boolean;
+      include_people: boolean;
+      created_at: string;
+    }[]
+  ).map((row) => ({
+    token: row.token,
+    kind: row.kind,
+    slug: row.slug,
+    includeCosts: row.include_costs,
+    includePeople: row.include_people,
+    createdAt: row.created_at,
+  }));
+}
+
+/** A link anyone can open to see the document as the team last saved it. */
+export async function createShareLink(
+  team: string,
+  kind: SyncKind,
+  slug: string,
+  options: { includeCosts: boolean; includePeople: boolean },
+): Promise<string> {
+  const user = useCloud.getState().user;
+  if (!user) throw new CloudError("forbidden", "signed out");
+  const { data, error, status } = await api()
+    .from("share_links")
+    .insert({
+      team_id: team,
+      kind,
+      slug,
+      include_costs: options.includeCosts,
+      include_people: options.includePeople,
+      created_by: user.id,
+    })
+    .select("token")
+    .single();
+  if (error) throw cloudError(error, status);
+  return (data as { token: string }).token;
+}
+
+/** Ends a link at once: whoever has it sees nothing from then on. */
+export async function removeShareLink(token: string): Promise<void> {
+  const { error, status } = await api().from("share_links").delete().eq("token", token);
+  if (error) throw cloudError(error, status);
+}

@@ -210,6 +210,25 @@ export function fakeCloud() {
   /** The provider of each sign-in started (github, google). */
   const providers: string[] = [];
 
+  const shareLinks = new Map<
+    string,
+    { team: string; kind: string; slug: string; costs: boolean; people: boolean; created: string }
+  >();
+  const COSTS = ["roleRates", "nodeRates", "contracts", "fixedCosts", "funding", "progress"];
+  const withoutCosts = (plan: Record<string, unknown>) => {
+    const out = Object.fromEntries(Object.entries(plan).filter(([key]) => !COSTS.includes(key)));
+    const phases = (plan.progress as { phases?: unknown[] } | undefined)?.phases;
+    return phases?.length ? { ...out, progress: { phases } } : out;
+  };
+  type Node = { people?: unknown; children?: Node[] } & Record<string, unknown>;
+  const withoutPeople = (org: { nodes?: Node[] }) => {
+    const strip = (nodes: Node[]): Node[] =>
+      nodes.map(({ people: _p, children, ...node }) =>
+        children ? { ...node, children: strip(children) } : node,
+      );
+    return org.nodes ? { ...org, nodes: strip(org.nodes) } : org;
+  };
+
   const addTeam = (name: string, owner: string, personal: boolean) => {
     const team: FakeTeam = {
       id: newId(),
@@ -329,6 +348,68 @@ export function fakeCloud() {
           })),
         });
       }
+      if (path === "/rest/v1/share_links") {
+        if (method === "GET") {
+          const team = eq(url, "team_id") ?? "";
+          if (!roleIn(team)) return route.fulfill({ json: [] });
+          return route.fulfill({
+            json: [...shareLinks]
+              .filter(([, link]) => link.team === team)
+              .map(([token, link]) => ({
+                token,
+                kind: link.kind,
+                slug: link.slug,
+                include_costs: link.costs,
+                include_people: link.people,
+                created_at: link.created,
+              })),
+          });
+        }
+        if (method === "POST") {
+          const b = body();
+          const role = roleIn(b.team_id as string);
+          if (!role || role === "viewer") return fail(route, "forbidden", "42501");
+          const token = `${"ab".repeat(30)}${String(shareLinks.size).padStart(4, "0")}`;
+          shareLinks.set(token, {
+            team: b.team_id as string,
+            kind: b.kind as string,
+            slug: b.slug as string,
+            costs: Boolean(b.include_costs),
+            people: Boolean(b.include_people),
+            created: new Date().toISOString(),
+          });
+          return route.fulfill({ json: { token } });
+        }
+        if (method === "DELETE") {
+          const token = eq(url, "token") ?? "";
+          const link = shareLinks.get(token);
+          const role = link && roleIn(link.team);
+          if (!role || role === "viewer") return fail(route, "forbidden", "42501");
+          shareLinks.delete(token);
+          return route.fulfill({ status: 204 });
+        }
+      }
+      if (path === "/rest/v1/rpc/shared_document") {
+        // Anyone, signed in or not: the same trimming as the shared_document function.
+        const link = shareLinks.get(body().share_token as string);
+        const team = link && teams.get(link.team);
+        const row = team?.docs.get(`${link?.kind}/${link?.slug}`);
+        if (!link || !team || !row || row.deleted) return route.fulfill({ json: null });
+        let doc = row.content as Record<string, unknown>;
+        if (link.kind === "plan" && !link.costs) doc = withoutCosts(doc);
+        if (link.kind === "org" && !link.people) doc = withoutPeople(doc);
+        const shared: Record<string, unknown> = { kind: link.kind, updatedAt: row.updated_at, doc };
+        if (link.kind === "plan") {
+          const org = team.docs.get(`org/${String(doc.org)}`);
+          if (org && !org.deleted)
+            shared.org = link.people
+              ? org.content
+              : withoutPeople(org.content as { nodes?: Node[] });
+          const process = team.docs.get(`process/${String(doc.process)}`);
+          if (process && !process.deleted) shared.process = process.content;
+        }
+        return route.fulfill({ json: shared });
+      }
       if (path === "/rest/v1/document_history") {
         const select = url.searchParams.get("select") ?? "";
         const id = eq(url, "id");
@@ -389,6 +470,7 @@ export function fakeCloud() {
     teams,
     saves,
     history,
+    shareLinks,
     install,
     providers,
     teamNamed: (name: string) => [...teams.values()].find((team) => team.name === name),

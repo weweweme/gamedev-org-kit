@@ -285,3 +285,118 @@ describe("document history", () => {
     expect(rows[0]?.version).toBe(56);
   });
 });
+
+describe("share links", () => {
+  const plan = {
+    id: "p",
+    org: "studio",
+    process: "flow",
+    roleRates: [{ role: "programmer", monthly: 1 }],
+    fixedCosts: [{ name: "tools", monthly: 1 }],
+    funding: [{ name: "seed", amount: 1, month: "2027-01" }],
+    progress: {
+      phases: [{ phase: "a", done: "2027-02-01" }],
+      spending: [{ month: "2027-01", amount: 1 }],
+    },
+  };
+  const org = {
+    id: "studio",
+    nodes: [
+      {
+        id: "lead",
+        people: [{ name: "Kim" }],
+        children: [{ id: "dev", people: [{ name: "Lee" }] }],
+      },
+    ],
+  };
+  const anon = async <T>(run: () => Promise<T>) => {
+    await t.db.exec("set role anon");
+    try {
+      return await run();
+    } finally {
+      await t.db.exec("reset role");
+    }
+  };
+  const shared = (token: string) =>
+    anon(() =>
+      t.one<{ s: Record<string, unknown> | null }>("select shared_document($1) as s", [token]),
+    );
+  const link = (
+    who: string,
+    team: string,
+    kind: string,
+    slug: string,
+    costs = false,
+    people = false,
+  ) =>
+    t.as(who, () =>
+      t.one<{ token: string }>(
+        "insert into share_links (team_id, kind, slug, include_costs, include_people, created_by) values ($1, $2, $3, $4, $5, $6) returning token",
+        [team, kind, slug, costs, people, who],
+      ),
+    );
+
+  it("shows the latest version to anyone with the link, without money or names by default", async () => {
+    await t.as(alice, () => save(aliceTeam, "p", plan, null));
+    await t.as(alice, () =>
+      t.one("select save_document($1, 'org', 'studio', $2, null)", [aliceTeam, org]),
+    );
+    await t.as(alice, () =>
+      t.one("select save_document($1, 'process', 'flow', '{\"id\":\"flow\"}', null)", [aliceTeam]),
+    );
+    const token = (await link(alice, aliceTeam, "plan", "p"))?.token ?? "";
+    expect(token).toMatch(/^[0-9a-f]{64}$/);
+
+    const out = (await shared(token))?.s as {
+      kind: string;
+      doc: Record<string, unknown>;
+      org: { nodes: { people?: unknown; children: { people?: unknown }[] }[] };
+      process: { id: string };
+    };
+    expect(out.kind).toBe("plan");
+    expect(Object.keys(out.doc).sort()).toEqual(["id", "org", "process", "progress"]);
+    expect(out.doc.progress).toEqual({ phases: plan.progress.phases });
+    expect(out.org.nodes[0]?.people).toBeUndefined();
+    expect(out.org.nodes[0]?.children[0]?.people).toBeUndefined();
+    expect(out.process.id).toBe("flow");
+
+    // Always the latest save.
+    await t.as(alice, () => save(aliceTeam, "p", { ...plan, id: "p2" }, 1));
+    const latest = (await shared(token))?.s as { doc: { id: string } } | undefined;
+    expect(latest?.doc.id).toBe("p2");
+
+    // With costs and people when the link says so.
+    const full = (await link(alice, aliceTeam, "plan", "p", true, true))?.token ?? "";
+    const all = (await shared(full))?.s as { doc: Record<string, unknown>; org: typeof org };
+    expect(all.doc.fixedCosts).toEqual(plan.fixedCosts);
+    expect(all.org.nodes[0]?.people).toEqual([{ name: "Kim" }]);
+  });
+
+  it("ends when the link or the document is removed, and only editors make links", async () => {
+    await t.as(alice, () =>
+      t.one("select save_document($1, 'org', 'studio', $2, null)", [aliceTeam, org]),
+    );
+    const token = (await link(alice, aliceTeam, "org", "studio"))?.token ?? "";
+    const chart = (await shared(token))?.s as { doc: typeof org };
+    expect(chart.doc.nodes[0]?.people).toBeUndefined();
+
+    expect((await shared("0".repeat(64)))?.s).toBeNull();
+    await expect(anon(() => t.rows("select * from share_links"))).rejects.toThrow(
+      "permission denied",
+    );
+    await expect(link(bob, aliceTeam, "org", "studio")).rejects.toThrow();
+    await t.db.query(
+      "insert into team_members (team_id, user_id, role) values ($1, $2, 'viewer')",
+      [aliceTeam, bob],
+    );
+    await expect(link(bob, aliceTeam, "org", "studio")).rejects.toThrow();
+    expect(await t.as(bob, () => t.rows("select token from share_links"))).toHaveLength(1);
+
+    await t.as(alice, () => t.one("select delete_document($1, 'org', 'studio', 1)", [aliceTeam]));
+    expect((await shared(token))?.s).toBeNull();
+    await t.as(alice, () => save(aliceTeam, "x", plan, null));
+    const other = (await link(alice, aliceTeam, "plan", "x"))?.token ?? "";
+    await t.as(alice, () => t.rows("delete from share_links where token = $1", [other]));
+    expect((await shared(other))?.s).toBeNull();
+  });
+});
