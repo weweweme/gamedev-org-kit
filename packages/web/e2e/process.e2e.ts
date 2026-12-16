@@ -16,7 +16,7 @@ test("applies an org chart and finds gaps", async ({ page }) => {
 test("a fully staffed chart reports no gaps", async ({ page }) => {
   await page.getByRole("button", { name: "라이브 업데이트 사이클" }).click();
   await page.getByLabel("적용할 조직도").selectOption("mobile-live-rpg");
-  await expect(page.getByText("모든 단계의 역할이 채워져 있다.")).toBeVisible();
+  await expect(page.getByText("모든 단계의 역할이 채워져 있어요.")).toBeVisible();
 });
 
 test("a solo chart covers roles through extra hats", async ({ page }) => {

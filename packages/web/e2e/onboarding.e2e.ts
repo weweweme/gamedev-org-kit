@@ -13,13 +13,13 @@ test("a first visit gets a short tour that walks the tabs and opens an example",
     /bg-slate-900/,
   );
   await tour.getByRole("button", { name: "다음" }).click();
-  await expect(tour).toContainText("2. 개발 방식");
+  await expect(tour).toContainText("2. 프로세스");
   await expect(page.getByRole("combobox", { name: "적용할 조직도" })).toBeVisible();
   await tour.getByRole("button", { name: "다음" }).click();
   await expect(tour).toContainText("3. 계획");
   await expect(page.getByRole("button", { name: "초안 만들기" })).toBeVisible();
   await tour.getByRole("button", { name: "이전" }).click();
-  await expect(tour).toContainText("2. 개발 방식");
+  await expect(tour).toContainText("2. 프로세스");
   await tour.getByRole("button", { name: "다음" }).click();
   await tour.getByRole("button", { name: "다음" }).click();
   await expect(tour).toContainText("4. 저장과 공유");

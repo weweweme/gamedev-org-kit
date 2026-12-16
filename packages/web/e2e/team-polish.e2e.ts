@@ -41,7 +41,7 @@ test.describe("team polish", () => {
     const dialog = page.getByRole("dialog", { name: /내 공간 문서를 스튜디오로/ });
     await dialog.getByRole("checkbox", { name: /내 개인 계획/ }).check();
     await dialog.getByRole("button", { name: "1개 가져오기" }).click();
-    await expect(dialog.getByRole("status")).toContainText("1개를 가져왔다");
+    await expect(dialog.getByRole("status")).toContainText("1개를 가져왔어요");
     await expect
       .poll(() => [...team.docs.values()].map(nameOf), { timeout: 10_000 })
       .toContain("내 개인 계획");
@@ -98,7 +98,7 @@ test.describe("team polish", () => {
       .nth(1)
       .getByRole("button", { name: /첫 이름을 v\d+으로 되돌리기/ })
       .click();
-    await expect(dialog.getByRole("status")).toContainText("되돌렸다");
+    await expect(dialog.getByRole("status")).toContainText("되돌렸어요");
     await dialog.getByRole("button", { name: "닫기" }).click();
     await expect(planName(page)).toHaveValue("첫 이름");
     // It goes to the team like any edit, and Bob sees it.

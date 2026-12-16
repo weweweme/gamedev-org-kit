@@ -40,7 +40,7 @@ describe("checkDataFiles", () => {
       {
         path: "data/roles/author.yaml",
         line: 2,
-        message: "파일 이름은 id와 같아야 한다: writer.yaml",
+        message: "파일 이름은 id와 같아야 해요: writer.yaml",
       },
     ]);
     expect(

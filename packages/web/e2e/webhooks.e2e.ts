@@ -32,10 +32,10 @@ test("owners send the team's plan summary to Slack or Discord", async ({ page })
   const account = await accountPanel(page);
   await account.getByRole("button", { name: "Slack·Discord 알림" }).click();
   const dialog = page.getByRole("dialog", { name: /Slack·Discord 알림/ });
-  await expect(dialog.getByText("아직 없다.")).toBeVisible();
+  await expect(dialog.getByText("아직 없어요.")).toBeVisible();
   const address = dialog.getByLabel("웹후크 주소");
   await address.fill("https://example.com/hook");
-  await expect(dialog.getByText(/웹후크 주소가 아니다/)).toBeVisible();
+  await expect(dialog.getByText(/웹후크 주소가 아니에요/)).toBeVisible();
   await expect(dialog.getByRole("button", { name: "추가" })).toBeDisabled();
   await address.fill("https://hooks.slack.com/services/T000/B000/secretpart1234");
   await dialog.getByRole("button", { name: "추가" }).click();
@@ -49,13 +49,13 @@ test("owners send the team's plan summary to Slack or Discord", async ({ page })
   expect(hook?.app_url).toMatch(/^http/);
 
   await list.getByRole("button", { name: "지금 요약 보내기" }).click();
-  await expect(list.getByRole("status")).toHaveText("보냈다. 채널을 확인한다.");
+  await expect(list.getByRole("status")).toHaveText("보냈어요. 채널을 확인해 주세요.");
   expect(cloud.webhookTests).toHaveLength(1);
 
   await list.getByLabel("주간 요약 (월요일 9시)").uncheck();
   await expect.poll(() => hook?.weekly).toBe(false);
   await list.getByRole("button", { name: "삭제" }).click();
-  await expect(dialog.getByText("아직 없다.")).toBeVisible();
+  await expect(dialog.getByText("아직 없어요.")).toBeVisible();
   expect(cloud.webhooks.size).toBe(0);
   await page.keyboard.press("Escape");
 

@@ -100,17 +100,17 @@ test("breaks a phase into work items with owners, and finishes it when they are 
   await expect(work.getByText("기한 지남 1")).toBeVisible();
   await page.getByRole("button", { name: /^알림 \(읽지 않음/ }).click();
   await expect(
-    page.getByRole("region", { name: "알림" }).getByText(/기한이 지난 할 일 1개/),
+    page.getByRole("region", { name: "알림" }).getByText(/기한이 지난 할 일이 1개 있어요/),
   ).toBeVisible();
   await page.keyboard.press("Escape");
   await work.getByLabel("플레이테스트 상태").selectOption("done");
   await expect(work.getByText("기한 지남 1")).toHaveCount(0);
-  await expect(work.getByText("이 단계의 할 일을 모두 끝냈다.")).toBeVisible();
+  await expect(work.getByText("이 단계의 할 일을 모두 끝냈어요.")).toBeVisible();
   await work.getByRole("button", { name: "2027-01-10 완료로 적기" }).click();
   const first = page.getByRole("region", { name: "단계별 진행" }).getByRole("row").nth(1);
   await expect(first.locator('input[type="date"]')).toHaveValue("2027-01-10");
   await expect(first).toContainText("2/2");
-  await expect(work.getByText("이 단계의 할 일을 모두 끝냈다.")).toHaveCount(0);
+  await expect(work.getByText("이 단계의 할 일을 모두 끝냈어요.")).toHaveCount(0);
 
   // Rename, then saved with the plan.
   const rename = work.getByLabel("플레이테스트 이름");
