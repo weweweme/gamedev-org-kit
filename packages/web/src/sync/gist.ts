@@ -4,7 +4,7 @@
  */
 
 const API = "https://api.github.com";
-export const GIST_DESCRIPTION = "gamedev-org-kit sync";
+const GIST_DESCRIPTION = "gamedev-org-kit sync";
 export const MANIFEST_FILE = "gamedev-org-kit.json";
 
 export class GistError extends Error {

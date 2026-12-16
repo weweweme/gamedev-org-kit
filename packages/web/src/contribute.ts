@@ -1,6 +1,5 @@
 import { type ContributionWarning, pickText, prepareContribution } from "@gamedev-org-kit/core";
 import type { Org, Process } from "@gamedev-org-kit/schema";
-import { strToU8, zipSync } from "fflate";
 import { stringify } from "yaml";
 import { rolesById } from "./data";
 import i18n from "./i18n";
@@ -15,7 +14,9 @@ const GUIDE_URL = "https://github.com/weweweme/gamedev-org-kit/blob/main/CONTRIB
 // No anchors/aliases: data files should read plainly even when two fields share a value.
 const yaml = (value: unknown) => stringify(value, { lineWidth: 0, aliasDuplicateObjects: false });
 
-function download(files: Record<string, string>, zipName: string) {
+async function download(files: Record<string, string>, zipName: string) {
+  // Loaded on the first contribution export, not with the app.
+  const { strToU8, zipSync } = await import("fflate");
   const zipped = zipSync(
     Object.fromEntries(Object.entries(files).map(([p, s]) => [p, strToU8(s)])),
   );
@@ -70,7 +71,7 @@ function guide(files: string[], warnings: string[]): string {
 
 function finish(files: Record<string, string>, id: string, warnings: string[]) {
   const paths = Object.keys(files);
-  download({ ...files, "CONTRIBUTE.md": guide(paths, warnings) }, `contribution-${id}.zip`);
+  void download({ ...files, "CONTRIBUTE.md": guide(paths, warnings) }, `contribution-${id}.zip`);
   useView.getState().setNotice({
     kind: warnings.length ? "warning" : "success",
     title: i18n.t("contribute.done", { count: paths.length }),

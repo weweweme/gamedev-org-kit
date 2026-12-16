@@ -1,10 +1,19 @@
 import type { OrgView } from "@gamedev-org-kit/core";
-import ELK from "elkjs/lib/elk.bundled.js";
+import type { ELK } from "elkjs/lib/elk-api";
 
 export const NODE_WIDTH = 200;
 export const NODE_HEIGHT = 56;
 
-const elk = new ELK();
+// The layout engine is the largest library here (about 1.6 MB), so it is loaded when the first
+// chart is laid out, and runs in a worker so a big chart does not freeze the page.
+let engine: Promise<ELK> | undefined;
+function elk(): Promise<ELK> {
+  engine ??= Promise.all([
+    import("elkjs/lib/elk-api.js"),
+    import("elkjs/lib/elk-worker.min.js?url"),
+  ]).then(([api, worker]) => new api.default({ workerUrl: worker.default }));
+  return engine;
+}
 
 export const ROOT_ID = "__root__";
 export const ROOT_WIDTH = 160;
@@ -16,7 +25,7 @@ export const ROOT_WIDTH = 160;
  */
 export async function layoutOrg(view: OrgView): Promise<Map<string, { x: number; y: number }>> {
   const roots = view.nodes.filter((node) => node.depth === 0);
-  const result = await elk.layout({
+  const result = await (await elk()).layout({
     id: "root",
     layoutOptions: {
       "elk.algorithm": "layered",

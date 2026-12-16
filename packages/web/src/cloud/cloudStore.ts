@@ -637,7 +637,7 @@ export function maskWebhook(url: string): string {
 }
 
 /** The app's own address, for the "open" link at the end of each message. */
-export function appUrl(): string {
+function appUrl(): string {
   const url = new URL(window.location.href);
   url.hash = "";
   url.search = "";

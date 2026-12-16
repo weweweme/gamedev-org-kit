@@ -170,8 +170,6 @@ export {
   shareTokenFromHash,
   stripPeople,
 } from "./share";
-export type { StorageAdapter, StoredFile } from "./storage";
-export { MemoryStorage } from "./storage";
 export {
   contentHash,
   planSync,

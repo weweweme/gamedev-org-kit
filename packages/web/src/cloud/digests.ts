@@ -11,7 +11,7 @@ import { cloudError } from "./remote";
  * because it does not run the planner. After every sync to a team this brings the team's digests
  * in line with this browser's tracked plans: changed ones uploaded, gone or untracked ones removed.
  */
-export function localDigests(): Map<string, PlanDigest> {
+function localDigests(): Map<string, PlanDigest> {
   const out = new Map<string, PlanDigest>();
   const orgDocs = useDocs.getState().docs;
   const processDocs = useProcessDocs.getState().docs;
