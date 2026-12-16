@@ -12,6 +12,7 @@ export type PlanAlert =
   | { kind: "over-budget"; percent: number; amount: number; months: number }
   | { kind: "runs-out"; balance: number }
   | { kind: "spending-missing"; month: string }
+  | { kind: "tasks-late"; phase: string; count: number }
   | {
       kind: "phase-ending";
       phase: string;
@@ -58,6 +59,9 @@ export function alertKey(planId: string, alert: PlanAlert): string {
       return `${planId}:spending:${alert.month}`;
     case "phase-ending":
       return `${planId}:ending:${alert.phase}`;
+    case "tasks-late":
+      // More items running late brings it back after it was dismissed.
+      return `${planId}:tasks-late:${alert.phase}:${alert.count}`;
   }
 }
 
@@ -88,6 +92,8 @@ export function planAlerts(report: PlanProgressReport): PlanAlert[] {
           ...openTasks,
         });
     }
+    if (phase.tasks.late)
+      alerts.push({ kind: "tasks-late", phase: phase.phaseId, count: phase.tasks.late });
   }
 
   if (report.slipDays > 0 && report.projectedEnd)

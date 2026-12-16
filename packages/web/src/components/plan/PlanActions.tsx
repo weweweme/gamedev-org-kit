@@ -201,11 +201,18 @@ export function PlanActions({
             end: t("plan.tasks.head.end"),
             phase: t("plan.tasks.head.phase"),
             roles: t("plan.tasks.head.roles"),
+            owner: t("plan.tasks.head.owner"),
+            status: t("plan.tasks.head.status"),
             notes: t("plan.tasks.head.notes"),
             ...Object.fromEntries(
-              (["phase", "sprint", "deliverable", "gate", "hire", "contract"] as const).map((k) => [
-                `kind.${k}`,
-                t(`plan.tasks.kind.${k}`),
+              (["phase", "sprint", "deliverable", "work", "gate", "hire", "contract"] as const).map(
+                (k) => [`kind.${k}`, t(`plan.tasks.kind.${k}`)],
+              ),
+            ),
+            ...Object.fromEntries(
+              (["todo", "doing", "done"] as const).map((s) => [
+                `status.${s}`,
+                t(`progress.tasks.status.${s}`),
               ]),
             ),
           })

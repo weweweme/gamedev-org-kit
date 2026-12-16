@@ -89,7 +89,9 @@ describe("weekSummary", () => {
     expect(weekSummary(report(example, "2027-02-07"))).toEqual({
       from: "2027-02-01",
       to: "2027-02-07",
-      current: [{ phase: "vertical-slice", daysLeft: 113, tasks: { total: 3, done: 1, doing: 1 } }],
+      current: [
+        { phase: "vertical-slice", daysLeft: 113, tasks: { total: 3, done: 1, doing: 1, late: 0 } },
+      ],
       next: { phase: "vertical-slice", plannedEnd: "2027-05-31" },
       finished: ["milestone-planning"],
       slipDays: 7,
@@ -104,7 +106,7 @@ describe("phases in order", () => {
     const out = report(example, "2027-07-10");
     expect(out.phases.map((p) => p.status).slice(0, 3)).toEqual(["done", "overdue", "upcoming"]);
     expect(weekSummary(out).current).toEqual([
-      { phase: "vertical-slice", daysLeft: -40, tasks: { total: 3, done: 1, doing: 1 } },
+      { phase: "vertical-slice", daysLeft: -40, tasks: { total: 3, done: 1, doing: 1, late: 0 } },
     ]);
   });
 });
@@ -116,9 +118,10 @@ describe("work items", () => {
       total: 3,
       done: 1,
       doing: 1,
+      late: 0,
     });
     expect(out.phases.find((p) => p.phaseId === "launch-prep")?.tasks.total).toBe(0);
-    expect(out.tasks).toEqual({ total: 3, done: 1, doing: 1 });
+    expect(out.tasks).toEqual({ total: 3, done: 1, doing: 1, late: 0 });
     const { progress: _p, ...fresh } = example;
     const tracked = addPhaseTasks(fresh, "vertical-slice", ["slice"]);
     expect(report(tracked, "2027-03-15").hasProgress).toBe(true);
@@ -138,6 +141,31 @@ describe("work items", () => {
     expect(planAlerts(report(example, "2027-07-10"))).toContainEqual(
       expect.objectContaining({ kind: "overdue", phase: "vertical-slice", openTasks: 2 }),
     );
+  });
+});
+
+describe("late work items", () => {
+  it("count once past their own due date, and raise one alert per phase", () => {
+    const plan = updatePhaseTask(
+      updatePhaseTask(example, "task-2", { due: "2027-03-01" }),
+      "task-1",
+      { due: "2027-02-01" }, // done already: never late
+    );
+    const before = report(plan, "2027-03-01");
+    expect(before.tasks.late).toBe(0);
+    const after = report(plan, "2027-03-02");
+    expect(after.phases.find((p) => p.phaseId === "vertical-slice")?.tasks.late).toBe(1);
+    expect(planAlerts(after)).toContainEqual({
+      kind: "tasks-late",
+      phase: "vertical-slice",
+      count: 1,
+    });
+    expect(alertKey("p", { kind: "tasks-late", phase: "vertical-slice", count: 2 })).toBe(
+      "p:tasks-late:vertical-slice:2",
+    );
+    expect(
+      updatePhaseTask(plan, "task-2", { due: undefined }).progress?.tasks?.[1],
+    ).not.toHaveProperty("due");
   });
 });
 

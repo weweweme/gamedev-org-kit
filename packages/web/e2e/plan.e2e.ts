@@ -287,14 +287,14 @@ test("exports the plan as tasks for Notion and Jira, and as a calendar", async (
   const notion = await download(/^노션/);
   // Headless Chromium drops non-ASCII download names, so names are not checked here.
   const rows = notion.text.replace(/^﻿/, "").split("\n");
-  expect(rows[0]).toBe("이름,종류,시작,끝,단계,역할,메모");
+  expect(rows[0]).toBe("이름,종류,시작,끝,단계,역할,담당,상태,메모");
   expect(rows[1]).toMatch(/^컨셉,단계,2027-01-01,/);
   expect(notion.text).toContain("게이트 심사: 컨셉,게이트,");
   expect(notion.text).toMatch(/프리프로덕션 \(스프린트\) 1\/\d+,스프린트,/);
 
   const jira = await download(/^지라/);
   expect(jira.text.replace(/^﻿/, "").split("\n")[0]).toBe(
-    "Summary,Issue Type,Description,Start date,Due date,Labels",
+    "Summary,Issue Type,Description,Start date,Due date,Labels,Status",
   );
   expect(jira.text).toMatch(/\n컨셉,Epic,/);
 

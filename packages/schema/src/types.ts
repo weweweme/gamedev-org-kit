@@ -187,6 +187,8 @@ export interface PlanWorkItem {
   /** Org chart node that owns the item. */
   owner?: string;
   status: WorkStatus;
+  /** "YYYY-MM-DD": when the item should be done, if it has its own deadline. */
+  due?: string;
 }
 
 export type DocumentKind = "role" | "org" | "process" | "plan";

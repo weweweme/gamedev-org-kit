@@ -19,7 +19,8 @@ export interface PlanDigest {
     /** Missing when the phase takes no time. */
     end?: string;
     done?: string;
-    tasks: { total: number; done: number };
+    /** Work item counts, and the due dates of those not done yet (so the server can tell late ones). */
+    tasks: { total: number; done: number; due?: string[] };
   }[];
 }
 
@@ -42,8 +43,20 @@ export function planDigest(plan: Plan, result: PlanResult, process: Process): Pl
         start: phase.startDate,
         ...(phase.endDate ? { end: phase.endDate } : {}),
         ...(finished ? { done: finished } : {}),
-        tasks: { total: mine.length, done: mine.filter((task) => task.status === "done").length },
+        tasks: workCounts(mine),
       };
     }),
+  };
+}
+
+function workCounts(items: NonNullable<NonNullable<Plan["progress"]>["tasks"]>) {
+  const due = items
+    .filter((task) => task.status !== "done" && task.due)
+    .map((task) => task.due as string)
+    .sort();
+  return {
+    total: items.length,
+    done: items.filter((task) => task.status === "done").length,
+    ...(due.length ? { due } : {}),
   };
 }

@@ -18,7 +18,13 @@ const STATUS_TONE: Record<WorkStatus, string> = {
   doing: "border-indigo-200 bg-indigo-50 text-indigo-800",
   done: "border-emerald-200 bg-emerald-50 text-emerald-800",
 };
-const select = inputClass.replace("w-full ", "");
+// Field look without its colors, so a tone can set them (classes do not override by order).
+const field = inputClass
+  .replace("w-full ", "")
+  .replace(" border-slate-200 bg-white", "")
+  .replace(" text-slate-800", "");
+const plain = "border-slate-200 bg-white text-slate-800";
+const select = `${field} ${plain}`;
 
 /** Work items per phase: what to do, who owns it, how far along it is. */
 export function PhaseTasks({
@@ -56,6 +62,8 @@ export function PhaseTasks({
   const ownerName = (id: string | undefined) =>
     id ? (owners.find((o) => o.id === id)?.name ?? id) : "";
   const tasks = plan.progress?.tasks ?? [];
+  const late = (task: (typeof tasks)[number]) =>
+    task.status !== "done" && !!task.due && task.due < report.today;
   const used = owners.filter((o) => tasks.some((task) => task.owner === o.id));
   const phases = report.phases.filter((phase) => phase.status !== "no-time");
 
@@ -117,6 +125,11 @@ export function PhaseTasks({
                 <span className="text-xs text-slate-500">
                   {total ? t("progress.tasks.count", { done, total }) : t("progress.tasks.none")}
                 </span>
+                {phase.tasks.late ? (
+                  <span className="rounded bg-red-50 px-1.5 py-0.5 text-xs text-red-800">
+                    {t("progress.tasks.lateCount", { count: phase.tasks.late })}
+                  </span>
+                ) : null}
                 {total ? (
                   <span
                     aria-hidden
@@ -159,7 +172,7 @@ export function PhaseTasks({
                               }),
                             )
                           }
-                          className={`${select} w-24 ${STATUS_TONE[task.status]}`}
+                          className={`${field} w-24 ${STATUS_TONE[task.status]}`}
                         >
                           {STATUSES.map((status) => (
                             <option key={status} value={status}>
@@ -181,9 +194,22 @@ export function PhaseTasks({
                           onKeyDown={(event) => {
                             if (event.key === "Enter") event.currentTarget.blur();
                           }}
-                          className={`${select} order-first min-w-0 basis-full sm:order-none sm:basis-0 sm:flex-1 ${task.status === "done" ? "text-slate-400 line-through" : ""}`}
+                          className={`${field} order-first min-w-0 basis-full border-slate-200 bg-white sm:order-none sm:basis-0 sm:flex-1 ${task.status === "done" ? "text-slate-400 line-through" : "text-slate-800"}`}
+                        />
+                        <input
+                          type="date"
+                          aria-label={t("progress.tasks.dueOf", { title: task.title })}
+                          title={late(task) ? t("progress.tasks.late") : undefined}
+                          value={task.due ?? ""}
+                          onChange={(event) =>
+                            edit((p) =>
+                              updatePhaseTask(p, task.id, { due: event.target.value || undefined }),
+                            )
+                          }
+                          className={`${field} min-w-0 flex-1 sm:w-36 sm:flex-none ${late(task) ? "border-red-300 bg-red-50 text-red-800" : plain}`}
                         />
                         <OwnerSelect
+                          className="order-last basis-full sm:order-none sm:basis-auto"
                           label={t("progress.tasks.ownerOf", { title: task.title })}
                           owners={owners}
                           value={task.owner}
@@ -227,12 +253,14 @@ export function PhaseTasks({
 }
 
 function OwnerSelect({
+  className = "",
   label,
   owners,
   value,
   missing,
   onChange,
 }: {
+  className?: string;
   label: string;
   owners: { id: string; name: string }[];
   value: string | undefined;
@@ -246,7 +274,7 @@ function OwnerSelect({
       aria-label={label}
       value={value ?? ""}
       onChange={(event) => onChange(event.target.value || undefined)}
-      className={`${select} min-w-0 flex-1 sm:w-40 sm:flex-none`}
+      className={`${select} min-w-0 flex-1 sm:w-40 sm:flex-none ${className}`}
     >
       <option value="">{t("progress.tasks.noOwner")}</option>
       {value && !owners.some((o) => o.id === value) ? (
