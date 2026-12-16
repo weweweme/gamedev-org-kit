@@ -3,6 +3,7 @@ import { currentTeam, useCloud } from "../cloud/cloudStore";
 import { useT } from "../i18n";
 import { connect, disconnect, runSync, useSync } from "../sync/syncStore";
 import { activeTeam } from "../workspace";
+import { AlertsButton } from "./AlertsButton";
 import { CloudSection } from "./CloudSection";
 import { since } from "./since";
 import { Viewers } from "./Viewers";
@@ -50,6 +51,7 @@ export function SyncButton() {
   return (
     <div className="flex items-center gap-2">
       <Viewers />
+      <AlertsButton />
       <div className="relative" ref={ref}>
         <button
           type="button"

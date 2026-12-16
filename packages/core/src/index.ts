@@ -73,6 +73,13 @@ export {
   type PlanStaff,
 } from "./plan";
 export {
+  alertKey,
+  type PlanAlert,
+  planAlerts,
+  type WeekSummary,
+  weekSummary,
+} from "./plan-alerts";
+export {
   addListItem,
   type PhaseDuration,
   removeListItem,

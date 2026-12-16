@@ -1,26 +1,24 @@
 import {
   comparePlanProgress,
+  type PlanProgressReport,
   type PlanResult,
   pickText,
   setActualSpend,
   setPhaseDone,
+  weekSummary,
 } from "@gamedev-org-kit/core";
 import type { Plan, Process } from "@gamedev-org-kit/schema";
 import { useMemo } from "react";
+import { usePlanAlerts } from "../../alerts";
 import { useT } from "../../i18n";
 import { usePlans } from "../../planStore";
+import { alertText, alertTone } from "../AlertsButton";
 import { inputClass } from "../fields";
 import { MoneyInput } from "./MoneyInput";
 import { formatMoney, formatMoneyShort, formatMonth } from "./money";
 import { ProgressChart } from "./PlanCharts";
 import { Tile } from "./PlanSummary";
-
-/** Today as "YYYY-MM-DD" in the user's own time zone. */
-export const localToday = () => {
-  const now = new Date();
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-};
+import { localToday } from "./planView";
 
 const STATUS_TONE: Record<string, string> = {
   done: "bg-emerald-50 text-emerald-800",
@@ -62,6 +60,7 @@ export function PlanProgress({
 
   return (
     <div className="space-y-4">
+      {report.hasProgress ? <WeekCard report={report} process={process} planId={plan.id} /> : null}
       {report.hasProgress ? null : (
         <p className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-900">
           {t("progress.intro")}
@@ -248,5 +247,79 @@ export function PlanProgress({
         </>
       )}
     </div>
+  );
+}
+
+/** This week at a glance, with what needs attention in this plan. */
+function WeekCard({
+  report,
+  process,
+  planId,
+}: {
+  report: PlanProgressReport;
+  process: Process;
+  planId: string;
+}) {
+  const { t, lang } = useT();
+  const week = weekSummary(report);
+  const { all } = usePlanAlerts(report.today);
+  const alerts = all.filter((item) => item.plan.id === planId);
+  const phase = (id: string) => pickText(process.phases.find((p) => p.id === id)?.name, lang) || id;
+  const short = (date: string) => date.slice(5).replace("-", ".");
+  return (
+    <section
+      aria-label={t("week.title")}
+      className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm"
+    >
+      <h3 className="text-sm font-semibold text-slate-800">
+        {t("week.title")}{" "}
+        <span className="font-normal text-slate-500">
+          {short(week.from)} – {short(week.to)}
+        </span>
+      </h3>
+      <ul className="mt-2 space-y-1 text-slate-700">
+        {week.current.map((c) => (
+          <li key={c.phase}>
+            {c.daysLeft >= 0
+              ? t("week.current", { phase: phase(c.phase), count: c.daysLeft })
+              : t("week.currentOver", { phase: phase(c.phase), count: -c.daysLeft })}
+          </li>
+        ))}
+        {week.finished.length ? (
+          <li>{t("week.finished", { phases: week.finished.map(phase).join(", ") })}</li>
+        ) : null}
+        {week.next && !week.current.some((c) => c.phase === week.next?.phase) ? (
+          <li>{t("week.next", { phase: phase(week.next.phase), date: week.next.plannedEnd })}</li>
+        ) : null}
+        <li>
+          {week.slipDays > 0
+            ? t("week.late", { count: week.slipDays })
+            : week.slipDays < 0
+              ? t("week.early", { count: -week.slipDays })
+              : t("week.onTime")}
+          {week.spendingVariance !== undefined
+            ? ` · ${t("week.spending", {
+                value: `${week.spendingVariance >= 0 ? "+" : "−"}${Math.round(Math.abs(week.spendingVariance) * 100)}%`,
+              })}`
+            : ""}
+        </li>
+      </ul>
+      {alerts.length ? (
+        <ul
+          aria-label={t("alerts.title")}
+          className="mt-3 space-y-1.5 border-t border-slate-100 pt-2"
+        >
+          {alerts.map((item) => (
+            <li key={item.key} className="flex items-start gap-2">
+              <span
+                aria-hidden
+                className={`mt-1.5 size-2 shrink-0 rounded-full ${alertTone(item)}`}
+              />
+              <span>{alertText(item, t, lang)}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
   );
 }

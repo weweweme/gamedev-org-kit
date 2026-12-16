@@ -95,6 +95,17 @@ export function comparePlanProgress(
     return { phaseId: phase.phaseId, plannedEnd, done, slipDays: undefined, status };
   });
 
+  // Phases run one after another (unless the process runs them side by side): while one is
+  // unfinished, the ones after it have not started, whatever their planned dates say.
+  if (!result.concurrent) {
+    let waiting = false;
+    for (const [i, phase] of phases.entries()) {
+      const started = phase.status === "in-progress" || phase.status === "overdue";
+      if (waiting && started) phases[i] = { ...phase, slipDays: undefined, status: "upcoming" };
+      else if (started) waiting = true;
+    }
+  }
+
   // Where the schedule stands: the latest finished phase's slip, or more if a phase runs over now.
   let slipDays = 0;
   let latestDone: ProgressPhase | undefined;

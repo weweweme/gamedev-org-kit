@@ -31,6 +31,7 @@ import {
   PlanTiles,
   ScheduleTable,
 } from "./PlanSummary";
+import { useResultView } from "./planView";
 import { usePlanSources } from "./resolve";
 
 const buttonClass =
@@ -155,7 +156,8 @@ export function PlanView() {
   const remove = usePlans((s) => s.remove);
   const plan = useCurrentPlan();
   const [creating, setCreating] = useState(false);
-  const [resultView, setResultView] = useState<"plan" | "progress">("plan");
+  const resultView = useResultView((s) => s.view);
+  const setResultView = (view: "plan" | "progress") => useResultView.setState({ view });
   // A live share link without costs shows the schedule only, not money that reads as zero.
   const hideCosts = Boolean(liveToken) && plan !== undefined && !planHasCosts(plan);
   const [comparing, setComparing] = useState(false);
