@@ -1,3 +1,4 @@
+import { readdirSync } from "node:fs";
 import { expect, type Page, type Route, type WebSocketRoute } from "@playwright/test";
 import { CLOUD_URL } from "../playwright.config";
 
@@ -221,6 +222,23 @@ export function fakeCloud() {
     return Object.keys(kept).length ? { ...out, progress: kept } : out;
   };
 
+  /** What the server check reads: sign-in providers on, and server_info. */
+  const server = {
+    providers: { github: true, google: true } as Record<string, boolean>,
+    info: {
+      migrations: readdirSync(new URL("../../cloud/supabase/migrations", import.meta.url))
+        .map((name) => name.split("_")[0] as string)
+        .sort() as string[] | null,
+      pg_net: true,
+      pg_cron: true,
+      webhook_job: true,
+      last_run: { status: "succeeded", at: "2027-01-04T00:05:00Z" } as {
+        status: string;
+        at: string;
+      } | null,
+    },
+  };
+
   /** Plan digests the app uploaded, by team and plan id. */
   const digests = new Map<string, Map<string, unknown>>();
   type FakeWebhook = {
@@ -305,6 +323,9 @@ export function fakeCloud() {
         back.searchParams.set("code", "e2e-code");
         return route.fulfill({ status: 302, headers: { location: back.toString() } });
       }
+      if (path === "/auth/v1/health") return route.fulfill({ json: { name: "GoTrue" } });
+      if (path === "/auth/v1/settings")
+        return route.fulfill({ json: { external: { email: true, ...server.providers } } });
       if (path === "/auth/v1/token") return route.fulfill({ json: session(who) });
       if (path === "/auth/v1/user") return route.fulfill({ json: session(who).user });
       if (path === "/auth/v1/logout") return route.fulfill({ status: 204 });
@@ -480,6 +501,7 @@ export function fakeCloud() {
         hook.last_sent_at = new Date().toISOString();
         return route.fulfill({ json: webhookTests.length });
       }
+      if (path === "/rest/v1/rpc/server_info") return route.fulfill({ json: server.info });
       if (path === "/rest/v1/rpc/webhook_result") {
         return route.fulfill({ json: [{ status_code: 200, error: null }] });
       }
@@ -566,6 +588,7 @@ export function fakeCloud() {
     history,
     shareLinks,
     digests,
+    server,
     webhooks,
     webhookTests,
     install,
