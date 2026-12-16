@@ -23,6 +23,8 @@ export const ko = {
       new: "+ 새 계획",
       delete: "삭제",
       copy: "사본 만들기",
+      more: "더 보기",
+      less: "접기",
       copySuffix: "사본",
       compare: "비교",
     },
@@ -229,6 +231,8 @@ export const ko = {
       includeCostsHint:
         "기본은 단계별 기간만 공유해요. 포함하면 링크를 받은 누구나 인건비를 볼 수 있어요.",
       link: "공유 링크",
+      importedNoCosts:
+        "비용 없이 공유된 계획이라 금액이 모두 0원으로 보인다. 인건비·외주·고정비를 넣으면 계산된다.",
       imported: "공유받은 계획 '{{name}}'을(를) 추가했어요. 필요 없으면 삭제하면 돼요.",
     },
     tasks: {

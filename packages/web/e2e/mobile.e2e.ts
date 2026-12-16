@@ -35,6 +35,12 @@ test("every tab fits a phone screen, with the tabs on one row", async ({ page })
   await page.getByLabel("출시까지 (개월)").click();
   await page.getByRole("button", { name: "초안 만들기" }).click();
   await fitsWidth(page);
+  // Less used plan buttons fold behind "More".
+  await expect(page.getByRole("button", { name: "파일 열기" })).toBeHidden();
+  await page.getByRole("button", { name: "더 보기" }).click();
+  await expect(page.getByRole("button", { name: "파일 열기" })).toBeVisible();
+  await fitsWidth(page);
+  await page.getByRole("button", { name: "접기" }).click();
   const results = page.getByRole("button", { name: "진행 상황" });
   await results.scrollIntoViewIfNeeded();
   await expect(results).toBeInViewport();

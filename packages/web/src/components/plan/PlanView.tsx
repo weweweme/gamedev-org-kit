@@ -161,6 +161,9 @@ export function PlanView() {
   // A live share link without costs shows the schedule only, not money that reads as zero.
   const hideCosts = Boolean(liveToken) && plan !== undefined && !planHasCosts(plan);
   const [comparing, setComparing] = useState(false);
+  // On a phone the less used buttons fold behind "More".
+  const [more, setMore] = useState(false);
+  const secondary = more ? "" : "hidden sm:inline-flex";
   const put = usePlans((s) => s.put);
   const canUndo = useCanUndoPlan();
   const canRedo = useCanRedoPlan();
@@ -204,7 +207,7 @@ export function PlanView() {
               ),
             });
           }}
-          className={buttonClass}
+          className={`${buttonClass} ${secondary}`}
         >
           {t("plan.bar.copy")}
         </button>
@@ -212,18 +215,28 @@ export function PlanView() {
           type="button"
           aria-pressed={comparing}
           onClick={() => setComparing(!comparing)}
-          className={`${buttonClass} ${comparing ? "bg-slate-900 text-white hover:bg-slate-700" : ""}`}
+          className={`${buttonClass} ${secondary} ${comparing ? "bg-slate-900 text-white hover:bg-slate-700" : ""}`}
         >
           {t("plan.bar.compare")}
         </button>
-        <span className="mx-1 h-5 w-px bg-slate-200" aria-hidden />
+        <span className="mx-1 hidden h-5 w-px bg-slate-200 sm:inline" aria-hidden />
         <button type="button" onClick={undoPlan} disabled={!canUndo} className={buttonClass}>
           {t("doc.undo")}
         </button>
         <button type="button" onClick={redoPlan} disabled={!canRedo} className={buttonClass}>
           {t("doc.redo")}
         </button>
-        <div className="ml-auto flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          aria-expanded={more}
+          onClick={() => setMore(!more)}
+          className={`${buttonClass} sm:hidden`}
+        >
+          {more ? t("plan.bar.less") : t("plan.bar.more")}
+        </button>
+        <div
+          className={`${more ? "flex" : "hidden"} w-full flex-wrap items-center gap-2 sm:ml-auto sm:flex sm:w-auto`}
+        >
           <PlanActions plan={plan} org={org} process={process} roles={roles} result={result} />
           <button
             type="button"

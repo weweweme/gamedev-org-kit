@@ -137,6 +137,7 @@ test("a share link carries the schedule, and costs only when asked", async ({ pa
   const receiver = await context.newPage();
   await receiver.goto(scheduleOnly);
   await expect(receiver.getByText(/공유받은 계획 '1인 타이쿤'을\(를\) 추가했어요/)).toBeVisible();
+  await expect(receiver.getByText(/비용 없이 공유된 계획이라 금액이 모두 0원/)).toBeVisible();
   await expect(receiver.getByLabel("프로덕션 마일스톤 기간(개월)")).toHaveValue("10");
   await expect(receiver.getByLabel("1인 개발자 월 비용")).toHaveValue("");
   await context.close();
