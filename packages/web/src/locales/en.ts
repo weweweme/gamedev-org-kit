@@ -953,8 +953,8 @@ export const en: Translation = {
   },
   contribute: {
     button: "Export for contribution",
-    title: "Download '{{name}}' as files (zip) you can contribute to the repository",
-    done: "Downloaded {{count}} files for contribution as a zip. Follow CONTRIBUTE.md inside to open a PR",
+    title: "Turn '{{name}}' into repository files and see how to open a pull request on GitHub",
+    done: "Downloaded {{count}} files for contribution as a zip",
     warn: {
       peopleRemoved:
         "Removed {{count}} people's names. Real names stay out of the public repository",
@@ -965,6 +965,25 @@ export const en: Translation = {
         "Role {{id}} has no description, so its name stands in. Please fill in summary",
       noSources: "No sources. Add any material you based this on",
       renameFile: "Check that the id and file name suit a template (e.g. my-org → indie-roguelike)",
+    },
+    dialog: {
+      title: "Contribute to the repository",
+      explain:
+        "All you need is a GitHub account. Open a file on GitHub below and choose 'Commit changes…' › 'Propose changes': GitHub forks the repository and opens the pull request for you. A maintainer reviews it and merges.",
+      issues: "What CI's check would stop on — fix these first",
+      passes: "These files pass CI's data check.",
+      check: "Before you send it",
+      files: "Files",
+      oneFile: "Open on GitHub and make a pull request",
+      eachFile: "Open each file on GitHub (one pull request per file)",
+      existing: "Already in the repository — paste the content to change it",
+      openOnGithub: "Open on GitHub",
+      copied: "Content copied. Paste it into GitHub's editor.",
+      allAtOnce: "All at once",
+      uploadHow:
+        "Download the zip, unzip it, and drag the whole data folder onto the upload page: one pull request. If you use git, follow CONTRIBUTE.md in the zip.",
+      zip: "Download zip",
+      upload: "GitHub upload page",
     },
     guide: {
       title: "Contributing to gamedev-org-kit",

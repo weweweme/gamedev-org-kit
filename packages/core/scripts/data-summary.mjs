@@ -70,6 +70,7 @@ const rows = changes.map((change) => {
   const kind = change.path.split("/")[1];
   const doc = load(change);
   const checks = [];
+  if (change.status === "D") checks.push("⚠️ 공개된 id 삭제");
   if (change.status !== "D" && !doc.sources?.length) checks.push("출처 없음");
   if (change.status !== "D" && kind === "roles" && !doc.summary?.en) checks.push("영어 요약 없음");
   return [
@@ -93,3 +94,10 @@ console.log(
 console.log("| 상태 | 종류 | 파일 | 이름 | 내용 | 확인할 것 |");
 console.log("| --- | --- | --- | --- | --- | --- |");
 for (const row of rows) console.log(`| ${row.map(cell).join(" | ")} |`);
+
+if (changes.some((change) => change.status === "D")) {
+  console.log(
+    "\n⚠️ 지운 파일이 있다. 공개된 `id`는 사용자가 저장한 조직도와 다른 파일이 참조하므로, " +
+      "이름을 바꾸거나 합친 경우라도 지우기 전에 관리자와 상의한다.",
+  );
+}

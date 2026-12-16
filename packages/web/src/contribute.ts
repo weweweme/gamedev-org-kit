@@ -1,20 +1,30 @@
-import { type ContributionWarning, pickText, prepareContribution } from "@gamedev-org-kit/core";
+import {
+  type ContributionWarning,
+  checkDataFiles,
+  type DataIssue,
+  pickText,
+  prepareContribution,
+} from "@gamedev-org-kit/core";
 import type { Org, Process } from "@gamedev-org-kit/schema";
 import { stringify } from "yaml";
-import { rolesById } from "./data";
+import { create } from "zustand";
+import { orgs, processes, roles, rolesById } from "./data";
 import i18n from "./i18n";
 import { useView } from "./store";
 
 /**
- * "기여용 내보내기": a zip laid out like the repository (data/orgs, data/roles, data/processes)
- * plus a short guide, so a contributor can copy the files in and open a pull request.
+ * "기여용 내보내기": turns a chart or process into repository files (data/orgs, data/roles,
+ * data/processes), checks them the way CI will, and opens a dialog that hands them to GitHub:
+ * a file opened in GitHub's editor with its content filled in (GitHub forks and opens the pull
+ * request for whoever has no write access), the upload page for several files at once, or a zip.
  */
 
-const GUIDE_URL = "https://github.com/weweweme/gamedev-org-kit/blob/main/CONTRIBUTING.md";
+export const REPO = "weweweme/gamedev-org-kit";
+const GUIDE_URL = `https://github.com/${REPO}/blob/main/CONTRIBUTING.md`;
 // No anchors/aliases: data files should read plainly even when two fields share a value.
 const yaml = (value: unknown) => stringify(value, { lineWidth: 0, aliasDuplicateObjects: false });
 
-async function download(files: Record<string, string>, zipName: string) {
+export async function downloadZip(files: Record<string, string>, zipName: string) {
   // Loaded on the first contribution export, not with the app.
   const { strToU8, zipSync } = await import("fflate");
   const zipped = zipSync(
@@ -69,15 +79,70 @@ function guide(files: string[], warnings: string[]): string {
   ].join("\n");
 }
 
+export interface Contribution {
+  id: string;
+  /** Repository path → file content. */
+  files: Record<string, string>;
+  /** Things to look at before opening the pull request. */
+  warnings: string[];
+  /** What CI's data check would say about these files. */
+  issues: DataIssue[];
+  /** Paths that already exist in the repository (bundled templates): edits, not new files. */
+  existing: string[];
+}
+
+/** The contribution the dialog shows; undefined when it is closed. */
+export const useContribution = create<{ current: Contribution | undefined }>(() => ({
+  current: undefined,
+}));
+
+const bundled = new Set([
+  ...roles.map((r) => `data/roles/${r.id}.yaml`),
+  ...orgs.map((o) => `data/orgs/${o.id}.yaml`),
+  ...processes.map((p) => `data/processes/${p.id}.yaml`),
+]);
+
 function finish(files: Record<string, string>, id: string, warnings: string[]) {
-  const paths = Object.keys(files);
-  void download({ ...files, "CONTRIBUTE.md": guide(paths, warnings) }, `contribution-${id}.zip`);
-  useView.getState().setNotice({
-    kind: warnings.length ? "warning" : "success",
-    title: i18n.t("contribute.done", { count: paths.length }),
-    details: warnings,
+  const issues = checkDataFiles(
+    Object.entries(files).map(([path, text]) => ({ path, text })),
+    i18n.language === "en" ? "en" : "ko",
+    { roles, orgs, processes },
+  );
+  useContribution.setState({
+    current: {
+      id,
+      files,
+      warnings,
+      issues,
+      existing: Object.keys(files).filter((p) => bundled.has(p)),
+    },
   });
 }
+
+/** The zip, with a guide for those who work with git. */
+export function downloadContribution({ id, files, warnings }: Contribution) {
+  const paths = Object.keys(files);
+  void downloadZip({ ...files, "CONTRIBUTE.md": guide(paths, warnings) }, `contribution-${id}.zip`);
+  useView.getState().setNotice({
+    kind: "success",
+    title: i18n.t("contribute.done", { count: paths.length }),
+  });
+}
+
+// GitHub's editor takes the content in its address; past this length the content is copied to
+// the clipboard instead, to paste into the editor.
+const URL_LIMIT = 7_000;
+
+/** GitHub's page for this file: a new file with its content filled in, or the existing file. */
+export function githubFileUrl(path: string, content: string, existing: boolean) {
+  if (existing) return { url: `https://github.com/${REPO}/edit/main/${path}`, filled: false };
+  const base = `https://github.com/${REPO}/new/main?filename=${encodeURIComponent(path)}`;
+  const full = `${base}&value=${encodeURIComponent(content)}`;
+  return full.length <= URL_LIMIT ? { url: full, filled: true } : { url: base, filled: false };
+}
+
+/** GitHub's upload page, for adding several files (the unzipped data folder) in one pull request. */
+export const githubUploadUrl = () => `https://github.com/${REPO}/upload/main`;
 
 export function exportOrgContribution(org: Org) {
   const { org: chart, roles, warnings } = prepareContribution(org, rolesById);

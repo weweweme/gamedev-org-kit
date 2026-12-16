@@ -106,9 +106,31 @@ test("share link opens the chart in a fresh browser profile without names", asyn
   await other.close();
 });
 
-test("contribution export downloads a zip", async ({ page }) => {
-  const download = page.waitForEvent("download");
+test("contribution export checks the files and hands them to GitHub", async ({ page }) => {
   await page.getByRole("button", { name: "기여용 내보내기" }).click();
+  const dialog = page.getByRole("dialog", { name: "저장소에 기여하기" });
+  // Checked the way CI will, against the bundled library.
+  await expect(dialog.getByText("CI 데이터 검사를 통과하는 파일이에요.")).toBeVisible();
+  const files = dialog.getByRole("region", { name: "파일" });
+  const first = files.getByRole("link", { name: "GitHub에서 열기" }).first();
+  await expect(first).toHaveAttribute(
+    "href",
+    /^https:\/\/github\.com\/weweweme\/gamedev-org-kit\/(new\/main\?filename=data%2Forgs%2F[^&]+(&value=.+)?$|edit\/main\/data\/orgs\/)/,
+  );
+  // A long file goes by the clipboard: GitHub's editor opens empty to paste into.
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await first.evaluate((a) => a.setAttribute("target", "_self"));
+  await first.evaluate((a) => a.addEventListener("click", (e) => e.preventDefault()));
+  await first.click();
+  await expect(files.getByRole("status")).toContainText("내용을 복사했어요");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("schemaVersion");
+  await expect(dialog.getByRole("link", { name: "GitHub 업로드 페이지" })).toHaveAttribute(
+    "href",
+    "https://github.com/weweweme/gamedev-org-kit/upload/main",
+  );
+
+  const download = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: "zip 받기" }).click();
   expect((await download).suggestedFilename()).toMatch(/^contribution-.+\.zip$/);
   await expect(page.getByText(/기여용 파일 \d+개를 zip으로/)).toBeVisible();
 });

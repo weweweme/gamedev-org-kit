@@ -1,69 +1,37 @@
 /**
- * Validates every YAML file in the repository's data/ directory:
- * 1. JSON Schema per folder (roles → role, orgs → org, processes → process)
- * 2. Cross-file references (checkReferences)
- * Runs in CI, so a broken data PR fails before review.
+ * Checks every YAML file in the repository's data/ directory (checkDataFiles): YAML syntax, the
+ * JSON Schema of its folder, the file name against the id, and cross-file references. Runs in CI,
+ * so a broken data PR fails before review; there the problems are also written out as GitHub
+ * notes (see the "Data notes" step in ci.yml) so they show on the pull request's lines.
  */
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import {
-  createSchemaValidator,
-  type DocumentKind,
-  type Org,
-  type Process,
-  type Role,
-} from "@gamedev-org-kit/schema";
 import { describe, expect, it } from "vitest";
-import { parse } from "yaml";
-import { checkReferences } from "./references";
+import { checkDataFiles, dataIssueAnnotations } from "./data-check";
 
-const dataDir = join(import.meta.dirname, "..", "..", "..", "data");
-const folders: Record<Exclude<DocumentKind, "plan">, string> = {
-  role: "roles",
-  org: "orgs",
-  process: "processes",
-};
-const validate = createSchemaValidator();
+const root = join(import.meta.dirname, "..", "..", "..");
+const files = ["roles", "orgs", "processes"].flatMap((folder) =>
+  readdirSync(join(root, "data", folder))
+    .filter((name) => name.endsWith(".yaml"))
+    .map((name) => {
+      const path = `data/${folder}/${name}`;
+      return { path, text: readFileSync(join(root, path), "utf8") };
+    }),
+);
 
-function load(kind: keyof typeof folders) {
-  const dir = join(dataDir, folders[kind]);
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir)
-    .filter((file) => file.endsWith(".yaml"))
-    .map((file) => ({
-      file,
-      data: parse(readFileSync(join(dir, file), "utf8")) as { id?: string },
-    }));
-}
-
-const files = {
-  role: load("role"),
-  org: load("org"),
-  process: load("process"),
-};
-
-describe.each(Object.entries(files))("data/%s", (kind, entries) => {
-  if (entries.length === 0) {
-    it.skip("no files yet", () => {});
-    return;
-  }
-
-  it.each(entries)("$file matches the schema", ({ data }) => {
-    expect(validate(kind as DocumentKind, data)).toEqual([]);
+describe("data/", () => {
+  it("has templates in every folder", () => {
+    for (const folder of ["roles", "orgs", "processes"])
+      expect(files.some((f) => f.path.startsWith(`data/${folder}/`))).toBe(true);
   });
 
-  it.each(entries)("$file name matches its id", ({ file, data }) => {
-    expect(file).toBe(`${data.id}.yaml`);
-  });
-});
-
-describe("data references", () => {
-  it("all cross-file references resolve", () => {
-    const issues = checkReferences({
-      roles: files.role.map(({ data }) => data as Role),
-      orgs: files.org.map(({ data }) => data as Org),
-      processes: files.process.map(({ data }) => data as Process),
-    });
-    expect(issues).toEqual([]);
+  it("passes every check", () => {
+    const issues = checkDataFiles(files);
+    if (process.env.GITHUB_ACTIONS)
+      writeFileSync(
+        join(import.meta.dirname, "..", "data-check.txt"),
+        dataIssueAnnotations(issues),
+      );
+    expect(issues.map((i) => `${i.path}${i.line ? `:${i.line}` : ""} ${i.message}`)).toEqual([]);
   });
 });

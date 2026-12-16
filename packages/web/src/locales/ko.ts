@@ -937,8 +937,8 @@ export const ko = {
   },
   contribute: {
     button: "기여용 내보내기",
-    title: "'{{name}}'을(를) 저장소에 기여할 수 있는 파일 묶음(zip)으로 내려받아요",
-    done: "기여용 파일 {{count}}개를 zip으로 내려받았어요. 안의 CONTRIBUTE.md를 따라 PR을 열어 주세요",
+    title: "'{{name}}'을(를) 저장소에 기여할 파일로 만들고, GitHub에서 PR을 여는 방법을 보여 줘요",
+    done: "기여용 파일 {{count}}개를 zip으로 내려받았어요",
     warn: {
       peopleRemoved: "사람 이름 {{count}}개를 뺐어요. 공개 저장소에는 실명을 넣지 않아요",
       roleRenamed: "커스텀 역할 id {{from}}을(를) 영어 이름에서 따와 {{to}}(으)로 바꿨어요",
@@ -948,6 +948,25 @@ export const ko = {
       noSources: "출처(sources)가 없어요. 참고한 자료가 있으면 적어 주세요",
       renameFile:
         "id와 파일 이름이 템플릿에 어울리는지 확인해 주세요(예: my-org → indie-roguelike)",
+    },
+    dialog: {
+      title: "저장소에 기여하기",
+      explain:
+        "GitHub 계정만 있으면 돼요. 아래에서 파일을 GitHub에서 열고 'Commit changes…' › 'Propose changes'를 누르면, GitHub가 포크와 PR을 대신 만들어 줘요. 관리자가 검토한 뒤 합쳐요.",
+      issues: "CI 검사에서 걸릴 곳 — 고친 뒤 올려 주세요",
+      passes: "CI 데이터 검사를 통과하는 파일이에요.",
+      check: "올리기 전에 확인할 것",
+      files: "파일",
+      oneFile: "GitHub에서 열어 PR 만들기",
+      eachFile: "파일마다 GitHub에서 열기 (파일마다 PR이 하나씩 생겨요)",
+      existing: "이미 있는 파일 — 내용을 붙여 넣어 고쳐요",
+      openOnGithub: "GitHub에서 열기",
+      copied: "내용을 복사했어요. GitHub 편집 창에 붙여 넣어 주세요",
+      allAtOnce: "한 번에 올리기",
+      uploadHow:
+        "zip을 받아 풀고, 업로드 페이지에 data 폴더를 통째로 끌어다 놓으면 PR 하나로 올라가요. git을 쓴다면 zip 안의 CONTRIBUTE.md를 따라 주세요.",
+      zip: "zip 받기",
+      upload: "GitHub 업로드 페이지",
     },
     guide: {
       title: "gamedev-org-kit 기여 안내",
