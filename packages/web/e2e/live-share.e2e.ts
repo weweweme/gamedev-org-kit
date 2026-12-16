@@ -40,7 +40,7 @@ test("a live link shows the latest plan to anyone, without costs, until it is re
   await expect(guest.getByLabel("계획 이름")).toHaveValue("투자자용 계획");
   await expect(guest.getByLabel("새 항목 월 비용")).toHaveCount(0);
   // Shared without costs: the schedule only, no money that would read as zero.
-  await expect(guest.getByText("이 계획은 비용 없이 공유됐다")).toBeVisible();
+  await expect(guest.getByText("이 계획은 비용 없이 공유됐어요")).toBeVisible();
   await expect(guest.getByRole("heading", { name: "단계별 일정" })).toBeVisible();
   await expect(guest.getByText("총 지출")).toHaveCount(0);
   await expect(guest.getByRole("heading", { name: "인건비" })).toHaveCount(0);

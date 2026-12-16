@@ -109,7 +109,7 @@ describe("webhooks", () => {
         "*1인 타이쿤 (스팀, 18개월)*",
         "• 지금: 버티컬 슬라이스 — 계획 종료일에서 42일 지남 · 할 일 1/3",
         "• 다음 마감: 프로덕션 마일스톤 (2028-03-31)",
-        "• ⚠ 버티컬 슬라이스: 계획 종료일이 42일 지났다. 남은 할 일 2개.",
+        "• ⚠ 버티컬 슬라이스: 계획 종료일이 42일 지났어요. 남은 할 일이 2개예요.",
         "",
         "열기: https://example.github.io/kit/",
       ].join("\n"),
@@ -149,7 +149,9 @@ describe("webhooks", () => {
     // Tuesday March 2, 9:05 in Seoul.
     expect((await run("2027-03-02T00:05:00Z"))?.n).toBe(1);
     expect((await posts())[0]?.message).toBe(
-      ["*1인 타이쿤 (스팀, 18개월)*", "• ⚠ 버티컬 슬라이스: 기한이 지난 할 일 1개."].join("\n"),
+      ["*1인 타이쿤 (스팀, 18개월)*", "• ⚠ 버티컬 슬라이스: 기한이 지난 할 일이 1개 있어요."].join(
+        "\n",
+      ),
     );
     expect((await run("2027-03-03T00:05:00Z"))?.n).toBe(0);
     await t.as(alice, () =>
@@ -158,13 +160,13 @@ describe("webhooks", () => {
       ]),
     );
     expect((await run("2027-03-04T00:05:00Z"))?.n).toBe(1);
-    expect((await posts())[1]?.message).toContain("기한이 지난 할 일 2개.");
+    expect((await posts())[1]?.message).toContain("기한이 지난 할 일이 2개 있어요.");
   });
 
   it("leave out deleted plans, and say so when nothing is tracked", async () => {
     const hook = await addWebhook("slack", SLACK);
     await t.as(alice, () => t.rows("select delete_document($1, 'plan', 'solo', 1)", [team]));
     await t.as(alice, () => t.rows("select send_test_webhook($1)", [hook?.id]));
-    expect((await posts())[0]?.message).toContain("진행을 추적 중인 계획이 아직 없다");
+    expect((await posts())[0]?.message).toContain("진행을 추적 중인 계획이 아직 없어요");
   });
 });

@@ -63,7 +63,7 @@ test("drags a node onto another to move it", async ({ page }) => {
   // The drop target lights up before release.
   await expect(target.locator("div").first()).toHaveClass(/ring-indigo-400/);
   await page.mouse.up();
-  await expect(page.getByText(/서버 프로그래머을\(를\) 기획팀 아래로 옮겼다/)).toBeVisible();
+  await expect(page.getByText(/서버 프로그래머을\(를\) 기획팀 아래로 옮겼어요/)).toBeVisible();
 });
 
 test("edits survive a reload (IndexedDB drafts)", async ({ page }) => {

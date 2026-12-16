@@ -27,7 +27,7 @@ test("clicking a node opens the role panel", async ({ page }) => {
 
 test("collaboration flows toggle shows a count and hint", async ({ page }) => {
   await page.getByRole("button", { name: /협업 흐름/ }).click();
-  await expect(page.getByText("노드를 누르면 그 역할이 주고받는 것을 보여준다.")).toBeVisible();
+  await expect(page.getByText("노드를 누르면 그 역할이 주고받는 것을 보여 줘요.")).toBeVisible();
 });
 
 test("switching language translates the UI", async ({ page }) => {

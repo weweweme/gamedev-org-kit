@@ -60,7 +60,7 @@ export function checkDataFiles(
       issues.push({
         path: file.path,
         message: ko
-          ? "data/roles, data/orgs, data/processes 중 한 곳에 .yaml 파일로 둔다."
+          ? "data/roles, data/orgs, data/processes 중 한 곳에 .yaml 파일로 두세요."
           : "Put it in data/roles, data/orgs or data/processes as a .yaml file.",
       });
       continue;
@@ -102,7 +102,7 @@ export function checkDataFiles(
         path: file.path,
         line: locate(["id"]),
         message: ko
-          ? `파일 이름은 id와 같아야 한다: ${data.id}.yaml`
+          ? `파일 이름은 id와 같아야 해요: ${data.id}.yaml`
           : `The file name must match the id: ${data.id}.yaml`,
       });
     }

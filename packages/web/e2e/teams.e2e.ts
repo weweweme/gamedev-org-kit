@@ -58,7 +58,7 @@ test.describe("teams", () => {
     await cloud.install(bob, "bob");
     await bob.goto(link);
     const bobAccount = bob.getByRole("region", { name: "계정으로 동기화" });
-    await expect(bobAccount).toContainText("팀 초대 링크로 들어왔다");
+    await expect(bobAccount).toContainText("팀 초대 링크로 들어왔어요");
     await expect(bob).not.toHaveURL(/invite=/);
     await bobAccount.getByRole("button", { name: "GitHub로 로그인" }).click();
     await expect(bob.getByRole("button", { name: /동기화.*타이쿤 스튜디오/ })).toBeVisible();
@@ -132,7 +132,7 @@ test.describe("teams", () => {
     // Switching reloads the app: wait for the team's workspace before opening the panel.
     await expect(bob.getByRole("button", { name: /동기화.*스튜디오/ })).toBeVisible();
     const bobPanel = await accountPanel(bob);
-    await expect(bobPanel).toContainText("보기 권한이다");
+    await expect(bobPanel).toContainText("보기 권한이에요");
     await bob.keyboard.press("Escape");
     await bob.getByRole("button", { name: "계획", exact: true }).click();
     await expect(planName(bob)).toHaveValue("팀 계획");

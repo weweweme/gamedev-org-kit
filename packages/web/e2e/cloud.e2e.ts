@@ -49,7 +49,7 @@ test.describe("account sync", () => {
     cloud.setDown(true);
     await account.getByRole("button", { name: "지금 동기화" }).click();
     // The client retries a few times (about 7 seconds) before giving up.
-    await expect(account.getByRole("status")).toContainText("서버에 연결하지 못했다", {
+    await expect(account.getByRole("status")).toContainText("서버에 연결하지 못했어요", {
       timeout: 20_000,
     });
 

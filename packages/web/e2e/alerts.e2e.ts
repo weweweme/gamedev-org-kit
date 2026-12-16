@@ -29,7 +29,7 @@ test("alerts and the week's summary for a plan whose progress is recorded", asyn
   const week = page.getByRole("region", { name: "이번 주" });
   await expect(week).toContainText("04.05 – 04.11");
   await expect(week).toContainText("지금 단계");
-  await expect(week).toContainText("2027.03 실제 지출을 아직 적지 않았다");
+  await expect(week).toContainText("2027.03 실제 지출을 아직 적지 않았어요");
 
   // The header counts them; the list says what and where.
   const bell = page.getByRole("button", { name: /^알림 \(읽지 않음 [1-9]/ });
@@ -38,7 +38,7 @@ test("alerts and the week's summary for a plan whose progress is recorded", asyn
   const list = page.getByRole("region", { name: "알림" });
   await expect(list).toContainText("계획보다");
   await expect(list).toContainText("출시 예상일이");
-  await expect(list).toContainText("실제 지출을 아직 적지 않았다");
+  await expect(list).toContainText("실제 지출을 아직 적지 않았어요");
 
   // Read: the count goes; it stays read after a reload.
   await list.getByRole("button", { name: "모두 읽음" }).click();

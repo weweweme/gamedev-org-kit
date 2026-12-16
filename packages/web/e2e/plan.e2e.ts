@@ -45,7 +45,7 @@ test("plans a solo project: schedule, salary, funding, and runway", async ({ pag
   await page.getByLabel("자금 이름").nth(1).fill("지원금");
   await page.getByLabel("지원금 금액").fill("30000000");
   await expect(page.getByText("1,600만 원 남음")).toBeVisible();
-  await expect(page.getByText("같은 지출이면 5개월 더 버틴다")).toBeVisible();
+  await expect(page.getByText("같은 지출이면 5개월 더 버텨요")).toBeVisible();
 });
 
 test("adds a fixed-price contract to an optional position", async ({ page }) => {
@@ -170,7 +170,7 @@ test("schedules a concurrent process as one span", async ({ page }) => {
   await page.getByLabel("프로세스", { exact: true }).selectOption("kanban");
   await page.getByLabel("시작 월").fill("2027-01");
   await page.getByRole("button", { name: "만들기" }).click();
-  await expect(page.getByText(/동시에 돈다/)).toBeVisible();
+  await expect(page.getByText(/동시에 돌아요/)).toBeVisible();
   await page.getByLabel("전체 기간 기간(개월)").fill("6");
   await expect(page.getByText("2027.01 – 2027.06").first()).toBeVisible();
   await expect(page.getByText("6개월", { exact: true })).toBeVisible();
@@ -265,7 +265,7 @@ test("explains a rejected API key", async ({ page }) => {
   await page.getByLabel("Claude API 키").fill("sk-ant-wrong");
   await page.getByRole("button", { name: "키 저장" }).click();
   await page.getByRole("button", { name: "AI로 채우기" }).click();
-  await expect(page.getByRole("alert")).toContainText("API 키가 맞지 않는다");
+  await expect(page.getByRole("alert")).toContainText("API 키가 맞지 않아요");
 });
 
 test("exports the plan as tasks for Notion and Jira, and as a calendar", async ({ page }) => {
@@ -284,7 +284,7 @@ test("exports the plan as tasks for Notion and Jira, and as a calendar", async (
     return { text: await readFile(await file.path(), "utf8") };
   };
 
-  const notion = await download(/^노션/);
+  const notion = await download(/^Notion/);
   // Headless Chromium drops non-ASCII download names, so names are not checked here.
   const rows = notion.text.replace(/^﻿/, "").split("\n");
   expect(rows[0]).toBe("이름,종류,시작,끝,단계,역할,담당,상태,메모");
@@ -292,7 +292,7 @@ test("exports the plan as tasks for Notion and Jira, and as a calendar", async (
   expect(notion.text).toContain("게이트 심사: 컨셉,게이트,");
   expect(notion.text).toMatch(/프리프로덕션 \(스프린트\) 1\/\d+,스프린트,/);
 
-  const jira = await download(/^지라/);
+  const jira = await download(/^Jira/);
   expect(jira.text.replace(/^﻿/, "").split("\n")[0]).toBe(
     "Summary,Issue Type,Description,Start date,Due date,Labels,Status",
   );
