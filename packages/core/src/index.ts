@@ -79,6 +79,7 @@ export {
   type WeekSummary,
   weekSummary,
 } from "./plan-alerts";
+export { type PlanDigest, planDigest } from "./plan-digest";
 export {
   addListItem,
   addPhaseTasks,

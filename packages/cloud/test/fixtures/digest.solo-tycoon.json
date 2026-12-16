@@ -1,0 +1,74 @@
+{
+  "name": {
+    "ko": "1인 타이쿤 (스팀, 18개월)",
+    "en": "1인 타이쿤 (스팀, 18개월)"
+  },
+  "concurrent": false,
+  "phases": [
+    {
+      "id": "milestone-planning",
+      "name": {
+        "ko": "마일스톤 계획",
+        "en": "Milestone planning"
+      },
+      "start": "2027-01-01",
+      "end": "2027-01-31",
+      "done": "2027-02-07",
+      "tasks": {
+        "total": 0,
+        "done": 0
+      }
+    },
+    {
+      "id": "vertical-slice",
+      "name": {
+        "ko": "버티컬 슬라이스",
+        "en": "Vertical slice"
+      },
+      "start": "2027-02-01",
+      "end": "2027-05-31",
+      "tasks": {
+        "total": 3,
+        "done": 1
+      }
+    },
+    {
+      "id": "production-milestone",
+      "name": {
+        "ko": "프로덕션 마일스톤",
+        "en": "Production milestone"
+      },
+      "start": "2027-06-01",
+      "end": "2028-03-31",
+      "tasks": {
+        "total": 0,
+        "done": 0
+      }
+    },
+    {
+      "id": "launch-prep",
+      "name": {
+        "ko": "출시 준비",
+        "en": "Launch preparation"
+      },
+      "start": "2028-04-01",
+      "end": "2028-06-30",
+      "tasks": {
+        "total": 0,
+        "done": 0
+      }
+    },
+    {
+      "id": "live-update",
+      "name": {
+        "ko": "라이브 업데이트",
+        "en": "Live updates"
+      },
+      "start": "2028-07-01",
+      "tasks": {
+        "total": 0,
+        "done": 0
+      }
+    }
+  ]
+}

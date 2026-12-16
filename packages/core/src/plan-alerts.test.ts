@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { parse as parseYaml } from "yaml";
 import { computePlan } from "./plan";
 import { alertKey, planAlerts, weekSummary } from "./plan-alerts";
+import { planDigest } from "./plan-digest";
 import { addPhaseTasks, setActualSpend, updatePhaseTask } from "./plan-edit";
 import { parsePlanYaml } from "./plan-file";
 import { comparePlanProgress } from "./plan-progress";
@@ -137,5 +138,33 @@ describe("work items", () => {
     expect(planAlerts(report(example, "2027-07-10"))).toContainEqual(
       expect.objectContaining({ kind: "overdue", phase: "vertical-slice", openTasks: 2 }),
     );
+  });
+});
+
+describe("planDigest", () => {
+  it("keeps what the server needs to write summaries: names, dates, finishes, work counts", () => {
+    const digest = planDigest(example, computePlan(example, solo, milestone, roles), milestone);
+    expect(digest.concurrent).toBe(false);
+    expect(digest.name.ko).toBeTruthy();
+    expect(digest.phases.map((p) => p.id)).toEqual([
+      "milestone-planning",
+      "vertical-slice",
+      "production-milestone",
+      "launch-prep",
+      "live-update",
+    ]);
+    expect(digest.phases[0]).toMatchObject({
+      start: "2027-01-01",
+      end: "2027-01-31",
+      done: "2027-02-07",
+      tasks: { total: 0, done: 0 },
+    });
+    expect(digest.phases[1]).toMatchObject({
+      name: { ko: "버티컬 슬라이스", en: "Vertical slice" },
+      tasks: { total: 3, done: 1 },
+    });
+    expect(digest.phases[1]).not.toHaveProperty("done");
+    // Plain JSON: no money, no people.
+    expect(JSON.stringify(digest)).not.toMatch(/amount|people|salary/);
   });
 });

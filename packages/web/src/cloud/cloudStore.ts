@@ -8,6 +8,7 @@ import { onLocalChange, putAsEdit, type SyncSummary, syncWith, validDoc } from "
 import { activeTeam, dropWorkspace, perWorkspace, switchWorkspace } from "../workspace";
 import { cloudClient } from "./client";
 import { type AuthProvider, cloudConfigured } from "./config";
+import { syncDigests } from "./digests";
 import { CloudError, type CloudErrorKind, cloudError, teamRemote } from "./remote";
 
 /**
@@ -344,6 +345,8 @@ export async function runCloudSync(): Promise<void> {
     }
     if (!useCloud.getState().user) return;
     useCloud.setState({ teamId: team.id, ...result, lastSync: Date.now(), status: "idle" });
+    // Slack and Discord summaries are written from these; a failure here waits for the next sync.
+    if (team.role !== "viewer") await syncDigests(c, team.id).catch(() => undefined);
   } catch (e) {
     const kind = e instanceof CloudError ? e.kind : "other";
     useCloud.setState({ status: "error", error: kind === "conflict" ? "other" : kind });
@@ -602,4 +605,124 @@ export async function createShareLink(
 export async function removeShareLink(token: string): Promise<void> {
   const { error, status } = await api().from("share_links").delete().eq("token", token);
   if (error) throw cloudError(error, status);
+}
+
+// --- Slack and Discord ---
+
+export type WebhookKind = "slack" | "discord";
+
+export interface Webhook {
+  id: string;
+  kind: WebhookKind;
+  url: string;
+  lang: "ko" | "en";
+  timeZone: string;
+  weekly: boolean;
+  alerts: boolean;
+  lastSentAt: string | undefined;
+}
+
+/** Which service a webhook address belongs to, or undefined when it is neither. */
+export function webhookKind(url: string): WebhookKind | undefined {
+  if (/^https:\/\/hooks\.slack\.com\/services\/[A-Za-z0-9/_-]+$/.test(url)) return "slack";
+  if (/^https:\/\/(discord|discordapp)\.com\/api\/webhooks\/[0-9]+\/[A-Za-z0-9_-]+$/.test(url))
+    return "discord";
+  return undefined;
+}
+
+/** The address with its secret part hidden, for showing in a list. */
+export function maskWebhook(url: string): string {
+  const cut = url.lastIndexOf("/");
+  return `${url.slice(0, cut + 1)}${"•".repeat(6)}${url.slice(-4)}`;
+}
+
+/** The app's own address, for the "open" link at the end of each message. */
+export function appUrl(): string {
+  const url = new URL(window.location.href);
+  url.hash = "";
+  url.search = "";
+  return url.toString();
+}
+
+export async function listWebhooks(team: string): Promise<Webhook[]> {
+  const { data, error, status } = await api()
+    .from("team_webhooks")
+    .select("id, kind, url, lang, time_zone, weekly, alerts, last_sent_at")
+    .eq("team_id", team)
+    .order("created_at");
+  if (error) throw cloudError(error, status);
+  return (
+    (data ?? []) as {
+      id: string;
+      kind: WebhookKind;
+      url: string;
+      lang: "ko" | "en";
+      time_zone: string;
+      weekly: boolean;
+      alerts: boolean;
+      last_sent_at: string | null;
+    }[]
+  ).map((row) => ({
+    id: row.id,
+    kind: row.kind,
+    url: row.url,
+    lang: row.lang,
+    timeZone: row.time_zone,
+    weekly: row.weekly,
+    alerts: row.alerts,
+    lastSentAt: row.last_sent_at ?? undefined,
+  }));
+}
+
+export async function addWebhook(team: string, url: string, lang: "ko" | "en"): Promise<void> {
+  const user = useCloud.getState().user;
+  const kind = webhookKind(url);
+  if (!user || !kind) throw new CloudError("forbidden", "bad webhook");
+  let timeZone = "Asia/Seoul";
+  try {
+    timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || timeZone;
+  } catch {
+    // Seoul, then.
+  }
+  const { error, status } = await api().from("team_webhooks").insert({
+    team_id: team,
+    kind,
+    url,
+    lang,
+    time_zone: timeZone,
+    app_url: appUrl(),
+    created_by: user.id,
+  });
+  if (error) throw cloudError(error, status);
+  // The summary needs this team's digests; make sure they are there.
+  await syncDigests(api(), team).catch(() => undefined);
+}
+
+export async function updateWebhook(
+  id: string,
+  change: Partial<Pick<Webhook, "weekly" | "alerts" | "lang">>,
+): Promise<void> {
+  const { error, status } = await api().from("team_webhooks").update(change).eq("id", id);
+  if (error) throw cloudError(error, status);
+}
+
+export async function removeWebhook(id: string): Promise<void> {
+  const { error, status } = await api().from("team_webhooks").delete().eq("id", id);
+  if (error) throw cloudError(error, status);
+}
+
+/** Sends this week's summary now. Resolves with how it went, once the service has answered. */
+export async function testWebhook(team: string, id: string): Promise<"ok" | "failed" | "waiting"> {
+  await syncDigests(api(), team).catch(() => undefined);
+  const sent = await api().rpc("send_test_webhook", { webhook: id });
+  if (sent.error) throw cloudError(sent.error, sent.status);
+  // pg_net posts in the background; ask for the answer a few times.
+  for (let i = 0; i < 6; i++) {
+    await new Promise((resolve) => setTimeout(resolve, 1_000));
+    const { data, error, status } = await api().rpc("webhook_result", { webhook: id });
+    if (error) throw cloudError(error, status);
+    const row = (data as { status_code: number | null; error: string | null }[] | null)?.[0];
+    if (row) return row.status_code && row.status_code < 300 ? "ok" : "failed";
+  }
+  return "waiting";
 }
