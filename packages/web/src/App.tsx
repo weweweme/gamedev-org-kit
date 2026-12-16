@@ -10,6 +10,7 @@ import { ProcessView } from "./components/process/ProcessView";
 import { RoleLibrary } from "./components/RoleLibrary";
 import { RolePanel } from "./components/RolePanel";
 import { SyncButton } from "./components/SyncButton";
+import { Tour } from "./components/Tour";
 import { UpdatePrompt } from "./components/UpdatePrompt";
 import { useCurrentOrg, useEditing } from "./currentOrg";
 import { redo, undo } from "./docStore";
@@ -20,6 +21,7 @@ import { redoPlan, undoPlan } from "./planStore";
 import { redoProcess, undoProcess, useCurrentProcess, useEditingProcess } from "./processDocStore";
 import { saveProcess } from "./processFiles";
 import { type Tab, useView } from "./store";
+import { openTour } from "./tour";
 
 const tabs: Tab[] = ["org", "library", "process", "plan"];
 
@@ -120,6 +122,17 @@ export function App() {
             </button>
           ))}
         </fieldset>
+        {liveToken ? null : (
+          <button
+            type="button"
+            onClick={openTour}
+            aria-label={t("tour.open")}
+            title={t("tour.open")}
+            className="flex size-7 items-center justify-center rounded-full border border-slate-200 text-sm text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+          >
+            ?
+          </button>
+        )}
         {liveToken ? null : <SyncButton />}
         <a
           href="https://github.com/weweweme/gamedev-org-kit"
@@ -159,6 +172,7 @@ export function App() {
         ) : null}
       </main>
       <UpdatePrompt />
+      {liveToken ? null : <Tour />}
     </div>
   );
 }
