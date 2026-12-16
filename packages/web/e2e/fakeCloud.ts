@@ -217,9 +217,27 @@ export function fakeCloud() {
   const COSTS = ["roleRates", "nodeRates", "contracts", "fixedCosts", "funding", "progress"];
   const withoutCosts = (plan: Record<string, unknown>) => {
     const out = Object.fromEntries(Object.entries(plan).filter(([key]) => !COSTS.includes(key)));
-    const phases = (plan.progress as { phases?: unknown[] } | undefined)?.phases;
-    return phases?.length ? { ...out, progress: { phases } } : out;
+    const { spending: _s, ...kept } = (plan.progress ?? {}) as Record<string, unknown>;
+    return Object.keys(kept).length ? { ...out, progress: kept } : out;
   };
+
+  /** Plan digests the app uploaded, by team and plan id. */
+  const digests = new Map<string, Map<string, unknown>>();
+  type FakeWebhook = {
+    id: string;
+    team: string;
+    kind: string;
+    url: string;
+    lang: string;
+    time_zone: string;
+    weekly: boolean;
+    alerts: boolean;
+    app_url: string;
+    last_sent_at: string | null;
+  };
+  const webhooks = new Map<string, FakeWebhook>();
+  /** Test sends: which webhook, with the team's digests at that moment. */
+  const webhookTests: { webhook: string; digests: string[] }[] = [];
   type Node = { people?: unknown; children?: Node[] } & Record<string, unknown>;
   const withoutPeople = (org: { nodes?: Node[] }) => {
     const strip = (nodes: Node[]): Node[] =>
@@ -389,6 +407,82 @@ export function fakeCloud() {
           return route.fulfill({ status: 204 });
         }
       }
+      if (path === "/rest/v1/plan_digests") {
+        const team = eq(url, "team_id") ?? "";
+        if (method === "GET") {
+          if (!roleIn(team)) return route.fulfill({ json: [] });
+          return route.fulfill({
+            json: [...(digests.get(team) ?? [])].map(([slug, digest]) => ({ slug, digest })),
+          });
+        }
+        if (method === "POST") {
+          const rows = request.postDataJSON() as {
+            team_id: string;
+            slug: string;
+            digest: unknown;
+          }[];
+          for (const row of rows) {
+            const role = roleIn(row.team_id);
+            if (!role || role === "viewer") return fail(route, "forbidden", "42501");
+            const mine = digests.get(row.team_id) ?? new Map();
+            mine.set(row.slug, row.digest);
+            digests.set(row.team_id, mine);
+          }
+          return route.fulfill({ status: 201 });
+        }
+        if (method === "DELETE") {
+          const role = roleIn(team);
+          if (!role || role === "viewer") return fail(route, "forbidden", "42501");
+          const slugs = (url.searchParams.get("slug") ?? "").replace(/^in\.\(|\)$/g, "").split(",");
+          for (const slug of slugs) digests.get(team)?.delete(slug.replace(/^"|"$/g, ""));
+          return route.fulfill({ status: 204 });
+        }
+      }
+      if (path === "/rest/v1/team_webhooks") {
+        if (method === "GET") {
+          const team = eq(url, "team_id") ?? "";
+          if (roleIn(team) !== "owner") return route.fulfill({ json: [] });
+          return route.fulfill({
+            json: [...webhooks.values()].filter((hook) => hook.team === team),
+          });
+        }
+        if (method === "POST") {
+          const b = body();
+          if (roleIn(b.team_id as string) !== "owner") return fail(route, "forbidden", "42501");
+          const id = newId();
+          webhooks.set(id, {
+            id,
+            team: b.team_id as string,
+            kind: b.kind as string,
+            url: b.url as string,
+            lang: b.lang as string,
+            time_zone: b.time_zone as string,
+            weekly: true,
+            alerts: true,
+            app_url: b.app_url as string,
+            last_sent_at: null,
+          });
+          return route.fulfill({ status: 201 });
+        }
+        const hook = webhooks.get(eq(url, "id") ?? "");
+        if (!hook || roleIn(hook.team) !== "owner") return fail(route, "forbidden", "42501");
+        if (method === "PATCH") Object.assign(hook, body());
+        if (method === "DELETE") webhooks.delete(hook.id);
+        return route.fulfill({ status: 204 });
+      }
+      if (path === "/rest/v1/rpc/send_test_webhook") {
+        const hook = webhooks.get(body().webhook as string);
+        if (!hook || roleIn(hook.team) !== "owner") return fail(route, "forbidden", "42501");
+        webhookTests.push({
+          webhook: hook.id,
+          digests: [...(digests.get(hook.team)?.keys() ?? [])],
+        });
+        hook.last_sent_at = new Date().toISOString();
+        return route.fulfill({ json: webhookTests.length });
+      }
+      if (path === "/rest/v1/rpc/webhook_result") {
+        return route.fulfill({ json: [{ status_code: 200, error: null }] });
+      }
       if (path === "/rest/v1/rpc/shared_document") {
         // Anyone, signed in or not: the same trimming as the shared_document function.
         const link = shareLinks.get(body().share_token as string);
@@ -471,6 +565,9 @@ export function fakeCloud() {
     saves,
     history,
     shareLinks,
+    digests,
+    webhooks,
+    webhookTests,
     install,
     providers,
     teamNamed: (name: string) => [...teams.values()].find((team) => team.name === name),

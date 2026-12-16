@@ -477,6 +477,33 @@ export const ko = {
       actualOf: "{{month}} 실제 지출",
     },
   },
+  webhooks: {
+    open: "Slack·Discord 알림",
+    title: "{{name}} — Slack·Discord 알림",
+    explain:
+      "서버가 이 작업 공간의 계획 요약을 채널로 보낸다. 앱을 열지 않아도 간다. 매주 월요일 오전 9시에는 주간 요약을, 매일 오전 9시에는 새로 생긴 알림(종료일 임박·지연)을 보낸다. 진행을 추적 중인 계획만 들어가고, 비용과 사람 이름은 보내지 않는다. 주소는 이 작업 공간의 소유자만 볼 수 있다.",
+    new: "새 알림 받을 곳",
+    url: "웹후크 주소",
+    where:
+      "Slack은 앱 설정의 Incoming Webhooks, Discord는 채널 설정 › 연동 › 웹후크에서 주소를 만든다.",
+    badUrl: "Slack(hooks.slack.com) 또는 Discord(discord.com/api/webhooks) 웹후크 주소가 아니다.",
+    kind: { slack: "Slack", discord: "Discord" },
+    lang: "언어",
+    add: "추가",
+    list: "알림 받는 곳",
+    none: "아직 없다.",
+    weekly: "주간 요약 (월요일 9시)",
+    alerts: "새 알림 (매일 9시)",
+    schedule: "{{zone}} 기준",
+    test: "지금 요약 보내기",
+    remove: "삭제",
+    tested: {
+      sending: "보내는 중…",
+      ok: "보냈다. 채널을 확인한다.",
+      failed: "보내지 못했다. 주소가 맞는지, 웹후크가 지워지지 않았는지 확인한다.",
+      waiting: "서버가 보냈지만 아직 답이 없다. 잠시 뒤 채널을 확인한다.",
+    },
+  },
   liveShare: {
     open: "공유 링크",
     title: "{{name}} 공유 링크",

@@ -488,6 +488,33 @@ export const en: Translation = {
       actualOf: "Actual spending in {{month}}",
     },
   },
+  webhooks: {
+    open: "Slack & Discord",
+    title: "{{name}} — Slack & Discord",
+    explain:
+      "The server sends this workspace's plan summaries to a channel, whether or not anyone opens the app: a weekly summary on Mondays at 9:00, and new alerts (phases ending soon or running late) every day at 9:00. Only tracked plans are included, without costs or people's names. Only this workspace's owners can see the addresses.",
+    new: "New destination",
+    url: "Webhook address",
+    where:
+      "In Slack, use Incoming Webhooks in your app's settings; in Discord, channel settings › Integrations › Webhooks.",
+    badUrl: "Not a Slack (hooks.slack.com) or Discord (discord.com/api/webhooks) webhook address.",
+    kind: { slack: "Slack", discord: "Discord" },
+    lang: "Language",
+    add: "Add",
+    list: "Destinations",
+    none: "None yet.",
+    weekly: "Weekly summary (Mondays 9:00)",
+    alerts: "New alerts (daily 9:00)",
+    schedule: "{{zone}} time",
+    test: "Send a summary now",
+    remove: "Remove",
+    tested: {
+      sending: "Sending…",
+      ok: "Sent. Check the channel.",
+      failed: "Could not send. Check the address and that the webhook still exists.",
+      waiting: "The server sent it but has no answer yet. Check the channel in a moment.",
+    },
+  },
   liveShare: {
     open: "Share links",
     title: "{{name}} share links",

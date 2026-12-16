@@ -17,6 +17,7 @@ import { ImportOwnDialog } from "./ImportOwnDialog";
 import { ShareLinksDialog } from "./ShareLinksDialog";
 import { since } from "./since";
 import { TeamDialog } from "./TeamDialog";
+import { WebhooksDialog } from "./WebhooksDialog";
 
 /** The account part of the sync panel: sign in with GitHub, then sync with the account server. */
 export function CloudSection() {
@@ -122,7 +123,9 @@ function Workspaces() {
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [dialog, setDialog] = useState<"team" | "history" | "import" | "share" | undefined>();
+  const [dialog, setDialog] = useState<
+    "team" | "history" | "import" | "share" | "webhooks" | undefined
+  >();
   const team = currentTeam(cloud);
   if (!cloud.teams.length) return null;
 
@@ -188,6 +191,15 @@ function Workspaces() {
             {t("liveShare.open")}
           </button>
         ) : null}
+        {team?.role === "owner" ? (
+          <button
+            type="button"
+            onClick={() => setDialog("webhooks")}
+            className="rounded-md border border-slate-300 bg-white px-2 py-1 hover:bg-slate-100"
+          >
+            {t("webhooks.open")}
+          </button>
+        ) : null}
         {team && !team.personal && team.role !== "viewer" ? (
           <button
             type="button"
@@ -240,6 +252,9 @@ function Workspaces() {
       ) : null}
       {dialog === "share" && team ? (
         <ShareLinksDialog team={team} onClose={() => setDialog(undefined)} />
+      ) : null}
+      {dialog === "webhooks" && team ? (
+        <WebhooksDialog team={team} onClose={() => setDialog(undefined)} />
       ) : null}
       {dialog === "import" && team ? (
         <ImportOwnDialog team={team.name} onClose={() => setDialog(undefined)} />
