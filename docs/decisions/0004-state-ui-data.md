@@ -1,6 +1,6 @@
 # 0004. Zustand, Tailwind + shadcn/ui, 데이터 라이브러리
 
-- 상태: 채택
+- 상태: 일부 대체됨 — shadcn/ui는 [0008](0008-no-shadcn-no-docs-site.md)로 대체
 - 날짜: 2026-11-29
 
 ## 결정

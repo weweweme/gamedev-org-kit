@@ -9,6 +9,7 @@ import {
   type PlanBundle,
   parsePlanYaml,
   pickText,
+  planHasCosts,
   serializePlan,
   shareTokenFromHash,
 } from "@gamedev-org-kit/core";
@@ -185,5 +186,7 @@ export async function importSharedPlanFromLocation(): Promise<void> {
   setNotice({
     kind: "success",
     title: i18n.t("plan.share.imported", { name: pickText(plan.name, uiLocale()) || plan.id }),
+    // Shared without costs: say why the money reads as zero, so nobody takes it as the real figure.
+    ...(planHasCosts(plan) ? {} : { details: [i18n.t("plan.share.importedNoCosts")] }),
   });
 }

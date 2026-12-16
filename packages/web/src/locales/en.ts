@@ -25,6 +25,8 @@ export const en: Translation = {
       new: "+ New plan",
       delete: "Delete",
       copy: "Duplicate",
+      more: "More",
+      less: "Less",
       copySuffix: "copy",
       compare: "Compare",
     },
@@ -231,6 +233,8 @@ export const en: Translation = {
       includeCostsHint:
         "By default only phase lengths are shared. If included, anyone with the link sees salaries.",
       link: "Share link",
+      importedNoCosts:
+        "This plan was shared without its costs, so every amount shows as zero. Add salaries, contracts and costs to calculate them.",
       imported: "Added the shared plan '{{name}}'. Delete it if you don't need it.",
     },
     tasks: {
