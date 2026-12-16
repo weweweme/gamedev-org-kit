@@ -28,3 +28,13 @@ progress:
   spending:
     - { month: 2027-01, amount: 3400000 }
     - { month: 2027-02, amount: 3150000 }
+  tasks:
+    - {
+        id: task-1,
+        phase: vertical-slice,
+        title: 핵심 루프 프로토타입,
+        owner: solo-dev,
+        status: done,
+      }
+    - { id: task-2, phase: vertical-slice, title: 첫 스테이지 아트, owner: key-art, status: doing }
+    - { id: task-3, phase: vertical-slice, title: 플레이테스트 5명, owner: testers, status: todo }

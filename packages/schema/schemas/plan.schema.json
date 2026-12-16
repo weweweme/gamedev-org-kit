@@ -107,7 +107,7 @@
     },
     "notes": { "type": "string" },
     "progress": {
-      "description": "What actually happened, to compare with the plan: when phases really finished and what was really spent.",
+      "description": "What actually happened, to compare with the plan: when phases really finished, what was really spent, and the work items of each phase.",
       "type": "object",
       "properties": {
         "phases": {
@@ -132,6 +132,25 @@
             "properties": {
               "month": { "$ref": "#/$defs/month" },
               "amount": { "$ref": "#/$defs/amount" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "tasks": {
+          "description": "Work items of a phase, with who owns them and how far along they are.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "phase", "title", "status"],
+            "properties": {
+              "id": { "$ref": "common.schema.json#/$defs/id" },
+              "phase": { "$ref": "common.schema.json#/$defs/id" },
+              "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+              "owner": {
+                "description": "Org chart node that owns the item.",
+                "$ref": "common.schema.json#/$defs/id"
+              },
+              "status": { "enum": ["todo", "doing", "done"] }
             },
             "additionalProperties": false
           }

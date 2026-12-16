@@ -92,6 +92,10 @@ describe("plan progress", () => {
         progress: {
           phases: [{ phase: "a", done: "2027-02-03" }],
           spending: [{ month: "2027-01", amount: 1000 }],
+          tasks: [
+            { id: "task-1", phase: "a", title: "Core loop", owner: "lead", status: "doing" },
+            { id: "task-2", phase: "a", title: "Playtest", status: "todo" },
+          ],
         },
       }),
     ).toEqual([]);
@@ -101,6 +105,8 @@ describe("plan progress", () => {
     ["a month out of range", { spending: [{ month: "2027-13", amount: 1 }] }],
     ["a negative amount", { spending: [{ month: "2027-01", amount: -1 }] }],
     ["an unknown field", { forecast: "late" }],
+    ["a work item status", { tasks: [{ id: "t", phase: "a", title: "x", status: "blocked" }] }],
+    ["an empty work item title", { tasks: [{ id: "t", phase: "a", title: "", status: "todo" }] }],
   ])("rejects %s", (_label, progress) => {
     expect(validate("plan", { ...plan, progress })).not.toEqual([]);
   });

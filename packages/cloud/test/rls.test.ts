@@ -286,6 +286,26 @@ describe("document history", () => {
   });
 });
 
+describe("strip_plan_costs", () => {
+  it("drops actual spending and keeps finish dates and work items", async () => {
+    const strip = async (plan: unknown) =>
+      (await t.one<{ p: Record<string, unknown> }>("select strip_plan_costs($1) as p", [plan]))?.p;
+    expect(
+      await strip({ id: "p", progress: { spending: [{ month: "2027-01", amount: 1 }] } }),
+    ).toEqual({
+      id: "p",
+    });
+    expect(
+      await strip({
+        id: "p",
+        funding: [],
+        progress: { tasks: [{ id: "task-1" }], spending: [] },
+      }),
+    ).toEqual({ id: "p", progress: { tasks: [{ id: "task-1" }] } });
+    expect(await strip({ id: "p" })).toEqual({ id: "p" });
+  });
+});
+
 describe("share links", () => {
   const plan = {
     id: "p",
@@ -297,6 +317,7 @@ describe("share links", () => {
     progress: {
       phases: [{ phase: "a", done: "2027-02-01" }],
       spending: [{ month: "2027-01", amount: 1 }],
+      tasks: [{ id: "task-1", phase: "a", title: "slice", owner: "dev", status: "doing" }],
     },
   };
   const org = {
@@ -355,7 +376,7 @@ describe("share links", () => {
     };
     expect(out.kind).toBe("plan");
     expect(Object.keys(out.doc).sort()).toEqual(["id", "org", "process", "progress"]);
-    expect(out.doc.progress).toEqual({ phases: plan.progress.phases });
+    expect(out.doc.progress).toEqual({ phases: plan.progress.phases, tasks: plan.progress.tasks });
     expect(out.org.nodes[0]?.people).toBeUndefined();
     expect(out.org.nodes[0]?.children[0]?.people).toBeUndefined();
     expect(out.process.id).toBe("flow");

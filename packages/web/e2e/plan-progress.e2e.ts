@@ -55,3 +55,63 @@ test("compares the plan with finished phases and real spending", async ({ page }
     page.getByRole("region", { name: "단계별 진행" }).getByRole("row").nth(1),
   ).toContainText("7일 늦음");
 });
+
+test("breaks a phase into work items with owners, and finishes it when they are done", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date("2027-01-10T10:00:00"));
+  await openApp(page);
+  await page.getByRole("button", { name: "계획", exact: true }).click();
+  await page.getByLabel("출시까지 (개월)").fill("12");
+  await page.getByLabel("시작 월").fill("2027-01");
+  await page.getByRole("button", { name: "초안 만들기" }).click();
+  await page.getByRole("button", { name: "진행 상황" }).click();
+
+  const work = page.getByRole("region", { name: "단계별 할 일" });
+  // The running phase is open; add two items, the first with an owner.
+  const title = work.getByLabel(/새 할 일$/).first();
+  await title.fill("핵심 루프 프로토타입");
+  await work
+    .getByLabel(/새 할 일 담당$/)
+    .first()
+    .selectOption({ index: 1 });
+  await work.getByRole("button", { name: "추가" }).first().click();
+  // The owner stays picked for the next item; clear it.
+  await work
+    .getByLabel(/새 할 일 담당$/)
+    .first()
+    .selectOption("");
+  await title.fill("플레이테스트");
+  await title.press("Enter");
+  await expect(work.getByLabel("핵심 루프 프로토타입 담당")).not.toHaveValue("");
+  await expect(work.getByText("0/2 완료").first()).toBeVisible();
+
+  // Show only one owner's items.
+  await work.getByLabel("담당별 보기").selectOption({ index: 1 });
+  await expect(work.getByLabel("플레이테스트 상태")).toHaveCount(0);
+  await work.getByLabel("담당별 보기").selectOption("");
+
+  await work.getByLabel("핵심 루프 프로토타입 상태").selectOption("done");
+  await expect(
+    page.getByRole("region", { name: "단계별 진행" }).getByRole("row").nth(1),
+  ).toContainText("1/2");
+  await work.getByLabel("플레이테스트 상태").selectOption("done");
+  await expect(work.getByText("이 단계의 할 일을 모두 끝냈다.")).toBeVisible();
+  await work.getByRole("button", { name: "2027-01-10 완료로 적기" }).click();
+  const first = page.getByRole("region", { name: "단계별 진행" }).getByRole("row").nth(1);
+  await expect(first.locator('input[type="date"]')).toHaveValue("2027-01-10");
+  await expect(first).toContainText("2/2");
+  await expect(work.getByText("이 단계의 할 일을 모두 끝냈다.")).toHaveCount(0);
+
+  // Rename, then saved with the plan.
+  const rename = work.getByLabel("플레이테스트 이름");
+  await rename.fill("플레이테스트 5명");
+  await rename.press("Enter");
+  await page.waitForTimeout(800);
+  await page.reload();
+  await page.getByRole("button", { name: "계획", exact: true }).click();
+  await page.getByRole("button", { name: "진행 상황" }).click();
+  const after = page.getByRole("region", { name: "단계별 할 일" });
+  await after.locator("summary").first().click();
+  await expect(after.getByLabel("플레이테스트 5명 상태")).toHaveValue("done");
+});

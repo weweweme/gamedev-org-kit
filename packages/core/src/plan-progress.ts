@@ -20,6 +20,14 @@ export interface ProgressPhase {
    */
   slipDays: number | undefined;
   status: ProgressStatus;
+  /** The phase's work items by status. */
+  tasks: TaskCounts;
+}
+
+export interface TaskCounts {
+  total: number;
+  done: number;
+  doing: number;
 }
 
 export interface ProgressSpendRow {
@@ -47,6 +55,8 @@ export interface PlanProgressReport {
   /** Money left after the last month, as planned and as now expected. */
   plannedBalanceAtEnd: number | undefined;
   projectedBalanceAtEnd: number | undefined;
+  /** All work items by status. */
+  tasks: TaskCounts;
   /** True when anything has been recorded. */
   hasProgress: boolean;
 }
@@ -68,14 +78,29 @@ export function comparePlanProgress(
     (plan.progress?.spending ?? []).map((entry) => [entry.month, entry.amount]),
   );
 
-  const phases: ProgressPhase[] = result.phases.map((phase) => {
-    const plannedEnd = phase.endDate;
-    const done = doneOf.get(phase.phaseId);
-    if (!plannedEnd)
-      return { phaseId: phase.phaseId, plannedEnd, done, slipDays: undefined, status: "no-time" };
+  const counts = new Map<string, TaskCounts>();
+  for (const task of plan.progress?.tasks ?? []) {
+    const c = counts.get(task.phase) ?? { total: 0, done: 0, doing: 0 };
+    c.total++;
+    if (task.status === "done") c.done++;
+    if (task.status === "doing") c.doing++;
+    counts.set(task.phase, c);
+  }
+
+  const phases: ProgressPhase[] = result.phases.map((phase) => ({
+    ...phaseStatus(phase.phaseId, phase.startDate, phase.endDate),
+    tasks: counts.get(phase.phaseId) ?? { total: 0, done: 0, doing: 0 },
+  }));
+  function phaseStatus(
+    phaseId: string,
+    startDate: string,
+    plannedEnd: string | undefined,
+  ): Omit<ProgressPhase, "tasks"> {
+    const done = doneOf.get(phaseId);
+    if (!plannedEnd) return { phaseId, plannedEnd, done, slipDays: undefined, status: "no-time" };
     if (done) {
       return {
-        phaseId: phase.phaseId,
+        phaseId,
         plannedEnd,
         done,
         slipDays: daysBetween(plannedEnd, done),
@@ -84,16 +109,16 @@ export function comparePlanProgress(
     }
     if (today > plannedEnd) {
       return {
-        phaseId: phase.phaseId,
+        phaseId,
         plannedEnd,
         done,
         slipDays: daysBetween(plannedEnd, today),
         status: "overdue",
       };
     }
-    const status = today >= phase.startDate ? "in-progress" : "upcoming";
-    return { phaseId: phase.phaseId, plannedEnd, done, slipDays: undefined, status };
-  });
+    const status = today >= startDate ? "in-progress" : "upcoming";
+    return { phaseId, plannedEnd, done, slipDays: undefined, status };
+  }
 
   // Phases run one after another (unless the process runs them side by side): while one is
   // unfinished, the ones after it have not started, whatever their planned dates say.
@@ -165,6 +190,14 @@ export function comparePlanProgress(
     extraCost,
     plannedBalanceAtEnd,
     projectedBalanceAtEnd,
-    hasProgress: doneOf.size > 0 || actualOf.size > 0,
+    tasks: phases.reduce(
+      (sum, p) => ({
+        total: sum.total + p.tasks.total,
+        done: sum.done + p.tasks.done,
+        doing: sum.doing + p.tasks.doing,
+      }),
+      { total: 0, done: 0, doing: 0 },
+    ),
+    hasProgress: doneOf.size > 0 || actualOf.size > 0 || counts.size > 0,
   };
 }

@@ -1,4 +1,4 @@
-import type { PlanProgressReport } from "./plan-progress";
+import type { PlanProgressReport, TaskCounts } from "./plan-progress";
 
 /**
  * What needs attention in a plan whose progress is being recorded, and a summary of the week.
@@ -7,12 +7,19 @@ import type { PlanProgressReport } from "./plan-progress";
  */
 
 export type PlanAlert =
-  | { kind: "overdue"; phase: string; plannedEnd: string; days: number }
+  | { kind: "overdue"; phase: string; plannedEnd: string; days: number; openTasks?: number }
   | { kind: "launch-later"; days: number; projectedEnd: string }
   | { kind: "over-budget"; percent: number; amount: number; months: number }
   | { kind: "runs-out"; balance: number }
   | { kind: "spending-missing"; month: string }
-  | { kind: "phase-ending"; phase: string; plannedEnd: string; days: number };
+  | {
+      kind: "phase-ending";
+      phase: string;
+      plannedEnd: string;
+      days: number;
+      /** Work items not done yet, when the phase has any. */
+      openTasks?: number;
+    };
 
 /** Most pressing first. */
 const ORDER: PlanAlert["kind"][] = [
@@ -60,12 +67,15 @@ export function planAlerts(report: PlanProgressReport): PlanAlert[] {
   const alerts: PlanAlert[] = [];
 
   for (const phase of report.phases) {
+    const open = phase.tasks.total - phase.tasks.done;
+    const openTasks = open > 0 ? { openTasks: open } : {};
     if (phase.status === "overdue" && phase.plannedEnd)
       alerts.push({
         kind: "overdue",
         phase: phase.phaseId,
         plannedEnd: phase.plannedEnd,
         days: phase.slipDays ?? 0,
+        ...openTasks,
       });
     if (phase.status === "in-progress" && phase.plannedEnd) {
       const left = days(today, phase.plannedEnd);
@@ -75,6 +85,7 @@ export function planAlerts(report: PlanProgressReport): PlanAlert[] {
           phase: phase.phaseId,
           plannedEnd: phase.plannedEnd,
           days: left,
+          ...openTasks,
         });
     }
   }
@@ -117,8 +128,8 @@ export interface WeekSummary {
   /** Monday to Sunday of the week holding `today`. */
   from: string;
   to: string;
-  /** The phase(s) running today, with days left (negative when past their end). */
-  current: { phase: string; daysLeft: number }[];
+  /** The phase(s) running today, with days left (negative when past their end) and work items. */
+  current: { phase: string; daysLeft: number; tasks: TaskCounts }[];
   /** The next planned end after today, if any. */
   next: { phase: string; plannedEnd: string } | undefined;
   /** Phases finished this week. */
@@ -137,7 +148,11 @@ export function weekSummary(report: PlanProgressReport): WeekSummary {
   const to = new Date(Date.parse(`${from}T00:00:00Z`) + 6 * DAY).toISOString().slice(0, 10);
   const current = report.phases
     .filter((p) => (p.status === "in-progress" || p.status === "overdue") && p.plannedEnd)
-    .map((p) => ({ phase: p.phaseId, daysLeft: days(today, p.plannedEnd as string) }));
+    .map((p) => ({
+      phase: p.phaseId,
+      daysLeft: days(today, p.plannedEnd as string),
+      tasks: p.tasks,
+    }));
   const next = report.phases
     .filter((p) => p.status !== "done" && p.plannedEnd && p.plannedEnd >= today)
     .sort((a, b) => (a.plannedEnd ?? "").localeCompare(b.plannedEnd ?? ""))[0];

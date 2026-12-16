@@ -290,7 +290,14 @@ export function PlanView() {
                 ))}
               </fieldset>
               {resultView === "progress" ? (
-                <PlanProgress plan={plan} process={process} result={result} hideCosts={hideCosts} />
+                <PlanProgress
+                  plan={plan}
+                  process={process}
+                  org={org}
+                  roles={roles}
+                  result={result}
+                  hideCosts={hideCosts}
+                />
               ) : hideCosts ? (
                 <ScheduleTable result={result} process={process} />
               ) : (

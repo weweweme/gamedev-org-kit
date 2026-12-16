@@ -81,8 +81,10 @@ export {
 } from "./plan-alerts";
 export {
   addListItem,
+  addPhaseTasks,
   type PhaseDuration,
   removeListItem,
+  removePhaseTask,
   setActualSpend,
   setPhaseDone,
   setPhaseDuration,
@@ -90,6 +92,7 @@ export {
   setRate,
   setRateForRole,
   updateListItem,
+  updatePhaseTask,
 } from "./plan-edit";
 export {
   checkPlan,
@@ -104,6 +107,7 @@ export {
   type ProgressPhase,
   type ProgressSpendRow,
   type ProgressStatus,
+  type TaskCounts,
 } from "./plan-progress";
 export {
   bundlePlan,

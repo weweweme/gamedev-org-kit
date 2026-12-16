@@ -2,12 +2,16 @@ import type { Plan } from "@gamedev-org-kit/schema";
 import { describe, expect, it } from "vitest";
 import {
   addListItem,
+  addPhaseTasks,
   removeListItem,
+  removePhaseTask,
+  setPhaseDone,
   setPhaseDuration,
   setPhaseMonths,
   setRate,
   setRateForRole,
   updateListItem,
+  updatePhaseTask,
 } from "./plan-edit";
 
 const base: Plan = {
@@ -64,5 +68,38 @@ describe("plan edits", () => {
     expect(plan.fixedCosts).toEqual([{ name: "tools", monthly: 20 }]);
     plan = removeListItem(plan, "fixedCosts", 0);
     expect("fixedCosts" in plan).toBe(false);
+  });
+});
+
+describe("phase work items", () => {
+  it("adds items with fresh ids, skipping blanks and titles the phase already has", () => {
+    let plan = addPhaseTasks(base, "a", ["Core loop", "  ", "Art pass"], "lead");
+    plan = addPhaseTasks(plan, "a", ["Core loop", "Playtest"]);
+    plan = addPhaseTasks(plan, "b", ["Core loop"]);
+    expect(plan.progress?.tasks).toEqual([
+      { id: "task-1", phase: "a", title: "Core loop", owner: "lead", status: "todo" },
+      { id: "task-2", phase: "a", title: "Art pass", owner: "lead", status: "todo" },
+      { id: "task-3", phase: "a", title: "Playtest", status: "todo" },
+      { id: "task-4", phase: "b", title: "Core loop", status: "todo" },
+    ]);
+  });
+
+  it("changes status, title and owner, and clears the owner", () => {
+    let plan = addPhaseTasks(base, "a", ["Core loop"], "lead");
+    plan = updatePhaseTask(plan, "task-1", { status: "doing", title: " Loop v2 " });
+    expect(plan.progress?.tasks?.[0]).toMatchObject({ status: "doing", title: "Loop v2" });
+    plan = updatePhaseTask(plan, "task-1", { title: "  " });
+    expect(plan.progress?.tasks?.[0]?.title).toBe("Loop v2");
+    plan = updatePhaseTask(plan, "task-1", { owner: undefined });
+    expect(plan.progress?.tasks?.[0]).not.toHaveProperty("owner");
+  });
+
+  it("drops the progress block when the last item goes and nothing else is recorded", () => {
+    const plan = addPhaseTasks(base, "a", ["Core loop"]);
+    expect(removePhaseTask(plan, "task-1")).not.toHaveProperty("progress");
+    const done = setPhaseDone(plan, "a", "2027-02-01");
+    expect(removePhaseTask(done, "task-1").progress).toEqual({
+      phases: [{ phase: "a", done: "2027-02-01" }],
+    });
   });
 });
