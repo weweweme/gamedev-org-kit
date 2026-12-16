@@ -34,6 +34,8 @@ export async function settle(page: Page) {
 }
 
 export async function openApp(page: Page) {
+  // Tests start past the first-visit tour; onboarding.e2e.ts covers the tour itself.
+  await page.addInitScript(() => localStorage.setItem("gamedev-org-kit:welcomed", "1"));
   await page.goto("/");
   await settle(page);
 }

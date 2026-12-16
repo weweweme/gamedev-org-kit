@@ -7,6 +7,7 @@ import { importSharedFromLocation } from "./files";
 import { liveToken, startLiveView } from "./live";
 import { importSharedPlanFromLocation } from "./planFiles";
 import { startSyncTracking } from "./sync/syncStore";
+import { maybeStartTour } from "./tour";
 import { activeTeam } from "./workspace";
 import "./i18n";
 import "./index.css";
@@ -26,6 +27,7 @@ if (liveToken) {
   void startDraftSync()
     .then(importShared)
     .then(() => {
+      maybeStartTour();
       // The gist holds the user's own documents; a team's workspace syncs only with the team.
       if (!activeTeam) startSyncTracking();
       return startCloud();

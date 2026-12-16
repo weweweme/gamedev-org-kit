@@ -489,6 +489,41 @@ export const en: Translation = {
     error: "Could not load. Reload in a moment.",
     openTool: "Open my own",
   },
+  tour: {
+    label: "Tour",
+    open: "Take the tour",
+    progress: "{{step}} / {{total}}",
+    close: "Close",
+    back: "Back",
+    next: "Next",
+    start: "Take the tour",
+    done: "Get started",
+    example: "Open the example plan",
+    exampleHint:
+      "Example: one person making a tycoon game for Steam over 18 months, with salaries, contracts and progress filled in.",
+    steps: {
+      welcome: {
+        title: "Plan a game team in one place",
+        body: "Decide who you need with an org chart, split the work into phases with a process, and work out time, cost and money in a plan. The tour takes a minute.",
+      },
+      org: {
+        title: "1. Org chart: who you need",
+        body: "Templates go from a solo developer to a large studio. Pick one and press 'Start from this template' to make it your own team's chart.",
+      },
+      process: {
+        title: "2. Process: how the work is phased",
+        body: "Choose milestones, Scrum, Kanban and more, or mix them. Choose one under 'Apply org chart' and each phase shows whether the roles it needs are filled.",
+      },
+      plan: {
+        title: "3. Plan: how long and how much",
+        body: "'Create draft' fills phase lengths from your team size and time to launch. Add salaries, contracts, costs and funding to see monthly spending and how long the money lasts.",
+      },
+      save: {
+        title: "4. Saving and sharing",
+        body: "Your work saves in this browser by itself. Save files or send links, and sign in to work across devices and with your team. Open this tour again with '?' at the top right.",
+      },
+    },
+  },
   common: {
     team: "Team",
     cancel: "Cancel",
