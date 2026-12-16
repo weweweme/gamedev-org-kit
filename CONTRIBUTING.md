@@ -60,16 +60,20 @@ sources:
 
 ### 웹에서 만들어 기여하기
 
-YAML을 직접 쓰지 않아도 된다.
+YAML을 직접 쓰지 않아도 되고, git이나 개발 환경도 필요 없다. GitHub 계정만 있으면 된다.
 
 1. [웹](https://weweweme.github.io/gamedev-org-kit/)에서 템플릿으로 시작하거나 새로 만들어 조직도·프로세스를 완성한다. 라이브러리에 없는 역할은 커스텀 역할로 만든다.
-2. 툴바의 **기여용 내보내기**를 누르면 zip을 받는다. 저장소와 같은 폴더 구조(`data/orgs/`, `data/roles/`, `data/processes/`)로 되어 있고, 다음을 자동으로 처리한다.
+2. 툴바의 **기여용 내보내기**를 누른다. 저장소에 넣을 파일(`data/orgs/`, `data/roles/`, `data/processes/`)을 만들면서 다음을 처리한다.
    - 사람 이름을 뺀다.
    - 커스텀 역할을 라이브러리 역할 파일로 바꾼다. `custom-1` 같은 자동 id는 영어 이름이 있으면 그걸로 바꾼다.
-   - 직접 손봐야 할 것(id, 설명, 출처)을 `CONTRIBUTE.md`에 적어 준다.
-3. 파일을 저장소의 같은 위치에 복사하고 `pnpm format && pnpm test`를 돌린 뒤 PR을 연다.
+   - CI와 같은 데이터 검사를 미리 돌려, 걸릴 곳이 있으면 보여 준다.
+   - 직접 손봐야 할 것(id, 설명, 출처)을 알려 준다.
+3. 창에서 올리는 방법을 고른다.
+   - **GitHub에서 열기:** 파일이 내용이 채워진 채 GitHub 편집 화면에 열린다(내용이 길면 클립보드에 복사되니 붙여 넣는다). **Commit changes… → Propose changes**를 누르면 GitHub가 포크와 PR을 대신 만든다. 파일이 여러 개면 파일마다 PR이 하나씩 생겨도 괜찮다.
+   - **한 번에 올리기:** zip을 받아 풀고, **GitHub 업로드 페이지**에 `data` 폴더를 통째로 끌어다 놓으면 PR 하나로 올라간다.
+   - git을 쓴다면 zip 안의 `CONTRIBUTE.md`대로 파일을 같은 위치에 복사하고 `pnpm format && pnpm test`를 돌린 뒤 PR을 연다.
 
-PR에서 `data/`를 바꾸면 CI가 바뀐 데이터를 요약해 실행 결과 화면(Summary)에 보여준다.
+PR에서 `data/`를 바꾸면 CI가 바뀐 데이터를 요약해 실행 결과 화면(Summary)에 보여 주고, 검사에 걸린 곳은 PR의 **Files changed**에서 해당 줄에 표시한다.
 
 ### 편집 도구
 
@@ -83,11 +87,14 @@ PR을 올리면 CI가 자동으로 검사한다. 로컬에서 미리 확인하�
 pnpm test
 ```
 
-검사하는 것:
+검사하는 것(`packages/core/src/data-check.ts`):
 
-1. JSON Schema — 필드 이름 오타, 잘못된 `id` 형식, 없는 `discipline` 등
-2. 파일 간 참조 — 존재하지 않는 역할 참조, 중복 `id`, `memberOf` 순환 등
-3. 파일 이름이 `id`와 같은지
+1. YAML 문법
+2. JSON Schema — 필드 이름 오타, 잘못된 `id` 형식, 없는 `discipline` 등
+3. 파일 이름이 `id`와 같은지, 파일이 `data/roles`·`data/orgs`·`data/processes`에 있는지
+4. 파일 간 참조 — 존재하지 않는 역할 참조, 중복 `id`, `memberOf` 순환 등
+
+문제는 파일과 줄 번호, 한국어 설명으로 나온다. CI에서는 PR의 해당 줄에 바로 표시된다.
 
 ## 코드 기여
 

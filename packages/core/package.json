@@ -2,7 +2,7 @@
   "name": "@gamedev-org-kit/core",
   "version": "0.0.0",
   "private": true,
-  "description": "UI-independent loaders, validation, and storage adapters",
+  "description": "UI-independent calculations, validation, sync merging and exports",
   "license": "MIT",
   "type": "module",
   "exports": {

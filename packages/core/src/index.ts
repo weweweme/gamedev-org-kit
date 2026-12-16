@@ -15,6 +15,7 @@ export {
   updateCustomRole,
   usedCustomRoleIds,
 } from "./custom-roles";
+export { checkDataFiles, type DataFile, type DataIssue, dataIssueAnnotations } from "./data-check";
 export {
   type AiDraft,
   type DraftAnswers,

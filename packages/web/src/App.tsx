@@ -1,6 +1,7 @@
 import { pickText } from "@gamedev-org-kit/core";
 import { ReactFlowProvider } from "@xyflow/react";
 import { lazy, Suspense, useEffect } from "react";
+import { ContributeDialog } from "./components/ContributeDialog";
 import { EditorPanel } from "./components/editor/EditorPanel";
 import { LiveBanner } from "./components/LiveBanner";
 import { OrgChart } from "./components/OrgChart";
@@ -187,6 +188,7 @@ export function App() {
       </main>
       <UpdatePrompt />
       {liveToken ? null : <Tour />}
+      <ContributeDialog />
     </div>
   );
 }

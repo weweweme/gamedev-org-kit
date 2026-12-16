@@ -32,6 +32,10 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      - name: Data notes
+        # A data problem found by the test shows as a note on the pull request's line.
+        if: always()
+        run: cat packages/core/data-check.txt 2>/dev/null || true
       - run: pnpm build
       - name: First-visit size budget
         run: pnpm --filter @gamedev-org-kit/web size
