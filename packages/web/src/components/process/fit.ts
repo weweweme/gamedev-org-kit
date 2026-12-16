@@ -23,7 +23,7 @@ export const roleName = (id: string, lang: Lang, roles: Roles = rolesById) =>
  * Node names as shown in the chart (label override first), capped for tooltips.
  * With markHats, a node that holds the role only through alsoCovers gets a "(also)" mark.
  */
-export function nodeNames(
+function nodeNames(
   refs: NodeRef[],
   lang: Lang,
   t: TFunction,

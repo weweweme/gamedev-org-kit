@@ -20,7 +20,7 @@ function weeksOf(entry: PlanPhaseEntry | undefined): number {
 }
 
 /** "2027.02.01" from "2027-02-01". */
-export const formatDay = (day: string) => day.replaceAll("-", ".");
+const formatDay = (day: string) => day.replaceAll("-", ".");
 
 /** When a phase runs, as the calendar shows it: months for month entries, days otherwise. */
 export function phaseSpan(info: PlanPhase | undefined): string | undefined {

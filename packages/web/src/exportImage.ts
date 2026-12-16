@@ -1,16 +1,17 @@
 import { getViewportForBounds, type Rect } from "@xyflow/react";
-import { toPng, toSvg } from "html-to-image";
 
 /**
  * Image export for the org chart (React Flow canvas) and the process view (plain HTML).
- * html-to-image is pinned to 1.11.11: later versions break React Flow exports.
+ * html-to-image is pinned to 1.11.11: later versions break React Flow exports. It is loaded on
+ * the first export, not with the app.
  */
+const renderer = () => import("html-to-image");
 
 export type ImageFormat = "png" | "svg";
 
 const PADDING = 40;
 /** Interactive bits (collapse toggles, etc.) carry this class and are left out of images. */
-export const EXPORT_HIDE = "export-hide";
+const EXPORT_HIDE = "export-hide";
 
 const keep = (node: HTMLElement) => !node.classList?.contains(EXPORT_HIDE);
 
@@ -61,6 +62,7 @@ export async function exportOrgChart(bounds: Rect, format: ImageFormat, name: st
       transform: `translate(${x}px, ${y}px) scale(${zoom})`,
     },
   };
+  const { toPng, toSvg } = await renderer();
   const dataUrl =
     format === "png"
       ? await toPng(viewport, { ...options, pixelRatio: 2 })
@@ -84,6 +86,7 @@ export async function exportElement(element: HTMLElement, format: ImageFormat, n
       filter: keep,
       style: { width: `${width}px`, height: `${height}px`, overflow: "visible" },
     };
+    const { toPng, toSvg } = await renderer();
     const dataUrl =
       format === "png"
         ? await toPng(element, { ...options, pixelRatio: 2 })

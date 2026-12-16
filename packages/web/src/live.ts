@@ -1,4 +1,4 @@
-import { type SyncKind, syncKey } from "@gamedev-org-kit/core";
+import type { SyncKind } from "@gamedev-org-kit/core";
 import { create } from "zustand";
 import { cloudClient } from "./cloud/client";
 import { cloudConfigured } from "./cloud/config";
@@ -95,9 +95,3 @@ export async function startLiveView(): Promise<void> {
   setInterval(() => void load(token, false), REFRESH);
   window.addEventListener("focus", () => void load(token, false));
 }
-
-/** The document the link shows, as a sync key (for tests and the banner). */
-export const liveKey = () => {
-  const { kind, id } = useLive.getState();
-  return kind && id ? syncKey(kind, id) : undefined;
-};

@@ -61,7 +61,7 @@ async function loadAll<T>(store: string, guard: (value: unknown) => value is T):
   }
 }
 
-export const loadDrafts = () => loadAll(STORE, looksLikeOrg);
+const loadDrafts = () => loadAll(STORE, looksLikeOrg);
 
 export interface WorkspaceDocs {
   orgs: Org[];

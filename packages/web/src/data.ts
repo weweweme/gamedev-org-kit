@@ -1,40 +1,39 @@
 import type { Org, Process, Role } from "@gamedev-org-kit/schema";
-import { parse } from "yaml";
 
 /**
- * Loads the repository's data/ YAML at build time.
- * The app is static, so the bundled data is the template library;
- * user files (v0.3) will come through StorageAdapter instead.
+ * The repository's data/ (roles, org chart and process templates), bundled with the app. The
+ * YAML is parsed at build time (the yaml-data plugin in vite.config), so this is plain data.
+ * Users' own documents live in the browser and are kept apart from these (docStore and friends).
  */
-const raw = {
-  roles: import.meta.glob<string>("../../../data/roles/*.yaml", {
-    query: "?raw",
+const data = {
+  roles: import.meta.glob<Role>("../../../data/roles/*.yaml", {
+    query: "?data",
     import: "default",
     eager: true,
   }),
-  orgs: import.meta.glob<string>("../../../data/orgs/*.yaml", {
-    query: "?raw",
+  orgs: import.meta.glob<Org>("../../../data/orgs/*.yaml", {
+    query: "?data",
     import: "default",
     eager: true,
   }),
-  processes: import.meta.glob<string>("../../../data/processes/*.yaml", {
-    query: "?raw",
+  processes: import.meta.glob<Process>("../../../data/processes/*.yaml", {
+    query: "?data",
     import: "default",
     eager: true,
   }),
 };
 
-const parseAll = <T>(files: Record<string, string>): T[] =>
+const inOrder = <T>(files: Record<string, T>): T[] =>
   Object.keys(files)
     .sort()
-    .map((path) => parse(files[path] as string) as T);
+    .map((path) => files[path] as T);
 
-export const roles: Role[] = parseAll<Role>(raw.roles);
+export const roles: Role[] = inOrder(data.roles);
 const scaleOrder = ["solo", "indie", "small", "mid", "large"];
 const scaleRank = (org: Org) => (org.scale ? scaleOrder.indexOf(org.scale) : scaleOrder.length);
 
 /** Org chart templates: general ones by size first, then genre ones, each smallest first. */
-export const orgs: Org[] = parseAll<Org>(raw.orgs).sort(
+export const orgs: Org[] = inOrder(data.orgs).sort(
   (a, b) => Number(Boolean(a.genre)) - Number(Boolean(b.genre)) || scaleRank(a) - scaleRank(b),
 );
 /** General templates, by team size. */
@@ -46,7 +45,7 @@ export const genreTemplates = orgs.filter((org) => org.genre);
 export const defaultOrg: Org | undefined = orgs.find((org) => org.id === "standard") ?? orgs[0];
 const styleOrder: Process["style"][] = ["sequential", "hybrid", "iterative", "flow"];
 /** Process templates grouped by style: sequential first, flow last. */
-export const processes: Process[] = parseAll<Process>(raw.processes).sort(
+export const processes: Process[] = inOrder(data.processes).sort(
   (a, b) => styleOrder.indexOf(a.style) - styleOrder.indexOf(b.style),
 );
 

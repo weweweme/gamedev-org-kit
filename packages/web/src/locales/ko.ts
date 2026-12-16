@@ -653,6 +653,7 @@ export const ko = {
     },
   },
   common: {
+    loading: "불러오는 중…",
     team: "팀",
     cancel: "취소",
     close: "닫기",

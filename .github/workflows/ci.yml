@@ -33,6 +33,8 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      - name: First-visit size budget
+        run: pnpm --filter @gamedev-org-kit/web size
 
       - name: Summarize data changes
         if: github.event_name == 'pull_request'

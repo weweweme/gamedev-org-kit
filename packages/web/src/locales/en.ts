@@ -666,6 +666,7 @@ export const en: Translation = {
     },
   },
   common: {
+    loading: "Loading…",
     team: "Team",
     cancel: "Cancel",
     close: "Close",

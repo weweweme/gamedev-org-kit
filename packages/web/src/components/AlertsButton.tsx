@@ -53,7 +53,7 @@ export const alertTone = (item: PlanAlertItem) =>
       : "bg-amber-500";
 
 /** Opens a plan's progress view. */
-export function showPlanProgress(planId: string): void {
+function showPlanProgress(planId: string): void {
   usePlans.getState().open(planId);
   useResultView.setState({ view: "progress" });
   useView.getState().setTab("plan");

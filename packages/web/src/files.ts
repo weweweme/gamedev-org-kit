@@ -24,7 +24,7 @@ import { useView } from "./store";
  * other browsers download a file and open through an upload dialog (browser-fs-access).
  */
 
-export const fileOptions = {
+const fileOptions = {
   extensions: [".yaml", ".yml"],
   mimeTypes: ["text/yaml", "application/x-yaml", "text/plain"],
   get description() {

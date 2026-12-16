@@ -1,13 +1,10 @@
 import { pickText } from "@gamedev-org-kit/core";
 import { ReactFlowProvider } from "@xyflow/react";
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { EditorPanel } from "./components/editor/EditorPanel";
 import { LiveBanner } from "./components/LiveBanner";
 import { OrgChart } from "./components/OrgChart";
 import { OrgToolbar } from "./components/OrgToolbar";
-import { PlanView } from "./components/plan/PlanView";
-import { ProcessView } from "./components/process/ProcessView";
-import { RoleLibrary } from "./components/RoleLibrary";
 import { RolePanel } from "./components/RolePanel";
 import { SyncButton } from "./components/SyncButton";
 import { Tour } from "./components/Tour";
@@ -24,6 +21,17 @@ import { type Tab, useView } from "./store";
 import { openTour } from "./tour";
 
 const tabs: Tab[] = ["org", "library", "process", "plan"];
+
+// The org chart opens first; the other tabs load when they are opened.
+const RoleLibrary = lazy(() =>
+  import("./components/RoleLibrary").then((m) => ({ default: m.RoleLibrary })),
+);
+const ProcessView = lazy(() =>
+  import("./components/process/ProcessView").then((m) => ({ default: m.ProcessView })),
+);
+const PlanView = lazy(() =>
+  import("./components/plan/PlanView").then((m) => ({ default: m.PlanView })),
+);
 
 export function App() {
   const { t, lang } = useT();
@@ -153,12 +161,18 @@ export function App() {
             <ReactFlowProvider>
               <OrgChart />
             </ReactFlowProvider>
-          ) : tab === "library" ? (
-            <RoleLibrary />
-          ) : tab === "process" ? (
-            <ProcessView />
           ) : (
-            <PlanView />
+            <Suspense
+              fallback={<p className="p-6 text-sm text-slate-500">{t("common.loading")}</p>}
+            >
+              {tab === "library" ? (
+                <RoleLibrary />
+              ) : tab === "process" ? (
+                <ProcessView />
+              ) : (
+                <PlanView />
+              )}
+            </Suspense>
           )}
         </div>
         {editingOrg && org ? (

@@ -1,8 +1,10 @@
 import { readdirSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { parse } from "yaml";
 
 // `base` matches the GitHub Pages path: https://<user>.github.io/gamedev-org-kit/
 // The database migrations this build expects, for the server check in the app.
@@ -15,6 +17,17 @@ export default defineConfig({
   define: { __MIGRATIONS__: JSON.stringify(migrations) },
   base: process.env.GITHUB_PAGES ? "/gamedev-org-kit/" : "/",
   plugins: [
+    // The bundled templates (data/*.yaml) are parsed here, at build time, and reach the app as
+    // plain data: no YAML parsing while the page starts.
+    {
+      name: "yaml-data",
+      enforce: "pre",
+      async load(id) {
+        if (!id.endsWith(".yaml?data")) return;
+        const text = await readFile(id.slice(0, -"?data".length), "utf8");
+        return `export default ${JSON.stringify(parse(text))};`;
+      },
+    },
     react(),
     tailwindcss(),
     // Installable app that opens offline: the service worker precaches the whole build

@@ -1,6 +1,6 @@
 # 0001. 정적 웹 + 로컬 파일 원본
 
-- 상태: 일부 대체됨 — 5번(서버와 DB)은 [0007](0007-accounts-and-collaboration.md)로 대체
+- 상태: 일부 대체됨 — 5번(서버와 DB)은 [0007](0007-accounts-and-collaboration.md)로 대체. 4번(`StorageAdapter`)은 만들었지만 쓰이지 않아 v0.16 이후 지웠다. 실제 저장은 문서별 저장소(브라우저 IndexedDB)와 동기화 엔진의 `Remote`(Gist, 계정 서버)로 나뉘었다.
 - 날짜: 2026-11-29
 
 ## 배경
