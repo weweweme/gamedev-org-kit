@@ -1,10 +1,18 @@
+import { readdirSync } from "node:fs";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
 // `base` matches the GitHub Pages path: https://<user>.github.io/gamedev-org-kit/
+// The database migrations this build expects, for the server check in the app.
+const migrations = readdirSync(new URL("../cloud/supabase/migrations", import.meta.url))
+  .map((name) => /^(\d+)_/.exec(name)?.[1])
+  .filter((version): version is string => Boolean(version))
+  .sort();
+
 export default defineConfig({
+  define: { __MIGRATIONS__: JSON.stringify(migrations) },
   base: process.env.GITHUB_PAGES ? "/gamedev-org-kit/" : "/",
   plugins: [
     react(),

@@ -14,6 +14,7 @@ import { useT } from "../i18n";
 import { activeTeam } from "../workspace";
 import { HistoryDialog } from "./HistoryDialog";
 import { ImportOwnDialog } from "./ImportOwnDialog";
+import { ServerCheckLink } from "./ServerCheckDialog";
 import { ShareLinksDialog } from "./ShareLinksDialog";
 import { since } from "./since";
 import { TeamDialog } from "./TeamDialog";
@@ -49,6 +50,7 @@ export function CloudSection() {
           ))}
         </div>
         <p className="text-xs text-slate-500">{t("cloud.localFirst")}</p>
+        <ServerCheckLink />
       </section>
     );
   }
@@ -111,6 +113,7 @@ export function CloudSection() {
         </button>
       </div>
       <p className="text-xs text-slate-500">{t("cloud.auto")}</p>
+      <ServerCheckLink />
     </section>
   );
 }

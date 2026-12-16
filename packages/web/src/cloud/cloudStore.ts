@@ -62,7 +62,7 @@ interface Saved {
   lastSync: number | undefined;
 }
 
-interface CloudState extends Saved {
+export interface CloudState extends Saved {
   user: CloudUser | undefined;
   status: "off" | "signed-out" | "idle" | "syncing" | "error";
   error: Exclude<CloudErrorKind, "conflict"> | undefined;

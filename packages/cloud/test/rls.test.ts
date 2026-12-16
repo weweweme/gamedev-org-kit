@@ -421,3 +421,23 @@ describe("share links", () => {
     expect((await shared(other))?.s).toBeNull();
   });
 });
+
+describe("server_info", () => {
+  it("tells signed-in users what the server has set up, and no one else", async () => {
+    const t = await freshDb();
+    const id = await t.signUp("info@example.com");
+    const info = await t.as(id, () =>
+      t.one<{ i: Record<string, unknown> }>("select server_info() as i"),
+    );
+    expect(info?.i).toEqual({
+      migrations: null,
+      pg_net: false,
+      pg_cron: false,
+      webhook_job: false,
+      last_run: null,
+    });
+    await t.db.exec("set role anon");
+    await expect(t.rows("select server_info()")).rejects.toThrow("permission denied");
+    await t.db.exec("reset role");
+  });
+});
