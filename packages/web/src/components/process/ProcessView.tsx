@@ -52,7 +52,7 @@ export function ProcessView() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex flex-col gap-2 border-b border-slate-200 bg-white px-6 py-3">
+      <div className="flex flex-col gap-2 border-b border-slate-200 bg-white px-4 py-3 sm:px-6">
         <div className="flex flex-wrap items-center gap-2">
           {processes.map(pill)}
           {myProcesses.length ? (
@@ -61,7 +61,7 @@ export function ProcessView() {
               {myProcesses.map(pill)}
             </>
           ) : null}
-          <div className="ml-auto">
+          <div className="min-w-0 max-w-full sm:ml-auto">
             <OrgFitPicker value={fitOrg?.id ?? ""} onChange={setFitOrg} />
           </div>
         </div>

@@ -34,7 +34,7 @@ import {
 import { usePlanSources } from "./resolve";
 
 const buttonClass =
-  "rounded-md border border-slate-200 px-2.5 py-1 text-sm text-slate-700 hover:bg-slate-100 disabled:opacity-40";
+  "whitespace-nowrap rounded-md border border-slate-200 px-2.5 py-1 text-sm text-slate-700 hover:bg-slate-100 disabled:opacity-40";
 
 const thisMonth = () => {
   const now = new Date();
@@ -221,7 +221,7 @@ export function PlanView() {
         <button type="button" onClick={redoPlan} disabled={!canRedo} className={buttonClass}>
           {t("doc.redo")}
         </button>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex flex-wrap items-center gap-2">
           <PlanActions plan={plan} org={org} process={process} roles={roles} result={result} />
           <button
             type="button"
@@ -236,8 +236,9 @@ export function PlanView() {
         </div>
       </div>
       <NoticeBanner />
-      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <aside className="overflow-y-auto border-slate-200 lg:w-[400px] lg:shrink-0 lg:border-r">
+      {/* Side by side with their own scrolling on wide screens; one page that scrolls on a phone. */}
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
+        <aside className="border-slate-200 lg:w-[400px] lg:shrink-0 lg:overflow-y-auto lg:border-r">
           <PlanInputs
             plan={plan}
             org={org}
@@ -249,7 +250,7 @@ export function PlanView() {
         </aside>
         <section
           id={PLAN_RESULTS_ID}
-          className="min-w-0 flex-1 space-y-4 overflow-y-auto bg-slate-50 p-5"
+          className="min-w-0 flex-1 space-y-4 bg-slate-50 p-4 sm:p-5 lg:overflow-y-auto"
         >
           {comparing ? (
             <ComparePanel plan={plan} onClose={() => setComparing(false)} />

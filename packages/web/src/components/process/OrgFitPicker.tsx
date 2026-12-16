@@ -16,12 +16,12 @@ export function OrgFitPicker({
     pickText(a.name, lang).localeCompare(pickText(b.name, lang)),
   );
   return (
-    <label className="flex items-center gap-2 text-sm text-slate-600">
-      {t("process.fit.applyOrg")}
+    <label className="flex min-w-0 max-w-full items-center gap-2 text-sm text-slate-600">
+      <span className="shrink-0 whitespace-nowrap">{t("process.fit.applyOrg")}</span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value || undefined)}
-        className="rounded-md border border-slate-300 bg-white px-2 py-1 text-sm text-slate-800"
+        className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2 py-1 text-sm text-slate-800"
       >
         <option value="">{t("process.fit.none")}</option>
         <optgroup label={t("doc.sizeTemplates")}>

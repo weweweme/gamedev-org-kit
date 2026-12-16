@@ -68,7 +68,7 @@ export function SyncButton() {
         {open ? (
           <section
             aria-label={t("sync.button")}
-            className="absolute right-0 z-30 mt-1 max-h-[80vh] w-96 space-y-3 overflow-y-auto rounded-lg border border-slate-200 bg-white p-4 text-sm shadow-lg"
+            className="fixed inset-x-2 bottom-2 z-30 max-h-[75vh] sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:mt-1 sm:w-96 space-y-3 overflow-y-auto rounded-lg border border-slate-200 bg-white p-4 text-sm shadow-lg"
           >
             <CloudSection />
             {cloud.status !== "off" && !activeTeam ? <hr className="border-slate-200" /> : null}

@@ -8,7 +8,7 @@ export function Viewers() {
   if (!viewers.length) return null;
   const shown = viewers.slice(0, 3);
   return (
-    <ul aria-label={t("presence.label")} className="flex items-center gap-1">
+    <ul aria-label={t("presence.label")} className="hidden items-center gap-1 sm:flex">
       {shown.map((viewer) => (
         <li
           key={viewer.id}
