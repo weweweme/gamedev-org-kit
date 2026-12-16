@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { parse as parseYaml } from "yaml";
 import { computePlan } from "./plan";
 import { alertKey, planAlerts, weekSummary } from "./plan-alerts";
-import { setActualSpend } from "./plan-edit";
+import { addPhaseTasks, setActualSpend, updatePhaseTask } from "./plan-edit";
 import { parsePlanYaml } from "./plan-file";
 import { comparePlanProgress } from "./plan-progress";
 
@@ -56,6 +56,7 @@ describe("planAlerts", () => {
       phase: "vertical-slice",
       plannedEnd: "2027-05-31",
       days: 4,
+      openTasks: 2,
     });
     const late = kinds(example, "2027-07-10");
     expect(late.indexOf("overdue")).toBeLessThan(late.indexOf("launch-later"));
@@ -87,7 +88,7 @@ describe("weekSummary", () => {
     expect(weekSummary(report(example, "2027-02-07"))).toEqual({
       from: "2027-02-01",
       to: "2027-02-07",
-      current: [{ phase: "vertical-slice", daysLeft: 113 }],
+      current: [{ phase: "vertical-slice", daysLeft: 113, tasks: { total: 3, done: 1, doing: 1 } }],
       next: { phase: "vertical-slice", plannedEnd: "2027-05-31" },
       finished: ["milestone-planning"],
       slipDays: 7,
@@ -101,6 +102,40 @@ describe("phases in order", () => {
     // Vertical slice was due 2027-05-31 and is not done; production was planned from June.
     const out = report(example, "2027-07-10");
     expect(out.phases.map((p) => p.status).slice(0, 3)).toEqual(["done", "overdue", "upcoming"]);
-    expect(weekSummary(out).current).toEqual([{ phase: "vertical-slice", daysLeft: -40 }]);
+    expect(weekSummary(out).current).toEqual([
+      { phase: "vertical-slice", daysLeft: -40, tasks: { total: 3, done: 1, doing: 1 } },
+    ]);
+  });
+});
+
+describe("work items", () => {
+  it("count per phase and in total, and make a plan count as tracked", () => {
+    const out = report(example, "2027-03-15");
+    expect(out.phases.find((p) => p.phaseId === "vertical-slice")?.tasks).toEqual({
+      total: 3,
+      done: 1,
+      doing: 1,
+    });
+    expect(out.phases.find((p) => p.phaseId === "launch-prep")?.tasks.total).toBe(0);
+    expect(out.tasks).toEqual({ total: 3, done: 1, doing: 1 });
+    const { progress: _p, ...fresh } = example;
+    const tracked = addPhaseTasks(fresh, "vertical-slice", ["slice"]);
+    expect(report(tracked, "2027-03-15").hasProgress).toBe(true);
+  });
+
+  it("leave open-item counts off alerts once everything is done", () => {
+    let plan = example;
+    for (const task of plan.progress?.tasks ?? [])
+      plan = updatePhaseTask(plan, task.id, { status: "done" });
+    const ending = planAlerts(report(plan, "2027-05-27")).find((a) => a.kind === "phase-ending");
+    expect(ending).toEqual({
+      kind: "phase-ending",
+      phase: "vertical-slice",
+      plannedEnd: "2027-05-31",
+      days: 4,
+    });
+    expect(planAlerts(report(example, "2027-07-10"))).toContainEqual(
+      expect.objectContaining({ kind: "overdue", phase: "vertical-slice", openTasks: 2 }),
+    );
   });
 });

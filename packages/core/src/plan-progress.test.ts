@@ -105,7 +105,10 @@ describe("progress edits", () => {
   });
 
   it("keeps finish dates but not spending when costs are stripped for sharing", () => {
-    expect(stripPlanCosts(example).progress).toEqual({ phases: example.progress?.phases });
+    expect(stripPlanCosts(example).progress).toEqual({
+      phases: example.progress?.phases,
+      tasks: example.progress?.tasks,
+    });
     const {
       progress: _p,
       roleRates: _r,

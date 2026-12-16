@@ -7,7 +7,7 @@ import {
   setPhaseDone,
   weekSummary,
 } from "@gamedev-org-kit/core";
-import type { Plan, Process } from "@gamedev-org-kit/schema";
+import type { Org, Plan, Process, Role } from "@gamedev-org-kit/schema";
 import { useMemo } from "react";
 import { usePlanAlerts } from "../../alerts";
 import { useT } from "../../i18n";
@@ -16,6 +16,7 @@ import { alertText, alertTone } from "../AlertsButton";
 import { inputClass } from "../fields";
 import { MoneyInput } from "./MoneyInput";
 import { formatMoney, formatMoneyShort, formatMonth } from "./money";
+import { PhaseTasks } from "./PhaseTasks";
 import { ProgressChart } from "./PlanCharts";
 import { Tile } from "./PlanSummary";
 import { localToday } from "./planView";
@@ -31,12 +32,16 @@ const STATUS_TONE: Record<string, string> = {
 export function PlanProgress({
   plan,
   process,
+  org,
+  roles,
   result,
   today = localToday(),
   hideCosts = false,
 }: {
   plan: Plan;
   process: Process;
+  org: Org | undefined;
+  roles: ReadonlyMap<string, Role>;
   result: PlanResult;
   today?: string;
   /** A plan shared without its costs: dates only. */
@@ -130,7 +135,8 @@ export function PlanProgress({
                 <th className="py-1.5 pr-3 font-medium">{t("progress.phases.plannedEnd")}</th>
                 <th className="py-1.5 pr-3 font-medium">{t("progress.phases.done")}</th>
                 <th className="py-1.5 pr-3 font-medium">{t("progress.phases.diff")}</th>
-                <th className="py-1.5 font-medium">{t("progress.phases.status")}</th>
+                <th className="py-1.5 pr-3 font-medium">{t("progress.phases.status")}</th>
+                <th className="py-1.5 font-medium">{t("progress.phases.tasks")}</th>
               </tr>
             </thead>
             <tbody>
@@ -160,12 +166,15 @@ export function PlanProgress({
                     >
                       {phase.slipDays === undefined ? "" : slipText(phase.slipDays)}
                     </td>
-                    <td className="py-1.5">
+                    <td className="py-1.5 pr-3">
                       <span
                         className={`rounded px-1.5 py-0.5 text-xs ${STATUS_TONE[phase.status] ?? ""}`}
                       >
                         {t(`progress.status.${phase.status}`)}
                       </span>
+                    </td>
+                    <td className="py-1.5 tabular-nums text-slate-600">
+                      {phase.tasks.total ? `${phase.tasks.done}/${phase.tasks.total}` : ""}
                     </td>
                   </tr>
                 ))}
@@ -173,6 +182,15 @@ export function PlanProgress({
           </table>
         </div>
       </section>
+
+      <PhaseTasks
+        plan={plan}
+        process={process}
+        org={org}
+        roles={roles}
+        report={report}
+        edit={edit}
+      />
 
       {hideCosts ? null : (
         <>
@@ -283,6 +301,9 @@ function WeekCard({
             {c.daysLeft >= 0
               ? t("week.current", { phase: phase(c.phase), count: c.daysLeft })
               : t("week.currentOver", { phase: phase(c.phase), count: -c.daysLeft })}
+            {c.tasks.total
+              ? ` · ${t("week.tasks", { done: c.tasks.done, total: c.tasks.total })}`
+              : ""}
           </li>
         ))}
         {week.finished.length ? (

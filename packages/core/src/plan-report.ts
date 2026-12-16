@@ -25,10 +25,9 @@ export function stripPlanCosts(plan: Plan): Plan {
     progress,
     ...schedule
   } = plan;
-  // Finish dates are schedule; actual spending is money and goes with the costs.
-  return progress?.phases?.length
-    ? { ...schedule, progress: { phases: progress.phases } }
-    : schedule;
+  // Finish dates and work items are schedule; actual spending is money and goes with the costs.
+  const { spending: _spending, ...kept } = progress ?? {};
+  return kept.phases?.length || kept.tasks?.length ? { ...schedule, progress: kept } : schedule;
 }
 
 export const planHasCosts = (plan: Plan) =>

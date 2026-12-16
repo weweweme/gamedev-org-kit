@@ -173,6 +173,20 @@ export interface PlanProgress {
   phases?: { phase: string; done: PlanDate }[];
   /** Money really spent in a month. */
   spending?: { month: PlanMonth; amount: number }[];
+  /** Work items of a phase, with who owns them and how far along they are. */
+  tasks?: PlanWorkItem[];
+}
+
+export type WorkStatus = "todo" | "doing" | "done";
+
+export interface PlanWorkItem {
+  id: string;
+  /** Process phase id. */
+  phase: string;
+  title: string;
+  /** Org chart node that owns the item. */
+  owner?: string;
+  status: WorkStatus;
 }
 
 export type DocumentKind = "role" | "org" | "process" | "plan";

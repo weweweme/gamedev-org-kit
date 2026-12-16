@@ -10,6 +10,14 @@ import { useResultView } from "./plan/planView";
 
 /** One alert as a sentence. */
 export function alertText(item: PlanAlertItem, t: TFunction, lang: "ko" | "en"): string {
+  const { alert } = item;
+  const text = alertMessage(item, t, lang);
+  return "openTasks" in alert && alert.openTasks
+    ? `${text} ${t("alerts.openTasks", { count: alert.openTasks })}`
+    : text;
+}
+
+function alertMessage(item: PlanAlertItem, t: TFunction, lang: "ko" | "en"): string {
   const { alert, process, plan } = item;
   const phase = (id: string) => pickText(process.phases.find((p) => p.id === id)?.name, lang) || id;
   const money = (n: number) => formatMoneyShort(n, plan.currency ?? "KRW", lang);

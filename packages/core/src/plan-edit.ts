@@ -119,10 +119,54 @@ export function setActualSpend(plan: Plan, month: string, amount: number | undef
   return withProgress(plan, { ...plan.progress, spending });
 }
 
+type WorkItem = NonNullable<NonNullable<Plan["progress"]>["tasks"]>[number];
+
+/** Adds work items to a phase, skipping blank titles and ones the phase already has. */
+export function addPhaseTasks(plan: Plan, phase: string, titles: string[], owner?: string): Plan {
+  const tasks = [...(plan.progress?.tasks ?? [])];
+  const taken = new Set(tasks.filter((t) => t.phase === phase).map((t) => t.title));
+  let next =
+    tasks.reduce((max, t) => Math.max(max, Number(/^task-(\d+)$/.exec(t.id)?.[1] ?? 0)), 0) + 1;
+  for (const raw of titles) {
+    const title = raw.trim().slice(0, 200);
+    if (!title || taken.has(title)) continue;
+    taken.add(title);
+    tasks.push({ id: `task-${next++}`, phase, title, ...(owner ? { owner } : {}), status: "todo" });
+  }
+  return withProgress(plan, { ...plan.progress, tasks });
+}
+
+/** Changes a work item's title, owner (undefined clears it) or status. */
+export function updatePhaseTask(
+  plan: Plan,
+  id: string,
+  change: { title?: string; owner?: string | undefined; status?: WorkItem["status"] },
+): Plan {
+  const tasks = (plan.progress?.tasks ?? []).map((task) => {
+    if (task.id !== id) return task;
+    const next: WorkItem = { ...task };
+    const title = change.title?.trim();
+    if (title) next.title = title.slice(0, 200);
+    if (change.status) next.status = change.status;
+    if ("owner" in change) {
+      delete next.owner;
+      if (change.owner) next.owner = change.owner;
+    }
+    return next;
+  });
+  return withProgress(plan, { ...plan.progress, tasks });
+}
+
+export function removePhaseTask(plan: Plan, id: string): Plan {
+  const tasks = (plan.progress?.tasks ?? []).filter((task) => task.id !== id);
+  return withProgress(plan, { ...plan.progress, tasks });
+}
+
 function withProgress(plan: Plan, progress: NonNullable<Plan["progress"]>): Plan {
   const tidy: NonNullable<Plan["progress"]> = {};
   if (progress.phases?.length) tidy.phases = progress.phases;
   if (progress.spending?.length) tidy.spending = progress.spending;
+  if (progress.tasks?.length) tidy.tasks = progress.tasks;
   const { progress: _old, ...rest } = plan;
-  return tidy.phases || tidy.spending ? { ...rest, progress: tidy } : rest;
+  return tidy.phases || tidy.spending || tidy.tasks ? { ...rest, progress: tidy } : rest;
 }
