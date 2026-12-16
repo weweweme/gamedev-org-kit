@@ -17,7 +17,7 @@ import { useView } from "../store";
 import { ShareButton } from "./ShareButton";
 
 const buttonClass =
-  "rounded-md border border-slate-200 px-2.5 py-1 text-slate-700 hover:bg-slate-100 disabled:opacity-40";
+  "whitespace-nowrap rounded-md border border-slate-200 px-2.5 py-1 text-slate-700 hover:bg-slate-100 disabled:opacity-40";
 
 /** Chart picker and document actions: start from a template, new chart, edit mode, undo/redo. */
 export function DocBar() {
@@ -152,7 +152,7 @@ export function DocBar() {
         </>
       ) : null}
 
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-auto flex flex-wrap items-center gap-2">
         {editable && unsaved ? (
           <span className="text-xs text-amber-700" title={t("doc.unsavedHint")}>
             {t("doc.unsaved")}

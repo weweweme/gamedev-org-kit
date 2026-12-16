@@ -147,7 +147,7 @@ export function PhaseCostTable({ result, process }: { result: PlanResult; proces
       <h3 className="px-4 pt-3 text-sm font-semibold text-slate-800">
         {t("plan.table.phaseTitle")}
       </h3>
-      <table className="mt-1 w-full">
+      <table className="mt-1 w-full min-w-[34rem]">
         <thead>
           <tr className="border-b border-slate-100">
             <th className={th}>{t("plan.table.phase")}</th>
@@ -208,7 +208,7 @@ export function HiringTable({
       <h3 className="px-4 pt-3 text-sm font-semibold text-slate-800">
         {t("plan.table.hiringTitle")}
       </h3>
-      <table className="mt-1 w-full">
+      <table className="mt-1 w-full min-w-[34rem]">
         <thead>
           <tr className="border-b border-slate-100">
             <th className={th}>{t("plan.table.who")}</th>
@@ -253,7 +253,7 @@ export function MonthTable({ result }: { result: PlanResult }) {
         {t("plan.table.monthTitle")}
       </summary>
       <div className="overflow-x-auto">
-        <table className="w-full">
+        <table className="w-full min-w-[34rem]">
           <thead>
             <tr className="border-b border-slate-100">
               <th className={th}>{t("plan.table.month")}</th>
@@ -314,7 +314,7 @@ export function ScheduleTable({ result, process }: { result: PlanResult; process
         <h3 className="px-4 pt-3 text-sm font-semibold text-slate-800">
           {t("plan.scheduleOnly.title")}
         </h3>
-        <table className="w-full text-sm">
+        <table className="w-full min-w-[34rem] text-sm">
           <thead>
             <tr className="border-b border-slate-200 text-left text-xs text-slate-500">
               <th className="px-4 py-2 font-medium">{t("plan.table.phase")}</th>

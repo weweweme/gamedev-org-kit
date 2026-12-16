@@ -23,7 +23,7 @@ import { phaseLengthLabel } from "./PhaseDurationField";
 import { nodeName } from "./resolve";
 
 const buttonClass =
-  "rounded-md border border-slate-200 px-2.5 py-1 text-sm text-slate-700 hover:bg-slate-100 disabled:opacity-40";
+  "whitespace-nowrap rounded-md border border-slate-200 px-2.5 py-1 text-sm text-slate-700 hover:bg-slate-100 disabled:opacity-40";
 
 /** Element id of the results column, captured for the image export. */
 export const PLAN_RESULTS_ID = "plan-results";
@@ -246,7 +246,7 @@ export function PlanActions({
   };
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <button type="button" onClick={() => void openPlanFile()} className={buttonClass}>
         {t("plan.files.open")}
       </button>

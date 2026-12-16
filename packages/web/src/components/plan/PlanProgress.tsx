@@ -124,7 +124,7 @@ export function PlanProgress({
       >
         <h3 className="mb-2 text-sm font-semibold text-slate-800">{t("progress.phases.title")}</h3>
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full min-w-[34rem] text-sm">
             <thead>
               <tr className="border-b border-slate-200 text-left text-xs text-slate-500">
                 <th className="py-1.5 pr-3 font-medium">{t("progress.phases.phase")}</th>
@@ -188,7 +188,7 @@ export function PlanProgress({
             </h3>
             <p className="mb-2 text-xs text-slate-500">{t("progress.spending.explain")}</p>
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full min-w-[34rem] text-sm">
                 <thead>
                   <tr className="border-b border-slate-200 text-left text-xs text-slate-500">
                     <th className="py-1.5 pr-3 font-medium">{t("progress.spending.month")}</th>

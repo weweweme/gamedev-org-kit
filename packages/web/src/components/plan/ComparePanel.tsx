@@ -254,7 +254,7 @@ export function ComparePanel({ plan, onClose }: { plan: Plan; onClose: () => voi
       ) : a && b ? (
         <>
           <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-            <table className="w-full text-sm">
+            <table className="w-full min-w-[34rem] text-sm">
               <thead>
                 <tr className="border-b border-slate-100">
                   <th className="px-3 py-2 text-left text-xs font-semibold text-slate-500" />
