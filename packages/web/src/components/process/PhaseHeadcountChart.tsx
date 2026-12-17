@@ -168,7 +168,7 @@ export function PhaseHeadcountChart({
         })}
       </ol>
 
-      <p className="text-xs text-slate-400">
+      <p className="text-xs text-slate-500">
         {t("process.headcount.note")}
         {estimated ? ` ${t("process.headcount.estimated")}` : ""}
         {anyOptional ? ` ${t("process.headcount.optionalNote")}` : ""}

@@ -85,7 +85,7 @@ export function ShareButton({ org }: { org: Org }) {
           />
           <div className="flex items-center justify-between gap-2">
             <span
-              className={`text-xs ${url.length > LONG_URL ? "text-amber-700" : "text-slate-400"}`}
+              className={`text-xs ${url.length > LONG_URL ? "text-amber-700" : "text-slate-500"}`}
             >
               {t("share.length", { count: url.length })}
               {url.length > LONG_URL ? ` · ${t("share.tooLong")}` : ""}

@@ -97,7 +97,7 @@ export function HistoryDialog({ team, onClose }: { team: Team; onClose: () => vo
                   </p>
                 </div>
                 {current.has(entry.id) ? (
-                  <span className="text-xs text-slate-400">{t("history.current")}</span>
+                  <span className="text-xs text-slate-500">{t("history.current")}</span>
                 ) : canRestore && !entry.deleted ? (
                   <button
                     type="button"

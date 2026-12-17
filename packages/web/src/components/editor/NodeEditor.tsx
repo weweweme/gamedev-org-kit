@@ -60,7 +60,7 @@ export function NodeEditor({ org, nodeId }: { org: Org; nodeId: string }) {
           >
             {disciplineLabel(role?.discipline)}
           </span>
-          <span className="text-xs text-slate-400">{node.id}</span>
+          <span className="text-xs text-slate-500">{node.id}</span>
         </div>
         <h3 className="text-lg font-semibold text-slate-900">
           {nodeName(org, nodeId, lang, rolesById)}
@@ -167,7 +167,7 @@ export function NodeEditor({ org, nodeId }: { org: Org; nodeId: string }) {
                           }),
                         )
                       }
-                      className="rounded-full px-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                      className="rounded-full px-1 text-slate-500 hover:bg-slate-100 hover:text-slate-700"
                       aria-label={t("hats.remove", { name: pickText(hat?.name, lang) || id })}
                     >
                       ✕

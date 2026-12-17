@@ -122,7 +122,7 @@ export function App() {
               aria-pressed={lang === code}
               className={[
                 "whitespace-nowrap rounded-md px-2.5 py-0.5",
-                lang === code ? "bg-white font-medium text-slate-900 shadow-sm" : "text-slate-500",
+                lang === code ? "bg-white font-medium text-slate-900 shadow-sm" : "text-slate-600",
               ].join(" ")}
             >
               {/* Short labels on a phone so the controls stay on the title's row. */}

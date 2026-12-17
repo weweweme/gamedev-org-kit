@@ -223,7 +223,7 @@ export function HiringTable({
               <td className={td}>
                 {nodeName(nodes.get(s.nodeId), roles, lang)}
                 {s.optional ? (
-                  <span className="ml-1.5 rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-500">
+                  <span className="ml-1.5 rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600">
                     {t("plan.table.optional")}
                   </span>
                 ) : null}

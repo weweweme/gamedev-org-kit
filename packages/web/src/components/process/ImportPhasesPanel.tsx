@@ -98,7 +98,7 @@ export function ImportPhasesPanel({ process }: { process: Process }) {
                 }
               />
               {pickText(phase.name, lang)}
-              {phase.repeats ? <span className="text-xs text-slate-400">↻</span> : null}
+              {phase.repeats ? <span className="text-xs text-slate-500">↻</span> : null}
             </label>
           ))}
         </div>

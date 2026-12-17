@@ -194,7 +194,7 @@ export function PhaseTasks({
                           onKeyDown={(event) => {
                             if (event.key === "Enter") event.currentTarget.blur();
                           }}
-                          className={`${field} order-first min-w-0 basis-full border-slate-200 bg-white sm:order-none sm:basis-0 sm:flex-1 ${task.status === "done" ? "text-slate-400 line-through" : "text-slate-800"}`}
+                          className={`${field} order-first min-w-0 basis-full border-slate-200 bg-white sm:order-none sm:basis-0 sm:flex-1 ${task.status === "done" ? "text-slate-500 line-through" : "text-slate-800"}`}
                         />
                         <input
                           type="date"
@@ -220,7 +220,7 @@ export function PhaseTasks({
                           type="button"
                           aria-label={t("progress.tasks.remove", { title: task.title })}
                           onClick={() => edit((p) => removePhaseTask(p, task.id))}
-                          className="rounded-md px-2 py-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                          className="rounded-md px-2 py-1 text-slate-500 hover:bg-slate-100 hover:text-slate-700"
                         >
                           ×
                         </button>

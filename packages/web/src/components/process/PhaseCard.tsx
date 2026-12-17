@@ -106,7 +106,7 @@ export function PhaseCard({
           {(["lead", "core", "support"] as const).map((level) =>
             byInvolvement(level).length ? (
               <div key={level} className="flex flex-wrap items-center gap-1.5">
-                <span className="w-14 shrink-0 text-xs text-slate-400">
+                <span className="w-14 shrink-0 text-xs text-slate-500">
                   {t(`process.involvement.${level}`)}
                 </span>
                 {byInvolvement(level).map((r) => (

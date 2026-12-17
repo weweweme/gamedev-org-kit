@@ -27,7 +27,7 @@ const fieldClass = inputClass.replace("w-full ", "");
 const smallButton =
   "rounded-md border border-dashed border-slate-300 px-2.5 py-1 text-xs text-slate-600 hover:bg-slate-100";
 const removeButton =
-  "shrink-0 rounded-md px-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700";
+  "shrink-0 rounded-md px-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-700";
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
@@ -246,7 +246,7 @@ export function PlanInputs({
                       {name}
                       {phase.repeats ? (
                         <span
-                          className="ml-1 text-xs text-slate-400"
+                          className="ml-1 text-xs text-slate-500"
                           title={t("plan.phases.repeats")}
                         >
                           ↻

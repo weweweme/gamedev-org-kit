@@ -93,7 +93,7 @@ export function ProcessDocBar() {
         </fieldset>
       ) : process ? (
         <>
-          <span className="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-500">
+          <span className="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
             {t("doc.readOnlyTemplate")}
           </span>
           <button

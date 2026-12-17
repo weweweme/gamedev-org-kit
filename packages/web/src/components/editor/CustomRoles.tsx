@@ -146,7 +146,7 @@ export function CustomRolesSection({ org }: { org: Org }) {
                   <span className={`truncate ${role.isGroup ? "font-semibold" : ""}`}>
                     {pickText(role.name, lang)}
                   </span>
-                  <span className="shrink-0 text-xs text-slate-400">
+                  <span className="shrink-0 text-xs text-slate-500">
                     {used.has(role.id) ? t("customRoles.inUse") : t("customRoles.unused")}
                   </span>
                 </button>
