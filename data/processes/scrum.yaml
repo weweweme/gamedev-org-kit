@@ -90,3 +90,7 @@ phases:
         - ko: 출시 기준 품질 충족
           en: Meets launch quality bar
       decidedBy: [producer, business-manager]
+sources:
+  - title: The 2020 Scrum Guide (Ken Schwaber, Jeff Sutherland)
+    url: https://scrumguides.org/scrum-guide.html
+    note: 스프린트(한 달 이하 고정 길이)와 스크럼 이벤트의 기준. 게임 제작 단계와 역할 배치는 일반적인 업계 기준으로 보완했다

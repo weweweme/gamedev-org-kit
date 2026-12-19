@@ -10,5 +10,19 @@ memberOf: video-team
 summary:
   ko: 홍보 영상 등을 편집하고, 필요하면 장면 구성까지 폭넓게 맡는다.
   en: Edits promotional videos and, when needed, also stages the shots.
+responsibilities:
+  - ko: 홍보·트레일러 영상 편집
+    en: Edit promo videos and trailers
+  - ko: 영상 콘티와 장면 구성
+    en: Storyboard and compose scenes
+collaborates:
+  - role: marketer
+    gives:
+      ko: 편집한 홍보 영상
+      en: Edited promo videos
+    receives:
+      ko: 영상 기획과 일정
+      en: Video plans and schedule
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)
+    note: 담당 업무와 다른 이름은 일반적인 업계 기준으로 보완했다

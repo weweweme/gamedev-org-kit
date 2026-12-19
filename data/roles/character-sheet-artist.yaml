@@ -10,6 +10,11 @@ memberOf: character-team
 summary:
   ko: 모델링에 참고할 캐릭터 3면도(시트)를 그린다.
   en: Draws three-view character sheets for modelers to work from.
+responsibilities:
+  - ko: 모델링용 캐릭터 3면도 작성
+    en: Draw character turnarounds for modeling
+  - ko: 의상·장비 세부 디자인 정리
+    en: Detail costume and equipment designs
 collaborates:
   - role: character-modeler
     gives:
@@ -19,3 +24,4 @@ careerPaths:
   - art-director
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)
+    note: 담당 업무와 다른 이름은 일반적인 업계 기준으로 보완했다

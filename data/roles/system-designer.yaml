@@ -3,11 +3,20 @@ id: system-designer
 name:
   ko: 시스템 기획자
   en: Systems Designer
+aliases:
+  - 시스템 디자이너
 discipline: design
 memberOf: design-team
 summary:
   ko: 성장, 경제, 콘텐츠 구조 등 게임 시스템의 규칙을 설계한다.
   en: Designs the rules of game systems such as progression, economy, and content structure.
+responsibilities:
+  - ko: 성장·경제 시스템 규칙 설계
+    en: Design progression and economy rules
+  - ko: 시스템 기획서와 데이터 테이블 작성
+    en: Write system docs and data tables
+  - ko: 밸런스 수치 조정
+    en: Tune balance numbers
 collaborates:
   - role: client-programmer
     gives:

@@ -58,6 +58,10 @@ sources:
 
 `discipline` 값은 `leadership` `design` `programming` `art` `tech-art` `audio` `production` `qa` `live-ops` `business` `corporate` 중 하나다. 전체 형식은 [`packages/schema/schemas`](packages/schema/schemas/)에 있다.
 
+### 어디를 도우면 좋을까
+
+`pnpm data:gaps`가 기본 데이터에서 아직 빈 곳(담당 업무나 협업 관계가 없는 역할, 한 언어로만 쓴 문구, 출처 없는 파일 등)을 보여 준다. CI 실행 결과의 Summary에도 같은 표가 나온다.
+
 ### 웹에서 만들어 기여하기
 
 YAML을 직접 쓰지 않아도 되고, git이나 개발 환경도 필요 없다. GitHub 계정만 있으면 된다.

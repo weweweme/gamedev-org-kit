@@ -10,7 +10,25 @@ memberOf: character-team
 summary:
   ko: 캐릭터가 가장 잘 드러나는 일러스트를 그린다.
   en: Draws the illustrations that show a character at its best.
+responsibilities:
+  - ko: 홍보·인게임용 캐릭터 일러스트 제작
+    en: Draw character illustrations for marketing and in-game use
+  - ko: 캐릭터의 개성이 드러나는 포즈·연출 구성
+    en: Compose poses and staging that show each character's personality
+collaborates:
+  - role: art-director
+    receives:
+      ko: 아트 스타일과 품질 기준
+      en: Art style and quality bar
+  - role: marketer
+    gives:
+      ko: 홍보용 캐릭터 일러스트
+      en: Character illustrations for marketing
+    receives:
+      ko: 홍보 일정과 용도
+      en: Marketing schedule and uses
 careerPaths:
   - art-director
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)
+    note: 담당 업무와 다른 이름은 일반적인 업계 기준으로 보완했다

@@ -3,10 +3,33 @@ id: hr-manager
 name:
   ko: 인사 담당자
   en: HR Manager
+aliases:
+  - HR
+  - 인사팀
 discipline: corporate
 memberOf: corporate-team
 summary:
   ko: 채용, 연봉 책정, 평가 등 인력 관리를 맡는다.
   en: "Manages people: hiring, compensation, and performance reviews."
+responsibilities:
+  - ko: 채용 공고와 면접 진행
+    en: Run job postings and interviews
+  - ko: 평가·보상 제도 운영
+    en: Run performance reviews and compensation
+  - ko: 입·퇴사와 근태 관리
+    en: Handle onboarding, offboarding, and attendance
+collaborates:
+  - role: producer
+    gives:
+      ko: 채용 일정과 후보
+      en: Hiring schedules and candidates
+    receives:
+      ko: 충원 요청과 인력 계획
+      en: Staffing requests and headcount plans
+  - role: accountant
+    gives:
+      ko: 급여와 인건비 자료
+      en: Payroll and labor cost data
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)
+    note: 담당 업무와 다른 이름은 일반적인 업계 기준으로 보완했다

@@ -3,11 +3,18 @@ id: monster-modeler
 name:
   ko: 몬스터 모델러
   en: Creature Modeler
+aliases:
+  - Creature Artist
 discipline: art
 memberOf: character-team
 summary:
   ko: 몬스터를 전문으로 모델링한다. 규모가 큰 프로젝트에서 따로 둔다.
   en: Specializes in modeling monsters. A separate role on large projects.
+responsibilities:
+  - ko: 몬스터 3D 모델 제작
+    en: Model monsters in 3D
+  - ko: 애니메이션을 고려한 형태와 관절 구성
+    en: Shape forms and joints with animation in mind
 collaborates:
   - role: rigger
     gives:
@@ -15,3 +22,4 @@ collaborates:
       en: Monster models to rig
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)
+    note: 담당 업무와 다른 이름은 일반적인 업계 기준으로 보완했다

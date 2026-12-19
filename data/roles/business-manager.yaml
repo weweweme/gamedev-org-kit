@@ -10,6 +10,13 @@ memberOf: business-team
 summary:
   ko: 비즈니스 모델과 출시 전략을 설계하고 기획자와 함께 수익 구조를 정한다.
   en: Designs the business model and launch strategy, and sets the monetization structure with designers.
+responsibilities:
+  - ko: 비즈니스 모델과 출시 전략 수립
+    en: Set the business model and launch strategy
+  - ko: 퍼블리셔·플랫폼과의 계약과 협의
+    en: Negotiate with publishers and platforms
+  - ko: 매출 목표와 성과 관리
+    en: Set revenue goals and track results
 collaborates:
   - role: bm-designer
     gives:
@@ -21,3 +28,4 @@ collaborates:
       en: Launch date and revenue targets
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)
+    note: 담당 업무와 다른 이름은 일반적인 업계 기준으로 보완했다

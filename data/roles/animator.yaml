@@ -3,11 +3,20 @@ id: animator
 name:
   ko: 애니메이터
   en: Animator
+aliases:
+  - Animation Artist
 discipline: art
 memberOf: animation-team
 summary:
   ko: 캐릭터와 대상의 움직임을 만든다. 엔진 작업을 많이 다뤄 TA로 옮기기도 한다.
   en: Creates the movement of characters and objects. Works heavily in the engine, so some move on to tech art.
+responsibilities:
+  - ko: 캐릭터·몬스터 동작 애니메이션 제작
+    en: Animate characters and monsters
+  - ko: 엔진에 애니메이션 적용과 상태 연결
+    en: Bring animations into the engine and wire up states
+  - ko: 컷신·연출용 동작 제작
+    en: Create motion for cutscenes and staging
 collaborates:
   - role: rigger
     receives:
@@ -22,3 +31,4 @@ careerPaths:
   - art-director
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)
+    note: 담당 업무와 다른 이름은 일반적인 업계 기준으로 보완했다

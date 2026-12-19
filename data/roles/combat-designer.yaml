@@ -3,6 +3,8 @@ id: combat-designer
 name:
   ko: 전투 기획자
   en: Combat Designer
+aliases:
+  - 전투 디자이너
 discipline: design
 memberOf: design-team
 summary:
