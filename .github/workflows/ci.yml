@@ -31,6 +31,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck
+      - name: Schema validators match the schemas
+        run: pnpm --filter @gamedev-org-kit/schema check:validators
       - run: pnpm test
       - name: Data notes
         # A data problem found by the test shows as a note on the pull request's line.
