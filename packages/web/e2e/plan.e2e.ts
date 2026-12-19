@@ -332,3 +332,37 @@ test("undoes plan edits, duplicates a plan, and compares the two", async ({ page
   await expect(length).toContainText("14개월");
   await expect(compare.getByRole("img", { name: "두 계획의 월말 남은 자금" })).toBeVisible();
 });
+
+test("what if: moves levers, compares with the plan, and saves a copy", async ({ page }) => {
+  // The example plan from the tour has salaries, tools and funding filled in.
+  await page.goto("./");
+  await page
+    .getByRole("region", { name: "둘러보기" })
+    .getByRole("button", { name: "예시 계획 열기" })
+    .click();
+  await page.getByRole("button", { name: "만약에", exact: true }).click();
+
+  const result = page.getByRole("region", { name: "지금 계획과 비교" });
+  const row = (name: string) => result.getByRole("row", { name: new RegExp(`^${name}`) });
+  const before = await row("총지출").locator("td").first().textContent();
+  // At rest the two columns agree, and there is nothing to save.
+  await expect(row("총지출").locator("td").nth(1)).toHaveText(before ?? "");
+  await expect(page.getByRole("button", { name: "사본으로 저장" })).toBeDisabled();
+
+  await page.getByLabel("인건비").fill("1.5");
+  await expect(page.getByText("150%")).toBeVisible();
+  await expect(row("총지출").locator("td").nth(1)).not.toHaveText(before ?? "");
+  await expect(row("총지출")).toContainText("나빠짐");
+
+  await page.getByLabel("단계 기간").fill("0.5");
+  await expect(row("끝나는 달")).toContainText("나아짐");
+  await page.getByLabel("첫 달에 자금 더하기").fill("500000000");
+  await expect(row("자금")).toContainText("남아요");
+
+  await page.getByRole("button", { name: "사본으로 저장" }).click();
+  await expect(page.getByRole("combobox", { name: "계획", exact: true })).toContainText(
+    /\(만약에\)/,
+  );
+  // The copy opens; its own levers start at rest.
+  await expect(page.getByRole("button", { name: "사본으로 저장" })).toBeDisabled();
+});
