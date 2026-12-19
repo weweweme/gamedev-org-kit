@@ -9,6 +9,7 @@
     "dev": "vite",
     "build": "vite build",
     "size": "node scripts/check-bundle.mjs",
+    "readme:images": "README_IMAGES=1 playwright test e2e/readme-images.e2e.ts --workers=1 && node scripts/make-demo-gif.mjs",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json && tsc -p e2e/tsconfig.json",
     "test": "vitest run --passWithNoTests",

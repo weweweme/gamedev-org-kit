@@ -347,3 +347,4 @@ blob-report/
 .env.*
 !.env.example
 data-check.txt
+docs/images/.frames/
