@@ -28,7 +28,7 @@ function useResult(plan: Plan | undefined): PlanResult | undefined {
 }
 
 /** Money left per month for both plans on one calendar axis. */
-function BalanceCompare({
+export function BalanceCompare({
   results,
   names,
   currency,

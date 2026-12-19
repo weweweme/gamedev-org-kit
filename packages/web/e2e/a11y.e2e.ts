@@ -45,6 +45,8 @@ test("plan with a draft and progress", async ({ page }) => {
   expect(await scan(page)).toEqual([]);
   await page.getByRole("button", { name: "진행 상황" }).click();
   expect(await scan(page)).toEqual([]);
+  await page.getByRole("button", { name: "만약에", exact: true }).click();
+  expect(await scan(page)).toEqual([]);
 });
 
 test("sync panel", async ({ page }) => {

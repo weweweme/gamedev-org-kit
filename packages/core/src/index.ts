@@ -129,6 +129,7 @@ export {
   tasksToJiraCsv,
   tasksToNotionCsv,
 } from "./plan-tasks";
+export { applyWhatIf, isNoWhatIf, NO_WHAT_IF, type WhatIf } from "./plan-whatif";
 export {
   addPhase,
   copyProcess,

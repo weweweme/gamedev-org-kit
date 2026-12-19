@@ -33,6 +33,7 @@ import {
 } from "./PlanSummary";
 import { useResultView } from "./planView";
 import { usePlanSources } from "./resolve";
+import { WhatIfPanel } from "./WhatIfPanel";
 
 const buttonClass =
   "whitespace-nowrap rounded-md border border-slate-200 px-2.5 py-1 text-sm text-slate-700 hover:bg-slate-100 disabled:opacity-40";
@@ -157,7 +158,7 @@ export function PlanView() {
   const plan = useCurrentPlan();
   const [creating, setCreating] = useState(false);
   const resultView = useResultView((s) => s.view);
-  const setResultView = (view: "plan" | "progress") => useResultView.setState({ view });
+  const setResultView = (view: "plan" | "progress" | "whatIf") => useResultView.setState({ view });
   // A live share link without costs shows the schedule only, not money that reads as zero.
   const hideCosts = Boolean(liveToken) && plan !== undefined && !planHasCosts(plan);
   const [comparing, setComparing] = useState(false);
@@ -277,7 +278,10 @@ export function PlanView() {
             <>
               <fieldset className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 text-sm">
                 <legend className="sr-only">{t("progress.view")}</legend>
-                {(["plan", "progress"] as const).map((view) => (
+                {(hideCosts
+                  ? (["plan", "progress"] as const)
+                  : (["plan", "progress", "whatIf"] as const)
+                ).map((view) => (
                   <button
                     key={view}
                     type="button"
@@ -289,7 +293,15 @@ export function PlanView() {
                   </button>
                 ))}
               </fieldset>
-              {resultView === "progress" ? (
+              {resultView === "whatIf" && !hideCosts ? (
+                <WhatIfPanel
+                  plan={plan}
+                  org={org}
+                  process={process}
+                  roles={roles}
+                  result={result}
+                />
+              ) : resultView === "progress" ? (
                 <PlanProgress
                   plan={plan}
                   process={process}
