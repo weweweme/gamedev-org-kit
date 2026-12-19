@@ -127,6 +127,8 @@ pnpm --filter @gamedev-org-kit/web e2e   # Playwright 화면 테스트 (빌드 �
 
 로직은 가능하면 `core`에 순수 함수로 두고 테스트를 붙인다. `web`은 화면과 상태만 다룬다.
 
+스키마(`packages/schema/schemas/*.schema.json`)를 바꾸면 `pnpm --filter @gamedev-org-kit/schema build:validators`로 검사 코드(`src/validators.generated.js`)를 다시 만들어 함께 커밋한다. 앱은 스키마 대신 이 미리 만든 검사 코드를 쓰고, CI는 둘이 어긋나면 실패한다.
+
 ### 브랜치와 커밋
 
 - `main`에 직접 푸시하지 않고 브랜치에서 PR을 연다 (`feat/...`, `fix/...`, `docs/...`).

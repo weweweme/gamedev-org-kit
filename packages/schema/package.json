@@ -10,6 +10,8 @@
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
+    "build:validators": "node scripts/build-validators.mjs",
+    "check:validators": "node scripts/build-validators.mjs --check",
     "test": "vitest run"
   },
   "devDependencies": {
