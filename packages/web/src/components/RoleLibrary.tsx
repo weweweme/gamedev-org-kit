@@ -9,7 +9,7 @@ import {
 import type { Discipline, Role } from "@gamedev-org-kit/schema";
 import { useMemo } from "react";
 import { compareRoles, roles, rolesById } from "../data";
-import { disciplineColor, disciplineLabel, disciplines } from "../disciplines";
+import { disciplineColor, disciplineLabel, disciplines, disciplineTextColor } from "../disciplines";
 import { useT } from "../i18n";
 import { NO_TEAM, useView } from "../store";
 
@@ -44,7 +44,7 @@ function TeamItem({ node, depth }: { node: TeamTreeNode; depth: number }) {
           style={{ backgroundColor: disciplineColor(node.team.discipline) }}
         />
         <span className="flex-1 truncate">{pickText(node.team.name, lang)}</span>
-        <span className={`text-xs ${active ? "text-slate-300" : "text-slate-400"}`}>
+        <span className={`text-xs ${active ? "text-slate-300" : "text-slate-500"}`}>
           {node.totalMemberCount}
         </span>
       </button>
@@ -86,7 +86,10 @@ function RoleCard({ role }: { role: Role }) {
           <h3 className="truncate text-base font-semibold text-slate-900">
             {pickText(role.name, lang)}
           </h3>
-          <span className="shrink-0 text-xs font-medium" style={{ color }}>
+          <span
+            className="shrink-0 text-xs font-medium"
+            style={{ color: disciplineTextColor(role.discipline) }}
+          >
             {disciplineLabel(role.discipline)}
           </span>
         </div>
@@ -259,7 +262,7 @@ export function RoleLibrary() {
                       />
                     ) : null}
                     {disciplineLabel(d)}
-                    <span className={active ? "text-white/80" : "text-slate-400"}>
+                    <span className={active ? "text-white/80" : "text-slate-500"}>
                       {disciplineCounts.get(d)}
                     </span>
                   </button>
@@ -288,7 +291,7 @@ export function RoleLibrary() {
                         .join(" › ")}
                     </button>
                   )}
-                  <span className="text-xs text-slate-400">{sectionRoles.length}</span>
+                  <span className="text-xs text-slate-500">{sectionRoles.length}</span>
                 </header>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                   {sectionRoles.map((role) => (

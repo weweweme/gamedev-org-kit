@@ -57,7 +57,7 @@ export function ProcessView() {
           {processes.map(pill)}
           {myProcesses.length ? (
             <>
-              <span className="ml-2 text-xs text-slate-400">{t("processDoc.myProcesses")}</span>
+              <span className="ml-2 text-xs text-slate-500">{t("processDoc.myProcesses")}</span>
               {myProcesses.map(pill)}
             </>
           ) : null}
@@ -144,7 +144,7 @@ export function ProcessView() {
                     />
                   </>
                 ) : (
-                  <p className="text-xs text-slate-400">{t("process.fit.hint")}</p>
+                  <p className="text-xs text-slate-500">{t("process.fit.hint")}</p>
                 )}
               </div>
             </div>

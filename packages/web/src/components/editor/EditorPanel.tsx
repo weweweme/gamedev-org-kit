@@ -21,7 +21,7 @@ export function EditorPanel({ org }: { org: Org }) {
           <button
             type="button"
             onClick={() => selectRole(undefined)}
-            className="rounded p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700"
+            className="rounded p-1 text-slate-500 hover:bg-slate-200 hover:text-slate-700"
             aria-label={t("editor.deselect")}
           >
             ✕

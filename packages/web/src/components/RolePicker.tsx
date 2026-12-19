@@ -106,7 +106,7 @@ export function RolePicker({
               <span className={`flex-1 truncate ${role.isGroup ? "font-semibold" : ""}`}>
                 {pickText(role.name, lang)}
               </span>
-              <span className="shrink-0 text-xs text-slate-400">
+              <span className="shrink-0 text-xs text-slate-500">
                 {!rolesById.has(role.id) ? `${t("customRoles.short")} · ` : ""}
                 {role.isGroup ? t("common.team") : disciplineLabel(role.discipline)}
               </span>

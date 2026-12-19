@@ -125,7 +125,7 @@ export function RoleNode({ id, data }: NodeProps<RoleFlowNode>) {
             data.collapsed ? "" : "export-hide",
             data.collapsed
               ? "border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200"
-              : "border-slate-100 text-slate-400 hover:bg-slate-50 hover:text-slate-700",
+              : "border-slate-100 text-slate-500 hover:bg-slate-50 hover:text-slate-700",
           ].join(" ")}
           aria-label={data.collapsed ? t("node.expand") : t("node.collapse")}
           title={

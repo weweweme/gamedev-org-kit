@@ -7,7 +7,7 @@ const MARK = {
   ok: { icon: "✓", tone: "bg-emerald-100 text-emerald-800" },
   warn: { icon: "!", tone: "bg-amber-100 text-amber-800" },
   fail: { icon: "✗", tone: "bg-red-100 text-red-800" },
-  skip: { icon: "–", tone: "bg-slate-100 text-slate-500" },
+  skip: { icon: "–", tone: "bg-slate-100 text-slate-600" },
 } as const;
 
 /** Goes through what the account server needs and says, step by step, what works and what to fix. */

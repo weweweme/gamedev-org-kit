@@ -67,7 +67,7 @@ export function PeopleField({
           <button
             type="button"
             onClick={() => onChange(people.filter((_, i) => i !== index))}
-            className="rounded px-1.5 py-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700"
+            className="rounded px-1.5 py-1 text-slate-500 hover:bg-slate-200 hover:text-slate-700"
             aria-label={t("people.remove", { name: person.name })}
           >
             ✕
@@ -98,7 +98,7 @@ export function PeopleField({
           {t("people.add")}
         </button>
       </div>
-      <p className="text-xs leading-relaxed text-slate-400">{t("people.privacy")}</p>
+      <p className="text-xs leading-relaxed text-slate-500">{t("people.privacy")}</p>
     </div>
   );
 }

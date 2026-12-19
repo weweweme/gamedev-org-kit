@@ -18,7 +18,7 @@ export function Tour() {
       className="fixed inset-x-2 bottom-2 z-40 space-y-3 rounded-xl border border-slate-200 bg-white p-4 text-sm shadow-xl sm:inset-x-auto sm:right-4 sm:bottom-4 sm:w-[24rem]"
     >
       <div className="flex items-center gap-2">
-        <span className="text-xs text-slate-400">
+        <span className="text-xs text-slate-500">
           {t("tour.progress", { step: step + 1, total: TOUR_STEPS.length })}
         </span>
         <button
