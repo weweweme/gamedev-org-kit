@@ -112,7 +112,9 @@ export function WhatIfPanel({
             const value = levers[key];
             const shown = percent
               ? `${Math.round(value * 100)}%`
-              : t("whatIf.monthsLater", { count: value });
+              : value
+                ? t("whatIf.monthsLater", { count: value })
+                : t("whatIf.notDelayed");
             return (
               <label key={key} className="block space-y-1 text-sm">
                 <span className="flex justify-between text-slate-700">
