@@ -3,10 +3,30 @@ id: procedural-modeler
 name:
   ko: 프로시저럴 모델러
   en: Procedural Modeler
+aliases:
+  - Procedural Artist
 discipline: art
 memberOf: background-team
 summary:
   ko: 노드와 수학적 계산으로 모델과 텍스처를 만든다. 국내보다 해외 사례에서 주로 보인다.
   en: Creates models and textures with nodes and math. Seen more often abroad than in Korea.
+responsibilities:
+  - ko: 노드 기반으로 모델과 텍스처 생성
+    en: Generate models and textures with node graphs
+  - ko: 반복 제작을 줄이는 생성 규칙 설계
+    en: Design generation rules that cut repetitive work
+collaborates:
+  - role: technical-artist
+    gives:
+      ko: 생성 규칙과 도구
+      en: Generation rules and tools
+    receives:
+      ko: 파이프라인 요구
+      en: Pipeline requirements
+  - role: level-designer
+    gives:
+      ko: 생성한 지형과 프랍
+      en: Generated terrain and props
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)
+    note: 담당 업무와 다른 이름은 일반적인 업계 기준으로 보완했다

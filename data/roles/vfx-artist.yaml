@@ -10,6 +10,13 @@ memberOf: vfx-team
 summary:
   ko: 스킬, 타격, 환경 이펙트를 만든다. 2D·3D, 사용하는 엔진과 스타일에 따라 업무가 나뉜다.
   en: Creates skill, hit, and environment effects. Work is split by 2D/3D, engine, and style.
+responsibilities:
+  - ko: 스킬·타격·환경 이펙트 제작
+    en: Create skill, hit, and environment effects
+  - ko: 엔진 파티클과 셰이더 작업
+    en: Build particles and shaders in the engine
+  - ko: 이펙트 성능 최적화
+    en: Optimize effects for performance
 collaborates:
   - role: combat-designer
     receives:
@@ -24,3 +31,4 @@ careerPaths:
   - producer
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)
+    note: 담당 업무와 다른 이름은 일반적인 업계 기준으로 보완했다

@@ -3,11 +3,21 @@ id: server-programmer
 name:
   ko: 서버 프로그래머
   en: Server Programmer
+aliases:
+  - Backend Programmer
+  - 서버 개발자
 discipline: programming
 memberOf: programming-team
 summary:
   ko: 게임 서버와 데이터, 네트워크 기능을 구현한다.
   en: Implements game servers, data, and networking.
+responsibilities:
+  - ko: 게임 서버와 네트워크 기능 구현
+    en: Implement game servers and networking
+  - ko: 데이터베이스와 계정·결제 연동
+    en: Handle databases, accounts, and payments
+  - ko: 서버 안정성과 확장성 관리
+    en: Keep servers stable and scalable
 collaborates:
   - role: client-programmer
     gives:

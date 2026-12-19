@@ -10,6 +10,23 @@ memberOf: audio-team
 summary:
   ko: 배경음악을 만든다.
   en: Composes the music.
+responsibilities:
+  - ko: 배경음악 작곡과 편곡
+    en: Compose and arrange background music
+  - ko: 장면·상황에 맞춘 음악 구성
+    en: Fit music to scenes and situations
+collaborates:
+  - role: sound-designer
+    gives:
+      ko: 배경음악 트랙
+      en: Music tracks
+    receives:
+      ko: 엔진 적용과 믹싱 결과
+      en: Implementation and mix results
+  - role: narrative-designer
+    receives:
+      ko: 장면별 분위기와 이야기
+      en: Mood and story per scene
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)
     note: 영상에는 직군 이름만 나와, 역할 설명은 일반적인 업계 기준으로 보완했다

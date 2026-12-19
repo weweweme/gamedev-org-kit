@@ -3,11 +3,20 @@ id: lighting-artist
 name:
   ko: 라이팅 아티스트
   en: Lighting Artist
+aliases:
+  - Lighting Designer
 discipline: art
 memberOf: background-team
 summary:
   ko: 맵의 조명을 전문으로 맡는다. 국내에는 전담자가 많지 않고 레벨 디자이너가 겸하는 경우가 많다.
   en: Specializes in map lighting. Dedicated lighting artists are uncommon in Korea; level designers often cover it.
+responsibilities:
+  - ko: 맵과 장면의 조명 설계
+    en: Design lighting for maps and scenes
+  - ko: 분위기에 맞춘 색감과 그림자 조정
+    en: Tune color and shadows to the mood
+  - ko: 조명 성능 최적화
+    en: Optimize lighting performance
 collaborates:
   - role: level-designer
     receives:
@@ -15,3 +24,4 @@ collaborates:
       en: Maps with props placed
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)
+    note: 담당 업무와 다른 이름은 일반적인 업계 기준으로 보완했다

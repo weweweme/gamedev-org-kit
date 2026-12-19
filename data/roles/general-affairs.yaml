@@ -3,10 +3,28 @@ id: general-affairs
 name:
   ko: 총무 담당자
   en: General Affairs
+aliases:
+  - Office Manager
 discipline: corporate
 memberOf: corporate-team
 summary:
   ko: 회사 운영에 필요한 물품과 사무 환경을 지원한다.
   en: Provides the equipment and office environment the company needs.
+responsibilities:
+  - ko: 사무 공간과 장비 관리
+    en: Manage the office and equipment
+  - ko: 물품 구매와 시설 관리
+    en: Handle purchasing and facilities
+  - ko: 사내 행사와 운영 지원
+    en: Support company events and operations
+collaborates:
+  - role: hr-manager
+    gives:
+      ko: 자리와 장비 준비
+      en: Desks and equipment ready
+    receives:
+      ko: 입·퇴사 일정
+      en: Onboarding and offboarding dates
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)
+    note: 담당 업무와 다른 이름은 일반적인 업계 기준으로 보완했다

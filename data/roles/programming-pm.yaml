@@ -3,11 +3,20 @@ id: programming-pm
 name:
   ko: 프로그래밍 PM
   en: Engineering PM
+aliases:
+  - Technical PM
 discipline: production
 memberOf: pm-team
 summary:
   ko: 기능 구현에 필요한 기간을 파악하고 일정이 타당한지 확인한다.
   en: Estimates how long features take to build and checks that the schedule is realistic.
+responsibilities:
+  - ko: 기능별 구현 기간 산정
+    en: Estimate implementation time per feature
+  - ko: 프로그래밍 일정과 우선순위 조율
+    en: Coordinate programming schedules and priorities
+  - ko: 기술 위험 파악과 공유
+    en: Identify and share technical risks
 collaborates:
   - role: client-programmer
     receives:
@@ -15,3 +24,4 @@ collaborates:
       en: Estimated time per feature
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)
+    note: 담당 업무와 다른 이름은 일반적인 업계 기준으로 보완했다

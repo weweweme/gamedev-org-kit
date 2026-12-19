@@ -3,11 +3,19 @@ id: rigger
 name:
   ko: 리거
   en: Rigger
+aliases:
+  - Rigging Artist
+  - Character TD
 discipline: art
 memberOf: animation-team
 summary:
   ko: 애니메이션에 필요한 뼈대와 컨트롤(리깅)을 만든다.
   en: Builds the skeletons and controls (rigs) that animation needs.
+responsibilities:
+  - ko: 캐릭터·몬스터 뼈대와 스키닝
+    en: Build skeletons and skinning for characters and monsters
+  - ko: 애니메이터용 컨트롤 리그 제작
+    en: Make control rigs for animators
 collaborates:
   - role: character-modeler
     receives:
@@ -19,3 +27,4 @@ collaborates:
       en: Rigged models
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)
+    note: 담당 업무와 다른 이름은 일반적인 업계 기준으로 보완했다

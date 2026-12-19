@@ -10,6 +10,11 @@ memberOf: ui-team
 summary:
   ko: 아이콘 등 사용자가 보는 UI 요소와 그래픽을 그린다.
   en: Draws the UI elements and graphics players see, such as icons.
+responsibilities:
+  - ko: UI 화면과 아이콘 그래픽 제작
+    en: Draw UI screens and icons
+  - ko: UI 스타일 가이드 정리
+    en: Maintain the UI style guide
 collaborates:
   - role: ux-designer
     receives:
@@ -17,3 +22,4 @@ collaborates:
       en: Screen structure and interaction design
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)
+    note: 담당 업무와 다른 이름은 일반적인 업계 기준으로 보완했다

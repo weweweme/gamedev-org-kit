@@ -185,3 +185,9 @@ phases:
       - { role: producer, involvement: core }
       - { role: system-designer, involvement: core }
       - { role: qa-tester, involvement: core }
+sources:
+  - title: "Cooper, R. G. (1990). Stage-gate systems: A new tool for managing new products. Business Horizons, 33(3), 44-54"
+    note: 단계와 게이트(진행·중단 결정)의 원래 모델
+  - title: "The Stage-Gate Model: An Overview (Robert G. Cooper, Stage-Gate International)"
+    url: https://stage-gate.com/blog/the-stage-gate-model-an-overview
+    note: 게임 제작 단계와 역할 배치는 일반적인 업계 기준으로 보완했다

@@ -10,6 +10,13 @@ memberOf: design-team
 summary:
   ko: 게임이 어떤 방식으로 수익을 낼지 사업팀과 함께 설계한다.
   en: Designs, with the business team, how the game makes money.
+responsibilities:
+  - ko: 상품 구성과 가격 설계
+    en: Design store offers and pricing
+  - ko: 과금 지표 분석과 개선안 제안
+    en: Analyze monetization metrics and propose improvements
+  - ko: 이벤트·패스 같은 수익 콘텐츠 기획
+    en: Plan revenue content such as events and passes
 collaborates:
   - role: business-manager
     receives:
@@ -19,3 +26,4 @@ careerPaths:
   - producer
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)
+    note: 담당 업무와 다른 이름은 일반적인 업계 기준으로 보완했다

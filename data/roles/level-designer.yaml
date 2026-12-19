@@ -11,6 +11,13 @@ memberOf: background-team
 summary:
   ko: 프랍을 배치해 스테이지와 맵을 구성한다. 국내에서는 라이팅과 최적화를 함께 맡는 경우가 많다. 해외에서는 보통 기획 직군으로 분류한다.
   en: Builds stages and maps by placing props. In Korea they often handle lighting and optimization too. Outside Korea the role is usually classed under design.
+responsibilities:
+  - ko: 스테이지·맵 구조와 동선 설계
+    en: Design stage and map layout and flow
+  - ko: 프랍 배치와 지형 구성
+    en: Place props and shape terrain
+  - ko: 라이팅과 맵 최적화
+    en: Light and optimize maps
 collaborates:
   - role: prop-modeler
     receives:
@@ -28,3 +35,4 @@ careerPaths:
   - technical-artist
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)
+    note: 담당 업무와 다른 이름은 일반적인 업계 기준으로 보완했다

@@ -3,11 +3,21 @@ id: art-pm
 name:
   ko: 아트 PM
   en: Art PM
+aliases:
+  - 아트 프로듀서
+  - Art Producer
 discipline: production
 memberOf: pm-team
 summary:
   ko: "아트 제작 일정과 출시 목표를 연결해 조정한다. 예: 캐릭터당 제작 기간과 출시까지 필요한 수량을 맞춘다."
   en: Ties the art production schedule to launch goals. For example, matches the time per character to the number needed by launch.
+responsibilities:
+  - ko: 아트 에셋 수량과 제작 기간 산정
+    en: Estimate art asset counts and production time
+  - ko: 아트 일정과 외주 진행 관리
+    en: Track art schedules and outsourcing
+  - ko: 마일스톤별 아트 산출물 점검
+    en: Check art deliverables at each milestone
 collaborates:
   - role: art-director
     gives:
@@ -19,3 +29,4 @@ collaborates:
       en: Launch date and the amount of content needed
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)
+    note: 담당 업무와 다른 이름은 일반적인 업계 기준으로 보완했다

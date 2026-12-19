@@ -3,11 +3,19 @@ id: mood-concept-artist
 name:
   ko: 무드 컨셉 아티스트
   en: Mood Concept Artist
+aliases:
+  - Environment Concept Artist
+  - 배경 원화가
 discipline: art
 memberOf: background-team
 summary:
   ko: 스테이지와 맵이 어떤 분위기로 완성될지 그린다.
   en: Paints the mood a stage or map should end up with.
+responsibilities:
+  - ko: 스테이지·맵의 분위기 컨셉 그리기
+    en: Paint mood concepts for stages and maps
+  - ko: 색감과 조명 방향 제시
+    en: Set color and lighting direction
 collaborates:
   - role: level-designer
     gives:
@@ -17,3 +25,4 @@ careerPaths:
   - art-director
 sources:
   - title: 모델러가 설명하는 게임회사 조직도 (영상 요약 노트)
+    note: 담당 업무와 다른 이름은 일반적인 업계 기준으로 보완했다

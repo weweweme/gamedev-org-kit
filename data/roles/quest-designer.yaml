@@ -3,11 +3,20 @@ id: quest-designer
 name:
   ko: 퀘스트 기획자
   en: Quest Designer
+aliases:
+  - 퀘스트 디자이너
 discipline: design
 memberOf: design-team
 summary:
   ko: 퀘스트와 진행 흐름, 스토리 전달 방식을 설계한다.
   en: Designs quests, progression flow, and how the story is delivered.
+responsibilities:
+  - ko: 퀘스트 구조와 진행 흐름 설계
+    en: Design quest structure and flow
+  - ko: 퀘스트 보상과 난이도 조정
+    en: Tune quest rewards and difficulty
+  - ko: 스토리와 연출 전달 방식 기획
+    en: Plan how story and staging are delivered
 collaborates:
   - role: level-designer
     gives:
